@@ -8,4 +8,4 @@ Inputs, all free and not stored here:
 
 RRC internal district numbers: 08 is 10, 7C is 09, 8A is 11.
 
-Run `build.py`, then `run1.py` to `run4.py`. `run4.py` writes `midland.json`.
+Run `build.py`, then `run1.py` to `run4.py`. `run4.py` writes `midland.json`. `scenario.py` writes `midland-wells.json`, and `run5.py` runs the scenario planner look-back test.

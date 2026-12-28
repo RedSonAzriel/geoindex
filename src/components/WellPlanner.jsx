@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import * as W from "../forecast/wellplan";
 import { makeRng } from "../forecast/montecarlo";
 
-var ST = {
+export var ST = {
   card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: 16 },
   h: { fontSize: 15, fontWeight: 700, color: "#f1f5f9", marginBottom: 8 },
   p: { fontSize: 13, color: "#cbd5e1", lineHeight: 1.55 },
@@ -12,9 +12,9 @@ var ST = {
   row: { display: "flex", justifyContent: "space-between", gap: 12, padding: "5px 0", borderBottom: "1px solid #111a2c", fontSize: 13, color: "#cbd5e1" }
 };
 var n0 = function (v) { return Math.round(v).toLocaleString(); };
-var sig = function (v) { var p = Math.pow(10, Math.max(0, Math.floor(Math.log10(v)) - 1)); return (Math.round(v / p) * p).toLocaleString(); };
+export var sig = function (v) { var p = Math.pow(10, Math.max(0, Math.floor(Math.log10(v)) - 1)); return (Math.round(v / p) * p).toLocaleString(); };
 
-function Num(props) {
+export function Num(props) {
   return (
     <label style={{ display: "block" }}>
       <span style={ST.lab}>{props.label}</span>
@@ -22,12 +22,12 @@ function Num(props) {
     </label>
   );
 }
-function Grid(props) { return <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 10, marginBottom: 12 }}>{props.children}</div>; }
-function Row(props) { return <div style={ST.row}><span>{props.k}</span><b style={{ textAlign: "right", color: props.c || "#e2e8f0" }}>{props.children}</b></div>; }
+export function Grid(props) { return <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 10, marginBottom: 12 }}>{props.children}</div>; }
+export function Row(props) { return <div style={ST.row}><span>{props.k}</span><b style={{ textAlign: "right", color: props.c || "#e2e8f0" }}>{props.children}</b></div>; }
 
 // Colour by predicted 12-month oil per foot. Cells with too few wells nearby stay blank: the mesh does not guess.
 var STEP = 2.5;
-function buildMesh(m, depth) {
+export function buildMesh(m, depth) {
   var xs = m.wells.map(function (w) { return w[0]; }), ys = m.wells.map(function (w) { return w[1]; });
   var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), cells = [];
   for (var x = x0; x < x1; x += STEP) for (var y = y0; y < y1; y += STEP) {
@@ -44,7 +44,7 @@ function ramp(t) {
 }
 var CITIES = [["Midland", 31.997, -102.078], ["Odessa", 31.846, -102.368], ["Big Spring", 32.25, -101.479], ["Big Lake", 31.191, -101.46]];
 
-function MeshMap(props) {
+export function MeshMap(props) {
   var ref = useRef(null), mesh = props.mesh, w = 460, k = w / (mesh.x1 - mesh.x0), h = Math.round((mesh.y1 - mesh.y0) * k);
   var X = function (x) { return (x - mesh.x0) * k; }, Y = function (y) { return h - (y - mesh.y0) * k; };
   useEffect(function () {
@@ -52,7 +52,7 @@ function MeshMap(props) {
     mesh.cells.forEach(function (q) { c.fillStyle = ramp((q.v - 10) / 12); c.fillRect(X(q.x), Y(q.y + STEP), STEP * k + 0.5, STEP * k + 0.5); });
     if (props.brine) props.brine.forEach(function (b) { if (b[2] >= 200000) { var p = W.toMiles(b[0], b[1]); c.strokeStyle = "#f87171"; c.lineWidth = 1.5; c.strokeRect(X(p[0]) - 2.5, Y(p[1]) - 2.5, 5, 5); } });
     c.font = "600 12px Inter, sans-serif"; CITIES.forEach(function (t) { var p = W.toMiles(t[1], t[2]); c.fillStyle = "#fff"; c.fillRect(X(p[0]) - 2, Y(p[1]) - 2, 4, 4); c.strokeStyle = "#080e1a"; c.lineWidth = 3; c.strokeText(t[0], X(p[0]) + 6, Y(p[1]) + 4); c.fillText(t[0], X(p[0]) + 6, Y(p[1]) + 4); });
-    var s = W.toMiles(props.at.lat, props.at.lon); c.beginPath(); c.arc(X(s[0]), Y(s[1]), 7, 0, 7); c.strokeStyle = "#fff"; c.lineWidth = 2.5; c.stroke();
+    var s = W.toMiles(props.at.lat, props.at.lon); c.beginPath(); c.arc(X(s[0]), Y(s[1]), props.radius ? props.radius * k : 7, 0, 7); c.strokeStyle = "#fff"; c.lineWidth = 2.5; c.stroke();
   });
   return <canvas ref={ref} width={w} height={h} role="img" aria-label="Predicted first-year oil per foot. Select a point to move the planned well." style={{ width: "100%", maxWidth: w, height: "auto", borderRadius: 8, cursor: "crosshair", display: "block" }}
     onClick={function (e) { var r = e.currentTarget.getBoundingClientRect(), z = w / r.width; var ll = W.toLatLon((e.clientX - r.left) * z / k + mesh.x0, (h - (e.clientY - r.top) * z) / k + mesh.y0); props.onPick(+ll[0].toFixed(4), +ll[1].toFixed(4)); }} />;
