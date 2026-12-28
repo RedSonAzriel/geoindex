@@ -8,9 +8,9 @@ export var OFS_CATEGORIES = ["Drilling", "Seismic", "Development", "Facilities"]
 export var OFS_WELLS = [
   { id: "w01", name: "Ngamia-1", country: "Kenya", basin: "Lokichar Basin", operator: "Tullow Oil", year: 2012, type: "Exploration", result: "Oil discovery" },
   { id: "w02", name: "Twiga South-1", country: "Kenya", basin: "Lokichar Basin", operator: "Tullow Oil", year: 2012, type: "Exploration", result: "Oil discovery" },
-  { id: "w03", name: "Ekales-1", country: "Kenya", basin: "Lokichar Basin", operator: "Tullow Oil", year: 2012, type: "Exploration", result: "Oil discovery" },
-  { id: "w04", name: "Etuko-1", country: "Kenya", basin: "Lokichar Basin", operator: "Tullow Oil", year: 2012, type: "Exploration", result: "Oil discovery" },
-  { id: "w05", name: "Amosing-1", country: "Kenya", basin: "Lokichar Basin", operator: "Tullow Oil", year: 2013, type: "Appraisal", result: "Oil discovery" },
+  { id: "w03", name: "Ekales-1", country: "Kenya", basin: "Lokichar Basin", operator: "Tullow Oil", year: 2013, type: "Exploration", result: "Oil discovery" },
+  { id: "w04", name: "Etuko-1", country: "Kenya", basin: "Lokichar Basin", operator: "Tullow Oil", year: 2013, type: "Exploration", result: "Oil discovery" },
+  { id: "w05", name: "Amosing-1", country: "Kenya", basin: "Lokichar Basin", operator: "Tullow Oil", year: 2013, type: "Exploration", result: "Oil discovery" },
   { id: "w06", name: "Prosperidade-1", country: "Mozambique", basin: "Rovuma Basin (Offshore)", operator: "Anadarko", year: 2010, type: "Exploration", result: "Gas discovery" },
   { id: "w07", name: "Windjammer-1", country: "Mozambique", basin: "Rovuma Basin (Offshore)", operator: "Anadarko", year: 2010, type: "Exploration", result: "Gas discovery" },
   { id: "w08", name: "Mamba South-1", country: "Mozambique", basin: "Rovuma Basin (Offshore)", operator: "Eni", year: 2011, type: "Exploration", result: "Gas discovery" },

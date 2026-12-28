@@ -12,7 +12,7 @@ var DATASETS = [
   {
     name: "Basin library",
     status: "Reference",
-    records: BASINS.length + " basins: " + nEst("undiscovered") + " with USGS assessments, " + nEst("in_place") + " gas in place, " + nEst("screening") + " screening ranges, " + nEst("none") + " with no estimate",
+    records: BASINS.length + " basins: " + nEst("undiscovered") + " with USGS assessments, " + nEst("in_place") + " gas in place, " + nEst("contingent") + " discovered and recoverable, " + nEst("screening") + " screening ranges, " + nEst("none") + " with no estimate",
     where: "Basin Map, Data Library, Dashboard",
     origin: "USGS assessments (2010 to 2026) linked on each record, plus national surveys, ministries and operator disclosures.",
     caveat: "Every range carries a label saying what it is. USGS figures are undiscovered resources and exclude fields already found. Screening ranges are GeoIndex estimates that have not been traced to a published table. Assessments differ in age and are not strictly comparable. Positions, areas and depth ranges are approximate."
@@ -76,10 +76,10 @@ var DATASETS = [
   {
     name: "Kenya well record",
     status: "Reference",
-    records: "86 wells, 1960 to 2017",
+    records: "90 wells, 1960 to 2017",
     where: "OFS Metrics (Kenya well record)",
-    origin: "Transcribed from the National Oil Corporation of Kenya \"Wells Drilled\" table.",
-    caveat: "Outcomes are normalised by hand from the source wording, and one duplicate row in the source is omitted. No coordinates, and wells after 2017 are not included. Verify rows against the original PDF."
+    origin: "Transcribed from the National Oil Corporation of Kenya \"Wells Drilled\" table, with South Lokichar wells checked against the inventory in the 2025 field development plan.",
+    caveat: "Outcomes are normalised by hand from the source wording, and one duplicate row in the source is omitted. No coordinates, and wells after 2017 are not included. The government quotes 94 or 95 wells in total and splits them differently between Anza (12) and Mandera (8). Verify rows against the original PDF."
   },
   {
     name: "Tanzania Block 2 discoveries",

@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { WELLS_KENYA, WELLS_KENYA_SOURCE } from "../data/wellsKenya";
+import { WELLS_KENYA, WELLS_KENYA_SOURCE, LOKICHAR_PLAN } from "../data/wellsKenya";
 
 var OUT_CLR = { Discovery: "#34d399", "Appraisal oil": "#fbbf24", "Appraisal dry": "#94a3b8", Shows: "#60a5fa", Dry: "#f87171", Unknown: "#475569" };
 var OUTCOMES = ["All", "Discovery", "Appraisal oil", "Appraisal dry", "Shows", "Dry", "Unknown"];
@@ -55,7 +55,7 @@ export default function WellResults() {
     <div style={ST.card}>
       <div style={ST.title}>Kenya well record</div>
       <div style={ST.sub}>
-        {WELLS_KENYA.length} wells, {WELLS_KENYA_SOURCE.coverage}, from the <a href={WELLS_KENYA_SOURCE.url} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>National Oil Corporation of Kenya well table</a>.
+        {WELLS_KENYA.length} wells, {WELLS_KENYA_SOURCE.coverage}, from the <a href={WELLS_KENYA_SOURCE.url} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>National Oil Corporation of Kenya well table</a> and, for Lokichar, the <a href={LOKICHAR_PLAN.url} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>2025 field development plan</a>.
         Outcomes are normalised by hand from the source wording, so verify rows before relying on them. Success rate here means exploration wells that found oil or gas, as defined in this table, not commercial success.
       </div>
 

@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef, lazy, Suspense } from "react";
 import "./mobile.css";
 import { useBasins } from "./data/useBasins";
-import { estOf, inCountry } from "./data/estimates";
+import { estOf, cases, inCountry } from "./data/estimates";
 import Rounds, { RoundList } from "./components/Rounds";
 import { sortedRounds } from "./data/rounds";
 import CopyLink from "./components/CopyLink";
@@ -164,7 +164,7 @@ function Drawer({basin:b,onClose,sig,wl,onRounds}) {
         <div style={{position:"absolute",left:0,top:0,height:"100%",width:`${(p90/mx)*100}%`,background:accent,borderRadius:3,opacity:.65}}/>
       </div>
       <div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:"#64748b",marginTop:4}}>
-        <span>{b.est==="undiscovered"?"F95":"P90"}: {p90.toLocaleString()}</span><span>{b.est==="undiscovered"?"F5":"P10"}: {p10.toLocaleString()}</span>
+        <span>{cases(b)[0]}: {p90.toLocaleString()}</span><span>{cases(b)[2]}: {p10.toLocaleString()}</span>
       </div>
     </div>
   )};

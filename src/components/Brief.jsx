@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useBasins } from "../data/useBasins";
-import { estOf, num } from "../data/estimates";
+import { estOf, cases, num } from "../data/estimates";
 import { readinessScore } from "../data/infrastructure";
 import { sortedRounds, STATUS, fmtDay, daysTo } from "../data/rounds";
 import { useFieldSignals } from "./Signals";
@@ -72,7 +72,7 @@ export default function Brief(props) {
   if (!b) return <div className="b-page"><div className="b-sheet"><h1>Brief not found</h1><p>There is no basin with this address. <a href="/library">Open the Data Library</a> to find it.</p></div></div>;
 
   var est = estOf(b);
-  var usgs = b.est === "undiscovered";
+  var c = cases(b);
   var ready = readinessScore(b.lat, b.lng);
   var rounds = sortedRounds().filter(function (r) { return r.basins.indexOf(b.id) >= 0 && r.status !== "past"; });
   var news = newsFor(b, sig.items);
@@ -108,7 +108,7 @@ export default function Brief(props) {
           <h2>Resources <span className={"b-tag b-" + b.est}>{est.label}</span></h2>
           {b.est !== "none" && (
             <table>
-              <thead><tr><th /><th>{usgs ? "Low (F95)" : "Low (P90)"}</th><th>{usgs ? "Mid (F50)" : "Mid (P50)"}</th><th>{usgs ? "High (F5)" : "High (P10)"}</th><th className="b-range">Range</th></tr></thead>
+              <thead><tr><th /><th>Low ({c[0]})</th><th>Mid ({c[1]})</th><th>High ({c[2]})</th><th className="b-range">Range</th></tr></thead>
               <tbody>
                 <Volume label="Oil" unit="MMBO" v={b.estimated_oil_mmbo} />
                 <Volume label={b.est === "in_place" ? "Gas in place" : "Gas"} unit="Tcf" v={b.estimated_gas_tcf} />

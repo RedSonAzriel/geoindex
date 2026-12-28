@@ -29,7 +29,7 @@
 .b-sheet h3 + p { margin-bottom: 5px; }
 .b-score { font-size: 12px; white-space: nowrap; }
 .b-tag { font-size: 11px; padding: 1px 8px; border-radius: 4px; background: #e5e9ee; color: #1f2933; }
-.b-undiscovered { background: #d1f0e8; color: #0b4f49; }
+.b-undiscovered, .b-contingent { background: #d1f0e8; color: #0b4f49; }
 .b-in_place, .b-screening { background: #fdebc8; color: #6b4300; }
 
 .b-sheet table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: 5px; }

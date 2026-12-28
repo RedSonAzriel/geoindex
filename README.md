@@ -73,7 +73,8 @@ heroku open
 | Source | Coverage |
 |--------|----------|
 | USGS World Energy Assessments | Basin-level resource estimates (P90/P50/P10) |
-| Kenya National Oil Corporation (NOCK) | Kenya basin data, well counts |
+| Kenya National Oil Corporation (NOCK) | Kenya well table |
+| Parliament of Kenya | South Lokichar field development plan (2025): resources and wells |
 | Tanzania Petroleum Development Corp (TPDC) | Tanzania basin and discovery data |
 | Instituto Nacional de Petr&oacute;leo (INP) Mozambique | Mozambique basin licensing data |
 | Ethiopian Ministry of Mines | Ogaden Basin, Calub/Hilala field data |
@@ -82,7 +83,8 @@ heroku open
 
 ## Roadmap
 
-- [ ] Shareable links, basin comparison and one-page basin briefs
+- [ ] Side-by-side basin comparison
+- [ ] Trace the remaining screening ranges to published sources
 - [ ] Fiscal terms and simple economics by country
 - [ ] User accounts and saved projects
 

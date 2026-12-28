@@ -1,4 +1,7 @@
 // Kenya exploration and appraisal wells, 1960 to 2017.
+// Two sources: the national well table below, and for South Lokichar the well inventory in the 2025 field
+// development plan (Appendix A), which adds five wells, corrects some depths and years (see PLAN) and shows which
+// Tertiary Rift wells are in the Lokichar Basin. Basin well counts in basins.js must match this table (tested).
 // Source: National Oil Corporation of Kenya, "Wells Drilled" table (nationaloil.co.ke/website_11ab3dee/pdf/Wells__Drilled.pdf).
 // Transcribed into structured rows; the outcome and kind columns are normalised by hand from the source wording.
 // Verify individual rows against the original PDF before relying on them. The source has no coordinates.
@@ -11,6 +14,10 @@ export var WELLS_KENYA_SOURCE = {
   url: "https://nationaloil.co.ke/website_11ab3dee/pdf/Wells__Drilled.pdf",
   coverage: "1960 to 2017",
   note: "Well-level results for Kenya. No coordinates. Later wells (2018 onward) are not in this table."
+};
+export var LOKICHAR_PLAN = {
+  name: "South Lokichar Field Development Plan, September 2025 (Parliament of Kenya)",
+  url: "https://parliament.go.ke/sites/default/files/2025-11/South%20Lokichar%20Field%20Development%20Plan%20Rev%206.2%20(1)_0.pdf"
 };
 
 var ROWS = [
@@ -102,18 +109,35 @@ var ROWS = [
   ["Ngamia-10", 2017, "Tullow Kenya", "Appraisal", "10BB", "Tertiary Rift", 2596, "Oil", "Appraisal oil", ""],
   ["Emekuya-1", 2017, "Tullow Kenya", "Exploration", "13T", "Tertiary Rift", 1356, "75 m net oil pay, Miocene sandstones", "Discovery", "Discovery"],
   ["Amosing-6", 2017, "Tullow Kenya", "Appraisal", "10BB", "Tertiary Rift", 1868, "Oil", "Appraisal oil", ""],
-  ["Etete", 2017, "Tullow Kenya", "Exploration", "13T", "Tertiary Rift", null, "Result not given in source", "Unknown", ""]
+  // The national table lists a 2017 well "Etete" in 13T with no depth or result. The field plan has no such well
+  // (Etete is an undrilled target there) but does have Etiir-1, so this row is taken to be Etiir-1.
+  ["Etiir-1", 2017, "Tullow Kenya", "Exploration", "13T", "Tertiary Rift", 1250, "Dry hole (field plan; appears as Etete, without a result, in the national table)", "Dry", "P&A"],
+  ["Etom-3", 2017, "Tullow Kenya", "Appraisal", "13T", "Tertiary Rift", 1244, "Oil (field plan)", "Appraisal oil", "Suspended"],
+  ["Ekales-3", 2017, "Tullow Kenya", "Appraisal", "13T", "Tertiary Rift", 2721, "Oil (field plan)", "Appraisal oil", "Suspended"],
+  ["Ngamia-11", 2017, "Tullow Kenya", "Appraisal", "10BB", "Tertiary Rift", 1655, "Oil (field plan)", "Appraisal oil", "Suspended"],
+  ["Amosing-7", 2017, "Tullow Kenya", "Appraisal", "10BB", "Tertiary Rift", 2170, "Oil (field plan)", "Appraisal oil", "Suspended"]
 ];
+
+// Year and depth (m, measured) where the field plan differs from the national table. The plan is the operator's own
+// record with spud and rig release dates, so it wins.
+var PLAN = {
+  "Ngamia-1/1A": { td: 2340 }, "Emong-1": { td: 1394 }, "Ekales-2": { year: 2015 }, "Amosing-3": { year: 2015 },
+  "Ngamia-7": { td: 2924 }, "Ngamia-9": { year: 2015 }, "Amosing-6": { td: 2455 }, "Ngamia-10": { td: 2202 }
+};
+
+// Tertiary Rift wells drilled outside the Lokichar Basin: they are in none of the field plan's lists.
+var OTHER_RIFT = ["Eliye Spring", "Kodos-1", "Emesek-1", "Engomo-1/1A", "Epir-1", "Cheptuket-1", "Tarach-1"];
 
 // Which GeoIndex basin record each source basin maps to.
 var BASIN_MAP = { "Anza": "Anza Graben", "Lamu": "Lamu Basin", "Mandera": "Mandera-Lugh Basin", "Tertiary Rift": "Lokichar Basin" };
 
 export var WELLS_KENYA = ROWS.map(function (r, i) {
+  var fix = PLAN[r[0]] || {};
   return {
     id: "ke-" + i,
     country: "Kenya",
-    name: r[0], year: r[1], operator: r[2], kind: r[3], block: r[4],
-    sourceBasin: r[5], basin: BASIN_MAP[r[5]] || r[5],
-    td_m: r[6], result: r[7], outcome: r[8], status: r[9]
+    name: r[0], year: fix.year || r[1], operator: r[2], kind: r[3], block: r[4],
+    sourceBasin: r[5], basin: OTHER_RIFT.indexOf(r[0]) >= 0 ? "Other Kenya rift basins" : BASIN_MAP[r[5]] || r[5],
+    td_m: fix.td || r[6], result: r[7], outcome: r[8], status: r[9]
   };
 });

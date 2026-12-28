@@ -19,7 +19,7 @@ test("API lists, filters and finds basins", async () => {
   assert.ok(ug.basins.some((b) => b.id === "albertine_ug"));
   assert.equal((await (await fetch(base + "/api/basins/sirte")).json()).basin.country, "Libya");
   assert.equal((await fetch(base + "/api/basins/nope")).status, 404);
-  assert.equal((await (await fetch(base + "/api/wells?dataset=kenya")).json()).count, 86);
+  assert.equal((await (await fetch(base + "/api/wells?dataset=kenya")).json()).count, 90);
 });
 
 test("missing assets and unknown API paths are real 404s", async () => {

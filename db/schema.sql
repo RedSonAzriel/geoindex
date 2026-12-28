@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS basins (
   lat             numeric(8, 5) NOT NULL CHECK (lat BETWEEN -90 AND 90),
   lng             numeric(8, 5) NOT NULL CHECK (lng BETWEEN -180 AND 180),
   also            text[] NOT NULL DEFAULT '{}',     -- other countries the basin extends into
-  est             text NOT NULL DEFAULT 'screening' CHECK (est IN ('undiscovered', 'in_place', 'screening', 'none')),
+  est             text NOT NULL DEFAULT 'screening' CHECK (est IN ('undiscovered', 'in_place', 'contingent', 'screening', 'none')),
   prov            integer,                          -- USGS geologic province code
   source          text,
   source_url      text,
@@ -38,6 +38,9 @@ CREATE TABLE IF NOT EXISTS basins (
   CONSTRAINT basins_oil_order CHECK (oil_mmbo_p90 IS NULL OR (oil_mmbo_p90 <= oil_mmbo_p50 AND oil_mmbo_p50 <= oil_mmbo_p10)),
   CONSTRAINT basins_gas_order CHECK (gas_tcf_p90 IS NULL OR (gas_tcf_p90 <= gas_tcf_p50 AND gas_tcf_p50 <= gas_tcf_p10))
 );
+-- Databases created before 'contingent' existed still have the shorter list, so refresh the rule every time.
+ALTER TABLE basins DROP CONSTRAINT IF EXISTS basins_est_check;
+ALTER TABLE basins ADD CONSTRAINT basins_est_check CHECK (est IN ('undiscovered', 'in_place', 'contingent', 'screening', 'none'));
 CREATE INDEX IF NOT EXISTS basins_country_idx ON basins (country);
 CREATE INDEX IF NOT EXISTS basins_status_idx ON basins (status);
 

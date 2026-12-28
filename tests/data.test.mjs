@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { BASINS } from "../src/data/basins.js";
 import { EST, inCountry } from "../src/data/estimates.js";
+import { WELLS_KENYA } from "../src/data/wellsKenya.js";
 import { INFRA, readinessScore } from "../src/data/infrastructure.js";
 
 const cfg = createRequire(import.meta.url)("../server/feeds.config.js");
@@ -18,7 +19,8 @@ test("every range is ordered, and blank only when marked as having no estimate",
   for (const b of BASINS) {
     assert.ok(EST[b.est], b.id + " has an unknown est");
     for (const r of [b.estimated_oil_mmbo, b.estimated_gas_tcf]) {
-      if (b.est === "none") assert.deepEqual(r, { p90: null, p50: null, p10: null }, b.id);
+      const blank = b.est === "contingent" && r === b.estimated_gas_tcf && r.p50 === null; // oil fields with no gas figure
+      if (b.est === "none" || blank) assert.deepEqual(r, { p90: null, p50: null, p10: null }, b.id);
       else assert.ok(r.p90 <= r.p50 && r.p50 <= r.p10, b.id + " range is out of order");
     }
     if (b.est === "undiscovered") assert.match(b.source, /USGS/, b.id);
@@ -56,4 +58,13 @@ test("infrastructure has valid coordinates and scores stay within 0 to 100", () 
 
 test("every news tag belongs to a basin", () => {
   for (const [, tag] of cfg.basinKeywords) assert.ok(BASINS.some((b) => b.name.startsWith(tag)), tag);
+});
+
+test("Kenya basin well counts match the well table", () => {
+  const n = (name) => WELLS_KENYA.filter((w) => w.basin === name).length;
+  const kenya = BASINS.filter((b) => b.country === "Kenya");
+  assert.equal(kenya.length, 4);
+  for (const b of kenya) assert.equal(b.wells_drilled, n(b.name), b.id);
+  assert.equal(n("Lokichar Basin"), 42); // 41 in the field plan's inventory, plus Loperot-1 (1992)
+  assert.equal(new Set(WELLS_KENYA.map((w) => w.name)).size, WELLS_KENYA.length);
 });
