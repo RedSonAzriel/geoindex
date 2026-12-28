@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { ST, Num, Grid, Row, MeshMap, buildMesh, sig } from "./WellPlanner";
-import { midland, lokichar } from "../forecast/scenarios";
+import { midland, lokichar, lokicharMoney, midlandMoney } from "../forecast/scenarios";
 import { yearly, rigsNeeded } from "../forecast/devplan";
 import { LOKICHAR as L } from "../data/lokicharPlan";
 
@@ -61,9 +61,83 @@ function Slide(props) {
   );
 }
 
+var bn = function (v) { var a = Math.abs(v); return (v < 0 ? "-$" : "$") + (a >= 1e9 ? (a / 1e9).toFixed(2) + " billion" : Math.round(a / 1e6) + " million"); };
+var RED = "#f87171", GREEN = "#34d399";
+
+// Yearly money, side by side, above and below a zero line. parts: [{name, color, values in dollars}].
+function Cash(props) {
+  var box = useRef(null), ws = useState(700);
+  useEffect(function () { var o = new ResizeObserver(function (e) { ws[1](Math.max(240, Math.round(e[0].contentRect.width))); }); o.observe(box.current); return function () { o.disconnect(); }; }, []);
+  var W = ws[0], H = W < 500 ? 220 : 280, l = 52, b = 22, t = 10, n = props.years.length, w = (W - l) / n, all = props.parts.reduce(function (a, p) { return a.concat(p.values); }, [0]).map(function (v) { return v / 1e6; });
+  var hi = Math.max.apply(null, all), lo = Math.min.apply(null, all), span = Math.max(1, hi - lo), p10 = Math.pow(10, Math.floor(Math.log10(span))), step = [0.2, 0.5, 1, 2, 5].map(function (k) { return k * p10; }).find(function (s) { return span / s <= 6; }) || p10;
+  var top = Math.ceil(hi / step) * step, bot = Math.floor(lo / step) * step; if (top === bot) top += step;
+  var Y = function (v) { return t + (H - t - b) * (top - v) / (top - bot); }, every = Math.ceil(n / Math.max(4, Math.min(13, Math.floor((W - l) / 50)))), ticks = [], bw = Math.max(1, (w - 3) / props.parts.length);
+  for (var v = bot; v <= top + step / 2; v += step) ticks.push(v);
+  return (
+    <div ref={box}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", marginBottom: 8 }}>{props.parts.map(function (p) { return <span key={p.name} style={{ fontSize: 12, color: "#cbd5e1" }}><i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 2, background: p.color, marginRight: 6 }} />{p.name}</span>; })}</div>
+      <svg viewBox={"0 0 " + W + " " + H} role="img" aria-label={props.label} style={{ width: "100%", height: "auto", display: "block" }}>
+        {ticks.map(function (v) { var zero = Math.abs(v) < step / 1000; return <g key={v}><line x1={l} x2={W} y1={Y(v)} y2={Y(v)} stroke={zero ? "#94a3b8" : "#1a2338"} /><text x={l - 6} y={Y(v) + 4} textAnchor="end" fontSize="12" fill="#94a3b8">{zero ? "0" : Number(v.toFixed(6)).toLocaleString()}</text></g>; })}
+        {props.years.map(function (y, i) {
+          return <g key={y}><title>{y + ": " + props.parts.map(function (p) { return p.name + " " + bn(p.values[i]); }).join(", ")}</title>
+            {props.parts.map(function (p, j) { var q = p.values[i] / 1e6; return <rect key={p.name} x={l + i * w + 1.5 + j * bw} y={Y(Math.max(q, 0))} width={bw} height={Math.abs(Y(0) - Y(q))} fill={p.color} />; })}
+            {i % every === 0 && <text x={l + (i + 0.5) * w} y={H - 6} textAnchor="middle" fontSize="12" fill="#94a3b8">{y}</text>}
+          </g>;
+        })}
+      </svg>
+    </div>
+  );
+}
+
 // ---------- Lokichar ----------
 var FIELD_COLORS = ["#34d399", "#60a5fa", "#fbbf24", "#f472b6", "#a78bfa", "#fb923c", "#22d3ee"];
+var MONEY = { price: L.money.price, transport: L.money.transport, pastCosts: L.money.pastCosts, terms: "approved", wellCost: 1, rate: 0.1 };
 var PLAN = { size: 1, pace: 1, slip: 0, cap2: L.capPhase2 };
+function LokicharMoney(props) {
+  var s = useState(MONEY), v = s[0], run = props.run, plan = props.plan;
+  var set = function (k) { return function (x) { s[1](Object.assign({}, v, { [k]: x })); }; };
+  var r = useMemo(function () { return lokicharMoney(run, Object.assign({}, v, { slip: plan.slip, cap2: plan.cap2 })); }, [run, v, plan]);
+  var years = r.contractor.map(function (_, i) { return L.firstYear + i; }), gov = sum(r.government), co = sum(r.contractor), wind = sum(r.windfall);
+  return (
+    <>
+      <section style={Object.assign({}, ST.card, { gridColumn: "1 / -1" })}>
+        <h2 style={ST.h}>Who gets what, $ million a year</h2>
+        <Cash years={years} label={"Yearly cash: companies " + bn(co) + " and government " + bn(gov) + " by 2051"} parts={[{ name: "Companies, after costs", color: "#60a5fa", values: r.contractor }, { name: "Government of Kenya", color: "#fbbf24", values: r.government }]} />
+        <Table head={["Year", "Oil sales, $m", "Spending, $m", "Government, $m", "Companies, $m"]} rows={years.map(function (y, i) { return [y, n0(r.revenue[i] / 1e6), n0((r.costs[i] + r.transport[i]) / 1e6), n0(r.government[i] / 1e6), n0(r.contractor[i] / 1e6)]; })} />
+      </section>
+      <section style={ST.card}>
+        <h2 style={ST.h}>Prices, costs and contract</h2>
+        <Slide label="Oil price (Brent), today's money" show={"$" + v.price + " a barrel"} min={40} max={120} step={1} value={v.price} set={set("price")} />
+        <Slide label="Transport to Mombasa" show={"$" + v.transport + " a barrel"} min={5} max={30} step={1} value={v.transport} set={set("transport")} />
+        <Slide label="Drilling cost" show={Math.round(v.wellCost * 100) + "% of plan"} min={0.6} max={1.6} step={0.05} value={v.wellCost} set={set("wellCost")} />
+        <Slide label="Past spending still to be recovered" show={bn(v.pastCosts)} min={0} max={5e9} step={1e8} value={v.pastCosts} set={set("pastCosts")} />
+        <Slide label="Discount rate" show={Math.round(v.rate * 100) + "%"} min={0} max={0.2} step={0.01} value={v.rate} set={set("rate")} />
+        <div role="group" aria-label="Contract terms"><span style={ST.lab}>Contract terms</span>
+          <div style={{ display: "flex", gap: 6 }}>{[["approved", "Approved in 2026"], ["old", "Before that"]].map(function (t) { var on = v.terms === t[0]; return <button key={t[0]} aria-pressed={on} onClick={function () { set("terms")(t[0]); }} style={{ flex: 1, minHeight: 36, borderRadius: 6, cursor: "pointer", fontFamily: "inherit", fontSize: 13, border: "1px solid " + (on ? "#34d399" : "#1e2d45"), background: on ? "#34d399" : "#080e1a", color: on ? "#06281d" : "#cbd5e1" }}>{t[1]}</button>; })}</div>
+        </div>
+      </section>
+      <section style={ST.card}>
+        <h2 style={ST.h}>The money, 2026 to 2051</h2>
+        <Row k="Government of Kenya" c="#fbbf24">{bn(gov)}</Row>
+        {wind > 0 && <Row k="of which windfall payments">{bn(wind)}</Row>}
+        <Row k="Companies, after all costs" c={co < 0 ? RED : null}>{bn(co)}</Row>
+        <Row k={"Companies, value today at " + Math.round(v.rate * 100) + "%"} c={r.npv < 0 ? RED : GREEN}>{bn(r.npv)}</Row>
+        <Row k="Companies' yearly return">{r.irr === null ? (co < 0 ? "none, loses money" : "too high to be meaningful") : Math.round(r.irr * 100) + "%"}</Row>
+        <Row k="Companies stay ahead from">{r.payback || "not by 2051"}</Row>
+        <Row k={"Oil price needed to earn " + Math.round(v.rate * 100) + "%"}>{r.breakEven === null ? "above $300" : "$" + Math.round(r.breakEven) + " a barrel"}</Row>
+        {r.unrecovered > 1e6 && <Row k="Costs never recovered by 2051">{bn(r.unrecovered)}</Row>}
+        <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>These follow the drilling controls above. "Companies" includes any share the state company takes; it may take up to 20%. Money already spent before 2026 is not counted as a cost here, only as a claim on future oil.</p>
+      </section>
+      <section style={Object.assign({}, ST.card, { gridColumn: "1 / -1" })}>
+        <h2 style={ST.h}>How far to trust the money</h2>
+        <p style={ST.p}>Approved terms let the companies take up to 85% of oil income, after transport, to repay costs; the rest is shared. Before that the limit was 55% or 65%, depending on the block. Kenya's Parliament ratified the change in February 2026. At $60 oil the planner gives the government about the same total as the plan's own table ($0.92 billion).</p>
+        <p style={Object.assign({}, ST.p, { marginTop: 8 })}><b>Past spending is the biggest unknown.</b> No audited figure exists. $2.5 billion is our setting: the plan's own totals need at least about $2.2 billion. At $60 oil, setting it to zero more than doubles Kenya's income. Taxes on goods and services, which the new terms remove, are not modelled, so "Before that" is only a comparison of the sharing rules.</p>
+        <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>Not investment advice. No inflation, loans or price swings. Windfall payments start above about $80 a barrel, our estimate of the $50 trigger from 2007 raised by US prices.</p>
+      </section>
+    </>
+  );
+}
+
 function Lokichar() {
   var s = useState(PLAN), v = s[0];
   var set = function (k) { return function (x) { s[1](Object.assign({}, v, { [k]: x })); }; };
@@ -103,9 +177,10 @@ function Lokichar() {
         <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Half the wells inject water to push the oil out. The plan expects to need up to {n0(L.waterMakeUp)} barrels of extra water a day in phase 2. It gives no sand volume or crew size, so none is shown.</p>
       </section>
       <section style={Object.assign({}, ST.card, { gridColumn: "1 / -1" })}>
-        <h2 style={ST.h}>How far to trust it</h2>
-        <p style={ST.p}>Well counts, drilling years, recoverable oil and plant limits come from the published <a href={L.source} target="_blank" rel="noopener noreferrer" style={{ color: "#34d399" }}>field development plan</a>. How fast wells decline, how long they take to start and how much better the first locations are were not published, so they were set to follow the plan's own yearly output. Unchanged, the planner is within about 13% of the plan in every year from 2027, 1% low by 2040 and 4% high by 2051. That shows it can repeat the plan, not that the plan is right: few Lokichar wells have produced, and those were short tests. Water handling limits are not modelled.</p>
+        <h2 style={ST.h}>How far to trust the output</h2>
+        <p style={ST.p}>Well counts, drilling years, recoverable oil and plant limits come from the published <a href={L.source} target="_blank" rel="noopener noreferrer" style={{ color: "#34d399" }}>field development plan</a>. How fast wells decline, how long they take to start and how much better the first locations are were not published, so they were set to follow the plan's own yearly output. Unchanged, the planner is within about 13% of the plan in every year from 2027, 1% low by 2040 and 4% high by 2051. That shows it can repeat the plan, not that the plan is right: commercial output only began in December 2026, so there is almost no history to check against. Water handling limits are not modelled.</p>
       </section>
+      <LokicharMoney run={r} plan={v} />
     </div>
   );
 }
@@ -115,7 +190,7 @@ function Lokichar() {
 var BAND = { low: 0.79, high: 1.09 };
 function Midland() {
   var ms = useState(null), data = ms[0], es = useState(false);
-  var s = useState({ lat: 32.05, lon: -101.95, radius: 5, tvd_ft: 8800, length_ft: 10000, sand: 2000, water: 46, codev: 4, spacing_ft: 880, perYear: 12, maxWells: 60, days: 15 }), v = s[0];
+  var s = useState({ lat: 32.05, lon: -101.95, radius: 5, tvd_ft: 8800, length_ft: 10000, sand: 2000, water: 46, codev: 4, spacing_ft: 880, perYear: 12, maxWells: 60, days: 15, price: 80, extra: 13, royalty: 25, tax: 6, opex: 14.4, perFoot: 550, rate: 10 }), v = s[0];
   function set(k) { return function (x) { if (!isNaN(x)) s[1](Object.assign({}, v, { [k]: x })); }; }
   useEffect(function () {
     var get = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }); };
@@ -139,6 +214,7 @@ function Midland() {
       <Table head={["Year", "New wells", "Existing, bbl a day", "New, bbl a day"]} rows={years.filter(function (y) { return y >= 2027; }).map(function (y) { var i = y - 2017; return [y, n0(wellsIn[y] || 0), n0(ex[i]), n0(nw[i])]; })} />
     </div>;
   }
+  var money = r && r.wells > 0 && v.price >= 0 && v.royalty >= 0 && v.royalty < 100 && v.tax >= 0 && v.tax < 100 && v.rate >= 0 && v.perFoot >= 0 ? midlandMoney(r, { price: v.price, extra: v.extra, royalty: v.royalty / 100, tax: v.tax / 100, opex: v.opex, perFoot: v.perFoot, rate: v.rate / 100 }, v.length_ft) : null;
   var peak = r && r.perYear ? Math.max.apply(null, r.perYear.map(function (q) { return q[1]; }).concat([0])) : 0;
   return (
     <div style={{ display: "grid", gridTemplateColumns: COLS, gap: 16, alignItems: "start" }}>
@@ -185,6 +261,21 @@ function Midland() {
         <p style={ST.p}>Tested by going back to January of 2019 through 2024 and forecasting 5-mile circles with only what was known then, plus the wells later drilled. Over three years the total typically missed by 9% and ran about 6% high. 77% of areas landed within 20%. The test was told how many wells came and their average design, so it checks the forecast, not the drilling plan.</p>
         <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>Only the first three years were tested this way, so treat later years as a guide. Closer spacing adds wells without cutting output per well: past wells showed no clear loss down to about 330 ft, and closer than that is untested. The dip in older wells while a neighbour is fractured is left out.</p>
       </section>
+      {money && <section style={ST.card}>
+        <h2 style={ST.h}>Money, new wells only, $ million a year</h2>
+        <Cash years={money.flow.map(function (_, i) { return money.first + i; })} label={"Yearly cash from new wells, " + bn(sum(money.flow)) + " by 2036"} parts={[{ name: "Cash after royalty, taxes, running costs and drilling", color: "#60a5fa", values: money.flow }]} />
+        <div style={{ height: 12 }} />
+        <Grid>
+          <Num label="Oil price, $ a barrel" value={v.price} set={set("price")} /><Num label="Gas and liquids, $ per barrel of oil" value={v.extra} set={set("extra")} />
+          <Num label="Well cost, $ per ft" value={v.perFoot} set={set("perFoot")} /><Num label="Running cost, $ per barrel of oil" value={v.opex} set={set("opex")} />
+          <Num label="Royalty, %" value={v.royalty} set={set("royalty")} /><Num label="Production taxes, %" value={v.tax} set={set("tax")} /><Num label="Discount rate, %" value={v.rate} set={set("rate")} />
+        </Grid>
+        <Row k="Cash by the end of 2036">{bn(sum(money.flow))}</Row>
+        <Row k={"Value today at " + v.rate + "%"} c={money.npv < 0 ? RED : GREEN}>{bn(money.npv)}</Row>
+        <Row k={"Oil price needed to earn " + v.rate + "%"}>{money.breakEven === null ? "outside $10 to $300" : "$" + Math.round(money.breakEven) + " a barrel"}</Row>
+        <Row k="Drilling spend">{bn(r.wells * v.perFoot * v.length_ft)}</Row>
+        <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Well cost, running cost, taxes and gas income are what Diamondback Energy, a large and low-cost Midland operator, reported for 2026. Smaller operators pay more. Gas and liquids income was measured with oil near $87 and would be lower with cheap oil. The royalty is an example. Land, offices and income tax are left out, and the oil forecast has run about 6% high, so read these as optimistic. Not investment advice.</p>
+      </section>}
     </div>
   );
 }

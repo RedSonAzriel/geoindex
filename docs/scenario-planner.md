@@ -38,3 +38,19 @@ Not in the plan, tuned to follow its yearly output: `b = 0.5`, `D = 0.03` a mont
 Unchanged, the planner is within 13% of the plan in every year from 2027, 1% low to 2040, and 4% high to the end of 2051 (340 against 325.9 million barrels). Because the settings were tuned to these numbers, this shows the planner can repeat the plan. It is not a test of the plan. Most plateau years match simply because the plant limit sets them.
 
 Notes on the source: the plan expects first oil in December 2026. Some of its tables disagree slightly (oil in place is 1,952 million barrels in the summary and 1,682 in Table 6-2); this work uses Table 6-2.
+
+## Money
+
+Code: `src/forecast/economics.js`; inputs in `src/data/lokicharPlan.js` under `money` and `terms`. Real US dollars, no inflation, tax on goods, loans or price swings. Value today counts each year's cash at mid-year.
+
+**Lokichar spending** is fitted to Table 12-2: $4.72 million a well plus $71,000 a year for every older well, which follows the drilling column within about 6% each year from 2031. Pads and pipes add $0.44 million a phase 2 well. The main plant is $197 million at 50,000 barrels a day and scales with size to the power 0.6 (a rule of thumb, not from the plan). Decommissioning is 6% of capex, saved over the last 14 years; Table 12-4 leaves it out.
+
+**Sharing.** Income after transport first repays costs, up to a ceiling. The rest is profit oil, shared by daily tier. Tiers apply to profit barrels, not all barrels: that is what reproduces the plan's figures. Costs that do not fit wait for later years.
+
+**A finding about the plan.** It says its analysis uses the requested terms, but the government column of Table 12-4 matches the old terms (55% ceiling) within 0.5% in every year from 2027 to 2034. Table 12-5 is close to the new terms ($923 million at $60; the planner gives $976 million on 4% more oil). Do not mix the two tables.
+
+**Past spending.** Not published, and no audited figure exists (Auditor-General, 11 February 2026). Government income in Table 12-5 stays near 7.5% of net income to 2050, which only happens if costs always fill the ceiling. That takes at least about $2.2 billion of past costs. We use $2.5 billion and let the user change it. Kenya's Treasury told Parliament to expect $1.05 billion at $60 and $2.9 billion at $70; the planner gives $2.7 billion at $70. The Treasury's method was not published, so this is only a rough match.
+
+**Windfall.** `contractor's profit barrels x 26% x (price - trigger)`, the formula in other published Kenyan contracts; the signed Lokichar text was not checked. Trigger: $50 x 336.0 / 210.2 = $80, using US consumer prices for November 2026 and November 2007.
+
+**Midland starting values.** Diamondback Energy, third quarter 2026: about $550 a foot to drill, complete and equip; running costs of $5.97 and $1.32 per barrel of oil equivalent, or $14.4 per barrel of oil; production taxes 6% of income; gas and liquids worth $13 per barrel of oil. The 25% royalty is an example. Only new wells count, and nothing after 2036.
