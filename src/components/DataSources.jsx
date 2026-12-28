@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { BASINS } from "../data/basins";
 import { INFRA } from "../data/infrastructure";
+import { ROUNDS } from "../data/rounds";
 
 // Counts are computed, so this page cannot drift from the data.
 function nEst(k) { return BASINS.filter(function (b) { return b.est === k; }).length; }
@@ -15,6 +16,14 @@ var DATASETS = [
     where: "Basin Map, Data Library, Dashboard",
     origin: "USGS assessments (2010 to 2026) linked on each record, plus national surveys, ministries and operator disclosures.",
     caveat: "Every range carries a label saying what it is. USGS figures are undiscovered resources and exclude fields already found. Screening ranges are GeoIndex estimates that have not been traced to a published table. Assessments differ in age and are not strictly comparable. Positions, areas and depth ranges are approximate."
+  },
+  {
+    name: "Licensing rounds",
+    status: "Reference",
+    records: ROUNDS.length + " rounds, " + ROUNDS.filter(function (r) { return r.proof === "official"; }).length + " with dates read from the regulator",
+    where: "Licensing Rounds, Dashboard, basin detail",
+    origin: "Regulator notices and trade press, linked on each round.",
+    caveat: "Checked by hand, not live. Deadlines move often, so each round shows its last check date. The list is not complete, and basin links are regional rather than block outlines."
   },
   {
     name: "Geologic provinces",

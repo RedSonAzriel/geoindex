@@ -285,7 +285,12 @@ export default function MapPanel(props) {
   // Fly to the selected basin, leaving room for the drawer.
   useEffect(function () {
     var map = mapRef.current;
-    if (!ready || !map || !sel) return;
+    if (!ready || !map) return;
+    if (!sel) {
+      // MapLibre keeps the drawer's padding until told otherwise, which leaves the globe off-centre.
+      if (map.getPadding().right) map.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 500 });
+      return;
+    }
     spinRef.current = false;
     setSpinning(false);
     map.flyTo({ center: [sel.lng, sel.lat], zoom: 5.5, duration: 1400, padding: { top: 0, bottom: 0, left: 0, right: mobileRef.current ? 0 : 420 } });
@@ -306,9 +311,9 @@ export default function MapPanel(props) {
       if (!known) return undefined;
     }
     map.addSource("infra", { type: "geojson", data: infraFeatures(infraLayer) });
-    map.addLayer({ id: "infra-solid", type: "line", source: "infra", filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "planned"], 0]], paint: { "line-color": ["get", "color"], "line-width": 2.5, "line-opacity": 0.9 } }, "basins-halo");
-    map.addLayer({ id: "infra-dash", type: "line", source: "infra", filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "planned"], 1]], paint: { "line-color": ["get", "color"], "line-width": 2.5, "line-opacity": 0.9, "line-dasharray": [2, 2] } }, "basins-halo");
-    map.addLayer({ id: "infra-pts", type: "circle", source: "infra", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": 5, "circle-color": ["get", "color"], "circle-stroke-color": "#0b1120", "circle-stroke-width": 1.5 } }, "basins-halo");
+    map.addLayer({ id: "infra-solid", type: "line", source: "infra", filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "planned"], 0]], paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.8, 3, 1.5, 5, 2.5], "line-opacity": 0.9 } }, "basins-halo");
+    map.addLayer({ id: "infra-dash", type: "line", source: "infra", filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "planned"], 1]], paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.8, 3, 1.5, 5, 2.5], "line-opacity": 0.9, "line-dasharray": [2, 2] } }, "basins-halo");
+    map.addLayer({ id: "infra-pts", type: "circle", source: "infra", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 1.5, 1.5, 3, 3, 5, 5], "circle-color": ["get", "color"], "circle-stroke-color": "#0b1120", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.5, 5, 1.5] } }, "basins-halo");
     var tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: "geo-popup", offset: 8 });
     function over(e) {
       var f = e.features && e.features[0];
@@ -374,7 +379,7 @@ export default function MapPanel(props) {
       </div>
       <div style={{ position: "relative" }}>
         <div ref={box} style={{ width: "100%", height: height || 520, background: "#07101f", isolation: "isolate", position: "relative", zIndex: 0 }} />
-        <div className="g-mapbtns" style={{ position: "absolute", right: 12, bottom: 28, display: "flex", flexDirection: "column", gap: 6, zIndex: 1 }}>
+        <div className="g-mapbtns" style={{ position: "absolute", right: 12, bottom: 44, display: "flex", flexDirection: "column", gap: 6, zIndex: 1 }}>
           <button style={BTN} title="Zoom in" onClick={function () { if (mapRef.current) mapRef.current.zoomIn(); }}>+</button>
           <button style={BTN} title="Zoom out" onClick={function () { if (mapRef.current) mapRef.current.zoomOut(); }}>{"−"}</button>
           <button style={Object.assign({}, BTN, spinning ? { color: "#34d399", borderColor: "#34d39950" } : {})} title={spinning ? "Stop rotation" : "Rotate globe"} onClick={toggleSpin}>{"↻"}</button>

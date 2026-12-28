@@ -3,6 +3,8 @@ import { readinessScore } from "../data/infrastructure";
 import { SignalBadge } from "./Signals";
 import { Star } from "./Watchlist";
 import { safeHref } from "./safeUrl";
+import { RoundList } from "./Rounds";
+import { sortedRounds } from "../data/rounds";
 import { estOf, num } from "../data/estimates";
 
 var STATUS_CLR = { Frontier: "#a78bfa", Exploration: "#fbbf24", Appraisal: "#60a5fa", Development: "#34d399" };
@@ -80,6 +82,7 @@ export function Dashboard(props) {
   var all = props.all;
   var sig = props.sig;
   var wl = props.wl;
+  var openRounds = sortedRounds().filter(function (r) { return r.next; }).slice(0, 5);
   // Like-for-like volumes only: see src/data/estimates.js
   var usgs = data.filter(function (b) { return b.est === "undiscovered"; });
   var watched = all.filter(function (b) { return wl.names.indexOf(b.name) >= 0; });
@@ -109,6 +112,11 @@ export function Dashboard(props) {
 
   return (
     <div className="g-cards" style={ST.grid}>
+      <Card title="Licensing deadlines" sub="next to close">
+        <RoundList rounds={openRounds} onOpen={props.onRounds} />
+        {openRounds.length === 0 && <div style={ST.empty}>No open rounds confirmed.</div>}
+      </Card>
+
       <Card title={"Watchlist"} sub={watched.length + " basins"}>
         {watched.length === 0 && <div style={ST.empty}>Star basins in the Data Library to follow them here.</div>}
         {watched.map(function (b) {

@@ -11,6 +11,7 @@ Live at **[ulwazidata.com](https://ulwazidata.com)**
 - **Basin library:** 72 sedimentary basins across 48 countries, with status, geology, linked sources and CSV export.
 - **Labelled resource ranges:** every range says whether it is a USGS undiscovered estimate, gas in place or a GeoIndex screening range. Basins with no published assessment show no number.
 - **Map:** rotating globe with USGS geologic provinces, ports, airports, pipelines, power lines and road corridors.
+- **Licensing rounds:** open and planned bid rounds with countdowns, deadline changes, sources and calendar export. Edit `src/data/rounds.js` to update one.
 - **Forecasts:** Monte Carlo volumetrics with adjustable inputs.
 - **Field Notes:** live news tagged by country, basin and category, with per-basin signals.
 - **Phone layout** for every page.
@@ -43,6 +44,7 @@ Without `DATABASE_URL` the app runs on the data files in `src/data`. With it, `n
 | `GET /api/basins` | `country`, `status`, `est` |
 | `GET /api/basins/:id` | |
 | `GET /api/wells` | `country`, `dataset` (`kenya`, `rovuma`, `tanzania-block-2`) |
+| `GET /api/rounds` | `country`, `status` |
 | `GET /api/field-intel` | |
 | `GET /api/health` | |
 
@@ -79,7 +81,6 @@ heroku open
 ## Roadmap
 
 - [ ] Shareable links, basin comparison and one-page basin briefs
-- [ ] Licensing round tracker
 - [ ] Fiscal terms and simple economics by country
 - [ ] User accounts and saved projects
 

@@ -2,6 +2,8 @@ import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import "./mobile.css";
 import { useBasins } from "./data/useBasins";
 import { estOf, inCountry } from "./data/estimates";
+import Rounds, { RoundList } from "./components/Rounds";
+import { sortedRounds } from "./data/rounds";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { useIsMobile } from "./components/useIsMobile";
 import MobileNav from "./components/MobileNav";
@@ -33,6 +35,7 @@ const NAV_ITEMS = [
   {id:"dash",label:"Dashboard",icon:<Ico sz={17} c="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></Ico>},
   {id:"map",label:"Basin Map",icon:<Ico sz={17} c="currentColor"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><path d="M8 2v16"/><path d="M16 6v16"/></Ico>},
   {id:"lib",label:"Data Library",icon:<Ico sz={17} c="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></Ico>},
+  {id:"rounds",label:"Licensing Rounds",icon:<Ico sz={17} c="currentColor"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M9 15l2 2 4-4"/></Ico>},
   {id:"notes",label:"Field Notes",icon:<Ico sz={17} c="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></Ico>},
   {id:"ofs",label:"OFS Metrics",icon:<Ico sz={17} c="currentColor"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></Ico>},
   {id:"sources",label:"Data & Sources",icon:<Ico sz={17} c="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></Ico>},
@@ -44,6 +47,7 @@ const PAGE_META = {
   dash:{title:"Dashboard",crumb:"Overview \u00B7 All Africa"},
   map:{title:"Basin Map",crumb:"Basins \u00B7 All Africa"},
   lib:{title:"Data Library",crumb:"Reference data \u00B7 All Africa"},
+  rounds:{title:"Licensing Rounds",crumb:"Bid deadlines \u00B7 All Africa"},
   notes:{title:"Field Notes",crumb:"Curated E&P news \u00B7 All Africa"},
   ofs:{title:"OFS Metrics",crumb:"Wells and spending \u00B7 All Africa"},
   sources:{title:"Data & Sources",crumb:"Provenance and limits \u00B7 every dataset in GeoIndex"},
@@ -117,7 +121,7 @@ const VIEW_MODES = [
   {id:"block3d",label:"3D Block",color:"#a78bfa",icon:"M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"},
 ];
 
-function Drawer({basin:b,onClose,sig,wl}) {
+function Drawer({basin:b,onClose,sig,wl,onRounds}) {
   const [viewMode,setViewMode]=useState("detail");
   const mobile=useIsMobile();
   const [vw,setVw]=useState(window.innerWidth);
@@ -145,6 +149,7 @@ function Drawer({basin:b,onClose,sig,wl}) {
   if(!b) return null;
   const c=STATUS_CLR[b.status];
   const isViz=viewMode!=="detail";
+  const rounds=sortedRounds().filter(r=>r.basins.includes(b.id)&&r.status!=="past");
   const Bar=({label,p90,p50,p10,unit,accent})=>{if(p50===null)return <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"#64748b",marginBottom:12}}><span>{label}</span><span>No published estimate</span></div>;const mx=(p10*1.15)||1;return(
     <div style={{marginBottom:18}}>
       <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
@@ -203,6 +208,7 @@ function Drawer({basin:b,onClose,sig,wl}) {
           <Bar label="Oil" p90={b.estimated_oil_mmbo.p90} p50={b.estimated_oil_mmbo.p50} p10={b.estimated_oil_mmbo.p10} unit="MMBO" accent="#fbbf24"/>
           <Bar label={b.est==="in_place"?"Gas in place":"Gas"} p90={b.estimated_gas_tcf.p90} p50={b.estimated_gas_tcf.p50} p10={b.estimated_gas_tcf.p10} unit="Tcf" accent="#60a5fa"/>
         </div>
+        {rounds.length>0&&<div style={{...S.section,marginBottom:18,paddingBottom:6}}><div style={{...S.secTitle,marginBottom:4}}>Licensing in this region</div><RoundList rounds={rounds} onOpen={onRounds}/></div>}
         <SignalPanel basin={b} data={sig}/>
         <DevReadiness basin={b}/>
         <div style={{marginBottom:14}}>
@@ -268,7 +274,7 @@ export default function App() {
             <h1 style={S.pageTitle}>{(PAGE_META[page]||PAGE_META.dash).title}</h1>
             <span style={S.breadcrumb}>{(PAGE_META[page]||PAGE_META.dash).crumb}</span>
           </div>
-          {page!=="notes"&&page!=="ofs"&&page!=="sources"&&page!=="fore"&&<div className="g-filters" style={S.headerRight}>
+          {page!=="rounds"&&page!=="notes"&&page!=="ofs"&&page!=="sources"&&page!=="fore"&&<div className="g-filters" style={S.headerRight}>
             <div className="g-search" style={S.searchWrap}>
               <Ico sz={14} c="#475569"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></Ico>
               <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search basins, countries..." style={S.searchIn}/>
@@ -279,12 +285,12 @@ export default function App() {
           </div>}
         </header>
         {/* Content */}
-        {(page==="notes"||page==="ofs"||page==="sources"||page==="fore")?(
-        <div className="g-body" style={S.body}><Suspense fallback={<Loading/>}>{page==="notes"?<FieldNotes/>:page==="ofs"?<OFSMetrics/>:page==="fore"?<Forecasts basins={BASINS}/>:<DataSources/>}</Suspense></div>
+        {(page==="rounds"||page==="notes"||page==="ofs"||page==="sources"||page==="fore")?(
+        <div className="g-body" style={S.body}><Suspense fallback={<Loading/>}>{page==="rounds"?<Rounds basins={BASINS} onBasin={setSel}/>:page==="notes"?<FieldNotes/>:page==="ofs"?<OFSMetrics/>:page==="fore"?<Forecasts basins={BASINS}/>:<DataSources/>}</Suspense></div>
         ):(
         <div className="g-body" style={S.body}>
           {page==="dash"&&<KPIs data={filtered}/>}
-          {page==="dash"&&<Dashboard data={filtered} all={BASINS} sig={sig} wl={wl} onSel={setSel}/>}
+          {page==="dash"&&<Dashboard data={filtered} all={BASINS} sig={sig} wl={wl} onSel={setSel} onRounds={()=>go("rounds")}/>}
           {page==="map"&&<Suspense fallback={<Loading/>}><MapPanel data={filtered} sel={sel} onSel={setSel} mobile={mobile} height={mobile?"max(300px, calc(100dvh - 318px))":"calc(100vh - 220px)"}/></Suspense>}
           {page==="lib"&&<Library data={filtered} sel={sel} onSel={setSel} sig={sig} wl={wl} mobile={mobile}/>}
         </div>
@@ -292,7 +298,7 @@ export default function App() {
         </ErrorBoundary>
       </main>
       <MobileNav items={NAV_ITEMS} active={page} onNav={go}/>
-      <Drawer basin={sel} onClose={()=>setSel(null)} sig={sig} wl={wl}/>
+      <Drawer basin={sel} onClose={()=>setSel(null)} sig={sig} wl={wl} onRounds={()=>go("rounds")}/>
     </div>
   );
 }
@@ -308,7 +314,7 @@ const S={
   brandName:{fontSize:17,fontWeight:800,color:"#f1f5f9",letterSpacing:"-.02em"},
   brandTag:{fontSize:10,color:"#475569",marginTop:1},
   navGroup:{fontSize:10,fontWeight:600,color:"#293548",letterSpacing:".1em",padding:"20px 20px 8px"},
-  navItem:{display:"flex",alignItems:"center",gap:10,width:"100%",padding:"10px 20px",border:"none",background:"transparent",cursor:"pointer",fontSize:13,fontFamily:"inherit",fontWeight:500,color:"#64748b",borderLeft:"3px solid transparent",transition:"all .15s"},
+  navItem:{display:"flex",alignItems:"center",gap:10,width:"100%",padding:"10px 20px",borderTop:"none",borderRight:"none",borderBottom:"none",background:"transparent",cursor:"pointer",fontSize:13,fontFamily:"inherit",fontWeight:500,color:"#64748b",borderLeftWidth:3,borderLeftStyle:"solid",borderLeftColor:"transparent",transition:"all .15s"},
   navItemActive:{background:"#111b2e",borderLeftColor:"#34d399",color:"#e2e8f0"},
   soonBadge:{marginLeft:"auto",fontSize:9,fontWeight:600,color:"#475569",background:"#1a2338",padding:"2px 7px",borderRadius:4},
   sideFooter:{padding:"16px 20px",borderTop:"1px solid #1a2338"},

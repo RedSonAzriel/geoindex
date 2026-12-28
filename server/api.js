@@ -1,6 +1,7 @@
 'use strict';
 // Read-only REST API.
 //   GET /api/basins?country=&status=&est=    GET /api/basins/:id    GET /api/wells?country=&dataset=
+//   GET /api/rounds?country=&status=
 // Answers come from Postgres when it is configured and reachable, otherwise from the data bundled with the app.
 // "store" in every response says which one was used.
 var express = require('express');
@@ -65,6 +66,16 @@ router.get('/wells', route(async function (req, res) {
   var q = req.query;
   var rows = r.rows.filter(function (w) { return (!q.country || same(w.country, q.country)) && (!q.dataset || same(w.dataset, q.dataset)); });
   res.json({ store: r.store, count: rows.length, wells: rows });
+}));
+
+// Rounds live only in src/data/rounds.js. Status is worked out for today on every request.
+router.get('/rounds', route(async function (req, res) {
+  var m = await import('../src/data/rounds.js');
+  var q = req.query;
+  var rows = m.sortedRounds().filter(function (r) {
+    return (!q.country || r.countries.some(function (c) { return same(c, q.country); })) && (!q.status || same(r.status, q.status));
+  });
+  res.json({ store: 'bundled', count: rows.length, rounds: rows });
 }));
 
 module.exports = router;
