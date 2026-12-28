@@ -11,7 +11,11 @@ module.exports = {
   maxStaleMinutes: 180,
   maxAgeDays: 120,
   maxItems: 240,
-  batchSize: 6, // feeds fetched at once, so one refresh does not hit the source with every query together
+  // Google News answers HTTP 429 when too many queries arrive together, so feeds go out a few at a time.
+  batchSize: 2,
+  batchGapMs: 1000,
+  retryAfterMs: [30000, 120000], // failed feeds are asked again, one by one, after each of these waits
+  maxRetryAfterMs: 300000,       // longest wait accepted when the source names its own
   timeoutMs: 12000,
   maxBytes: 3 * 1024 * 1024,
 

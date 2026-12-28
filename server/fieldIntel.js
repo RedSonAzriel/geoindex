@@ -6,7 +6,7 @@ var path = require('path');
 var cfg = require('./feeds.config');
 var db = require('./db');
 
-var CACHE_DIR = path.join(__dirname, '..', 'data-cache');
+var CACHE_DIR = process.env.FIELD_INTEL_CACHE || path.join(__dirname, '..', 'data-cache');
 var CACHE_FILE = path.join(CACHE_DIR, 'field-intel.json');
 
 var state = { items: [], signals: {}, meta: { fetchedAt: null, recordCount: 0, feeds: [], lastError: null } };
@@ -150,13 +150,17 @@ function hostAllowed(url) {
 }
 
 async function fetchOne(feed) {
-  var res = { name: feed.name, ok: false, count: 0, error: null, raw: [] };
+  var res = { name: feed.name, ok: false, count: 0, error: null, raw: [], retry: false, waitMs: 0 };
   if (!hostAllowed(feed.url)) { res.error = 'host not allowed'; return res; }
   var ctl = new AbortController();
   var timer = setTimeout(function () { ctl.abort(); }, cfg.timeoutMs);
   try {
     var r = await fetch(feed.url, { signal: ctl.signal, headers: { 'User-Agent': 'GeoIndex-FieldIntel/1.0' } });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (!r.ok) {
+      res.retry = r.status === 429 || r.status >= 500;
+      res.waitMs = Math.min((parseInt(r.headers.get('retry-after'), 10) || 0) * 1000, cfg.maxRetryAfterMs);
+      throw new Error('HTTP ' + r.status);
+    }
     if (r.url && !hostAllowed(r.url)) throw new Error('redirected to a host that is not allowed');
     var xml = await r.text();
     if (xml.length > cfg.maxBytes) throw new Error('response too large');
@@ -165,6 +169,8 @@ async function fetchOne(feed) {
     res.count = res.raw.length;
     res.ok = true;
   } catch (e) {
+    // A timeout or a dropped connection is worth another try; a page that is not a feed is not.
+    if (e && (e.name === 'AbortError' || e.name === 'TypeError')) res.retry = true;
     res.error = e && e.name === 'AbortError' ? 'timeout' : String(e && e.message ? e.message : e);
   } finally {
     clearTimeout(timer);
@@ -268,34 +274,54 @@ function computeSignals(items) {
   return out;
 }
 
+function sleep(ms) { return new Promise(function (done) { setTimeout(done, ms); }); }
+
+// Merge newly fetched feeds into what is held, then save. `all` is the latest result for every feed.
+async function publish(fresh, all) {
+  var feedsMeta = all.map(function (r) { return { name: r.name, ok: r.ok, count: r.count, error: r.error }; });
+  var failed = all.filter(function (r) { return !r.ok; });
+  if (failed.length === all.length) {
+    state.meta.feeds = feedsMeta;
+    state.meta.lastError = 'all feeds failed';
+    console.warn('[field-intel] all feeds failed; keeping previous cache');
+    return;
+  }
+  var built = build(fresh, state.all || state.items);
+  var items = built.items;
+  state = { items: items, all: built.all, signals: built.signals, meta: { fetchedAt: new Date().toISOString(), recordCount: items.length, feeds: feedsMeta, lastError: failed.length ? failed.length + ' of ' + all.length + ' feeds failed' : null } };
+  try {
+    if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
+    fs.writeFileSync(CACHE_FILE + '.tmp', JSON.stringify(state));
+    fs.renameSync(CACHE_FILE + '.tmp', CACHE_FILE);
+  } catch (e) {
+    console.warn('[field-intel] cache write failed: ' + e.message);
+  }
+  await db.saveNotes(built.all, state.meta).catch(function (e) { console.warn('[field-intel] database save failed: ' + e.message); });
+  console.log('[field-intel] refreshed: ' + items.length + ' items' + (failed.length ? ', ' + failed.length + ' feeds failed' : ''));
+}
+
 function refresh() {
   if (refreshing) return refreshing;
   refreshing = (async function () {
     var results = [];
     for (var i = 0; i < cfg.feeds.length; i += cfg.batchSize) {
+      if (i) await sleep(cfg.batchGapMs);
       results = results.concat(await Promise.all(cfg.feeds.slice(i, i + cfg.batchSize).map(fetchOne)));
     }
-    var feedsMeta = results.map(function (r) { return { name: r.name, ok: r.ok, count: r.count, error: r.error }; });
-    var failed = results.filter(function (r) { return !r.ok; });
-    var anyOk = results.some(function (r) { return r.ok; });
-    if (!anyOk) {
-      state.meta.feeds = feedsMeta;
-      state.meta.lastError = 'all feeds failed';
-      console.warn('[field-intel] all feeds failed; keeping previous cache');
-      return;
+    // Publish before retrying, so visitors are not kept waiting for the feeds that failed.
+    await publish(results, results);
+    for (var n = 0; n < cfg.retryAfterMs.length; n++) {
+      var again = results.map(function (r, k) { return r.retry ? k : -1; }).filter(function (k) { return k >= 0; });
+      if (!again.length) break;
+      await sleep(Math.max.apply(null, again.map(function (k) { return results[k].waitMs; }).concat(cfg.retryAfterMs[n])));
+      var fresh = [];
+      for (var j = 0; j < again.length; j++) {
+        if (j) await sleep(cfg.batchGapMs);
+        results[again[j]] = await fetchOne(cfg.feeds[again[j]]);
+        if (results[again[j]].ok) fresh.push(results[again[j]]);
+      }
+      if (fresh.length) await publish(fresh, results);
     }
-    var built = build(results, state.all || state.items);
-    var items = built.items;
-    state = { items: items, all: built.all, signals: built.signals, meta: { fetchedAt: new Date().toISOString(), recordCount: items.length, feeds: feedsMeta, lastError: failed.length ? failed.length + ' of ' + results.length + ' feeds failed' : null } };
-    try {
-      if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
-      fs.writeFileSync(CACHE_FILE + '.tmp', JSON.stringify(state));
-      fs.renameSync(CACHE_FILE + '.tmp', CACHE_FILE);
-    } catch (e) {
-      console.warn('[field-intel] cache write failed: ' + e.message);
-    }
-    await db.saveNotes(built.all, state.meta).catch(function (e) { console.warn('[field-intel] database save failed: ' + e.message); });
-    console.log('[field-intel] refreshed: ' + items.length + ' items');
   })().finally(function () { refreshing = null; });
   return refreshing;
 }
