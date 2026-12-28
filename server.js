@@ -6,6 +6,7 @@ const fieldIntel = require('./server/fieldIntel');
 const security = require('./server/security');
 const compression = require('compression');
 const api = require('./server/api');
+const page = require('./server/page');
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // Heroku sits behind one proxy
@@ -25,9 +26,7 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 app.use('/assets', express.static(path.join(__dirname, 'dist', 'assets'), { immutable: true, maxAge: '1y' }));
 app.use('/assets', (req, res) => res.status(404).type('text').send('Not found'));
 app.use(express.static(path.join(__dirname, 'dist')));
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
-});
+app.get('*', page);
 
 if (require.main === module) {
   app.listen(PORT, () => {

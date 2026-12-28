@@ -339,6 +339,9 @@ function segDistKm(p, a, b) {
   return Math.sqrt(cx * cx + cy * cy);
 }
 
+// Proposed and unfinished routes count towards the score, so their status is always shown with the name.
+function built(status) { return !status || /^(operating|active|existing)/i.test(status); }
+
 export function nearestInfra(lat, lng, key) {
   var p = [lat, lng];
   var list = INFRA[key];
@@ -350,11 +353,11 @@ export function nearestInfra(lat, lng, key) {
     var it = list[i];
     if (it.pos) {
       d = haversineKm(p, it.pos);
-      if (d < best.dist) best = { dist: d, name: it.name };
+      if (d < best.dist) best = { dist: d, name: it.name, status: it.status };
     } else {
       for (j = 0; j < it.pts.length - 1; j++) {
         d = segDistKm(p, it.pts[j], it.pts[j + 1]);
-        if (d < best.dist) best = { dist: d, name: it.name };
+        if (d < best.dist) best = { dist: d, name: it.name, status: it.status };
       }
     }
   }
@@ -371,7 +374,7 @@ export function readinessScore(lat, lng) {
     var n = nearestInfra(lat, lng, c.key);
     var pts = c.weight * Math.max(0, 1 - n.dist / c.maxKm);
     total += pts;
-    parts.push({ key: c.key, label: c.label, name: n.name, dist: Math.round(n.dist), pts: Math.round(pts), weight: c.weight });
+    parts.push({ key: c.key, label: c.label, name: n.name + (built(n.status) ? "" : " (" + n.status.toLowerCase() + ")"), dist: Math.round(n.dist), pts: Math.round(pts), weight: c.weight });
   }
   return { score: Math.round(total), parts: parts };
 }

@@ -12,6 +12,8 @@ Live at **[ulwazidata.com](https://ulwazidata.com)**
 - **Labelled resource ranges:** every range says whether it is a USGS undiscovered estimate, gas in place or a GeoIndex screening range. Basins with no published assessment show no number.
 - **Map:** rotating globe with USGS geologic provinces, ports, airports, pipelines, power lines and road corridors.
 - **Licensing rounds:** open and planned bid rounds with countdowns, deadline changes, sources and calendar export. Edit `src/data/rounds.js` to update one.
+- **Basin briefs:** a one-page summary of each basin at `/brief/<basin id>`, made to be saved as a PDF from the browser.
+- **Shareable links:** the page, open basin and filters are kept in the address, for example `/map?basin=niger_delta`.
 - **Forecasts:** Monte Carlo volumetrics with adjustable inputs.
 - **Field Notes:** live news tagged by country, basin and category, with per-basin signals.
 - **Phone layout** for every page.

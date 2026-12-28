@@ -1,9 +1,11 @@
-import { useState, useMemo, useEffect, lazy, Suspense } from "react";
+import { useState, useMemo, useEffect, useRef, lazy, Suspense } from "react";
 import "./mobile.css";
 import { useBasins } from "./data/useBasins";
 import { estOf, inCountry } from "./data/estimates";
 import Rounds, { RoundList } from "./components/Rounds";
 import { sortedRounds } from "./data/rounds";
+import CopyLink from "./components/CopyLink";
+import { readUrl, toUrl, briefPath, basinPath, FILTERED } from "./route";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { useIsMobile } from "./components/useIsMobile";
 import MobileNav from "./components/MobileNav";
@@ -180,6 +182,10 @@ function Drawer({basin:b,onClose,sig,wl,onRounds}) {
           </div>
           <button className="g-close" aria-label="Close" onClick={onClose} style={S.xBtn}><Ico sz={15} c="#64748b"><path d="M18 6L6 18M6 6l12 12"/></Ico></button>
         </div>
+        <div style={{display:"flex",gap:8,marginBottom:14}}>
+          <a href={briefPath(b.id)} target="_blank" rel="noopener" style={{...S.act,background:"#34d399",borderColor:"#34d399",color:"#06281d"}}>One-page brief (PDF)</a>
+          <CopyLink path={basinPath(b.id)} style={S.act}/>
+        </div>
         <div style={{display:"flex",gap:4,marginBottom:16,padding:3,background:"#091019",borderRadius:8,border:"1px solid #1a2338"}}>
           {VIEW_MODES.map(m=>{const on=viewMode===m.id;return(
             <button key={m.id} onClick={()=>setViewMode(m.id)} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:5,padding:"7px 6px",borderRadius:6,border:"none",cursor:"pointer",fontSize:10,fontWeight:600,fontFamily:"inherit",background:on?"#1a2338":"transparent",color:on?"#e2e8f0":"#475569",transition:"all .15s"}}>
@@ -236,11 +242,34 @@ function Drawer({basin:b,onClose,sig,wl,onRounds}) {
 export default function App() {
   const BASINS=useBasins();
   const COUNTRIES=useMemo(()=>["All"].concat([...new Set(BASINS.flatMap(b=>[b.country].concat(b.also||[])))].sort((a,b)=>a.localeCompare(b))),[BASINS]);
-  const [page,setPage]=useState("dash");
-  const [q,setQ]=useState("");
-  const [ctry,setCtry]=useState("All");
-  const [stat,setStat]=useState("All");
-  const [sel,setSel]=useState(null);
+  // Page, filters and open basin start from the address bar and are written back to it (see route.js).
+  const [first]=useState(()=>readUrl(window.location));
+  const known=(list,v)=>list.includes(v)?v:"All";
+  const [page,setPage]=useState(first.page);
+  const [q,setQ]=useState(first.q);
+  const [ctry,setCtry]=useState(()=>known(COUNTRIES,first.country));
+  const [stat,setStat]=useState(()=>known(STATUSES,first.status));
+  const [selId,setSelId]=useState(first.basin);
+  const sel=useMemo(()=>BASINS.find(b=>b.id===selId)||null,[BASINS,selId]);
+  const setSel=b=>setSelId(b?b.id:null);
+  const last=useRef(null);
+  useEffect(()=>{
+    const url=toUrl({page,basin:sel&&sel.id,q,country:ctry,status:stat});
+    const place=page+"|"+(sel?sel.id:"");
+    // A new page or basin gets its own Back step. Typing in the search box does not.
+    if(url!==window.location.pathname+window.location.search) window.history[last.current===null||last.current===place?"replaceState":"pushState"](null,"",url);
+    last.current=place;
+    document.title=sel?sel.name+" - GeoIndex":page==="dash"?"GeoIndex: Africa Basin Explorer":PAGE_META[page].title+" - GeoIndex";
+  },[page,sel,q,ctry,stat]);
+  useEffect(()=>{
+    const back=()=>{
+      const u=readUrl(window.location);
+      setPage(u.page);setSelId(u.basin);
+      if(FILTERED.includes(u.page)){setQ(u.q);setCtry(known(COUNTRIES,u.country));setStat(known(STATUSES,u.status));}
+    };
+    window.addEventListener("popstate",back);
+    return ()=>window.removeEventListener("popstate",back);
+  },[COUNTRIES]);
   const sig=useFieldSignals();
   const mobile=useIsMobile();
   const go=(id)=>{setPage(id);setSel(null);window.scrollTo(0,0);};
@@ -364,6 +393,7 @@ const S={
   // drawer
   drawer:{position:"fixed",top:0,right:0,bottom:0,width:420,background:"#0c1322",borderLeft:"1px solid #1a2338",zIndex:2000,overflowY:"auto",animation:"slideIn .22s ease-out",boxShadow:"-12px 0 40px rgba(0,0,0,.5)"},
   drawerInner:{padding:26},
+  act:{flex:1,display:"flex",alignItems:"center",justifyContent:"center",minHeight:38,padding:"0 12px",borderRadius:8,border:"1px solid #1e2d45",background:"#111b2e",color:"#cbd5e1",fontSize:12,fontWeight:600,fontFamily:"inherit",textDecoration:"none",cursor:"pointer"},
   xBtn:{background:"#111b2e",border:"1px solid #1e2d45",borderRadius:8,width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"},
 
   // detail

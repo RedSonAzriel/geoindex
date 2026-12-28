@@ -1,6 +1,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { existsSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
 const intel = require("../server/fieldIntel.js");
@@ -51,4 +52,16 @@ test("a failed feed does not erase stories already held", () => {
 test("a surge needs a story this week", () => {
   const old = [9, 11, 13, 15, 17, 19].map((d, i) => raw(["Lokichar oil tender", "Turkana crude trucking", "Tullow Lokichar sale gas", "Lokichar water dispute oil", "Turkana county royalties petroleum", "Lokichar rig arrives drilling"][i], d));
   assert.equal(intel.build(feed(...old)).signals["Lokichar Basin"].status, "steady");
+});
+
+test("basin links carry their own title, and an unknown brief is a 404", { skip: !existsSync(new URL("../dist/index.html", import.meta.url)) && "needs npm run build" }, async () => {
+  const get = async (p) => { const r = await fetch(base + p); return [r.status, await r.text()]; };
+  const [s1, brief] = await get("/brief/niger_delta");
+  assert.equal(s1, 200);
+  assert.match(brief, /<title>Niger Delta: basin brief \| GeoIndex<\/title>/);
+  assert.match(brief, /property="og:description" content="Nigeria, /);
+  assert.match((await get("/map?basin=sirte"))[1], /<title>Sirte/);
+  assert.equal((await get("/brief/nope"))[0], 404);
+  assert.equal((await get("/library"))[0], 200);
+  assert.doesNotMatch((await get("/map?basin=<script>alert(1)</script>"))[1], /alert/);
 });

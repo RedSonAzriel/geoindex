@@ -1,0 +1,29 @@
+// The address bar holds the page, the open basin and the filters, so any view can be bookmarked or sent.
+//   /map?basin=niger_delta     map with that basin open
+//   /library?country=Kenya     filtered library
+//   /brief/niger_delta         one-page brief (rendered by Brief.jsx, not App)
+export const PATHS = { dash: "/", map: "/map", lib: "/library", rounds: "/rounds", notes: "/notes", ofs: "/ofs", sources: "/sources", fore: "/forecasts" };
+// Pages that show the search box and filters.
+export const FILTERED = ["dash", "map", "lib"];
+
+export function readUrl(loc) {
+  const path = loc.pathname.replace(/\/+$/, "") || "/";
+  const page = Object.keys(PATHS).find((k) => PATHS[k] === path) || "dash";
+  const p = new URLSearchParams(loc.search);
+  return { page, basin: p.get("basin"), q: p.get("q") || "", country: p.get("country") || "All", status: p.get("status") || "All" };
+}
+
+export function toUrl(s) {
+  const p = new URLSearchParams();
+  if (FILTERED.includes(s.page)) {
+    if (s.q) p.set("q", s.q);
+    if (s.country && s.country !== "All") p.set("country", s.country);
+    if (s.status && s.status !== "All") p.set("status", s.status);
+  }
+  if (s.basin) p.set("basin", s.basin);
+  const qs = p.toString();
+  return PATHS[s.page] + (qs ? "?" + qs : "");
+}
+
+export const briefPath = (id) => "/brief/" + encodeURIComponent(id);
+export const basinPath = (id) => toUrl({ page: "map", basin: id });
