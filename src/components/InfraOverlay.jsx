@@ -80,8 +80,11 @@ export function DevReadiness(props) {
           </div>
         );
       })}
-      <div style={{ fontSize: 10, color: "#334155", marginTop: 10, lineHeight: 1.5 }}>
-        Coarse screening score from the basin centroid to the nearest regional infrastructure. Not a site assessment.
+      {r.parts.filter(function (p) { return p.planned; }).map(function (p) {
+        return <div key={p.key} style={{ fontSize: 11, color: "#94a3b8", marginBottom: 6 }}>Not counted: {p.planned.name}, {p.planned.status}, {p.planned.dist.toLocaleString()} km</div>;
+      })}
+      <div style={{ fontSize: 10, color: "#94a3b8", marginTop: 10, lineHeight: 1.5 }}>
+        Coarse screening score from the basin centroid to regional infrastructure. Routes still being built or commissioned count half, planned ones do not count. Not a site assessment.
       </div>
     </div>
   );

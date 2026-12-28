@@ -18,6 +18,7 @@ import { DevReadiness } from "./components/InfraOverlay";
 
 // Heavy pages load on demand, so a phone does not download the globe and 3D engine to read the dashboard.
 const OFSMetrics = lazy(()=>import("./components/OFSMetrics"));
+const Lab = lazy(()=>import("./components/Lab"));
 const Forecasts = lazy(()=>import("./components/Forecasts"));
 const MapPanel = lazy(()=>import("./components/MapGL"));
 const BasinViewer3D = lazy(()=>import("./components/BasinViewer3D"));
@@ -53,7 +54,8 @@ const PAGE_META = {
   notes:{title:"Field Notes",crumb:"Curated E&P news \u00B7 All Africa"},
   ofs:{title:"OFS Metrics",crumb:"Wells and spending \u00B7 All Africa"},
   sources:{title:"Data & Sources",crumb:"Provenance and limits \u00B7 every dataset in GeoIndex"},
-  fore:{title:"Forecasts",crumb:"Monte Carlo volumetrics"}
+  fore:{title:"Forecasts",crumb:"Monte Carlo volumetrics"},
+  lab:{title:"Lab",crumb:"Work in progress"}
 };
 
 // ── SIDEBAR
@@ -303,7 +305,7 @@ export default function App() {
             <h1 style={S.pageTitle}>{(PAGE_META[page]||PAGE_META.dash).title}</h1>
             <span style={S.breadcrumb}>{(PAGE_META[page]||PAGE_META.dash).crumb}</span>
           </div>
-          {page!=="rounds"&&page!=="notes"&&page!=="ofs"&&page!=="sources"&&page!=="fore"&&<div className="g-filters" style={S.headerRight}>
+          {page!=="lab"&&page!=="rounds"&&page!=="notes"&&page!=="ofs"&&page!=="sources"&&page!=="fore"&&<div className="g-filters" style={S.headerRight}>
             <div className="g-search" style={S.searchWrap}>
               <Ico sz={14} c="#475569"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></Ico>
               <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search basins, countries..." style={S.searchIn}/>
@@ -314,8 +316,8 @@ export default function App() {
           </div>}
         </header>
         {/* Content */}
-        {(page==="rounds"||page==="notes"||page==="ofs"||page==="sources"||page==="fore")?(
-        <div className="g-body" style={S.body}><Suspense fallback={<Loading/>}>{page==="rounds"?<Rounds basins={BASINS} onBasin={setSel}/>:page==="notes"?<FieldNotes/>:page==="ofs"?<OFSMetrics/>:page==="fore"?<Forecasts basins={BASINS}/>:<DataSources/>}</Suspense></div>
+        {(page==="lab"||page==="rounds"||page==="notes"||page==="ofs"||page==="sources"||page==="fore")?(
+        <div className="g-body" style={S.body}><Suspense fallback={<Loading/>}>{page==="lab"?<Lab basins={BASINS}/>:page==="rounds"?<Rounds basins={BASINS} onBasin={setSel}/>:page==="notes"?<FieldNotes/>:page==="ofs"?<OFSMetrics/>:page==="fore"?<Forecasts basins={BASINS}/>:<DataSources/>}</Suspense></div>
         ):(
         <div className="g-body" style={S.body}>
           {page==="dash"&&<KPIs data={filtered}/>}

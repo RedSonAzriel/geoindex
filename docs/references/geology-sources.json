@@ -1,0 +1,491 @@
+[
+ {
+  "id": "eia-midland-2020",
+  "title": "Permian Basin, Part 2: Wolfcamp Shale Play of the Midland Basin, Geology Review",
+  "authors": "US Energy Information Administration (contact: Olga Popova)",
+  "year": 2020,
+  "publisher": "EIA",
+  "url": "https://www.eia.gov/maps/pdf/Permian-pII_Wolfcamp-Midland.pdf",
+  "opened": true,
+  "type": "government report",
+  "topics": [
+   "depth",
+   "thickness",
+   "porosity",
+   "TOC"
+  ],
+  "region": "Midland Basin, Texas",
+  "licence": "US government work; check page for third-party figures"
+ },
+ {
+  "id": "usgs-ofr20171013",
+  "title": "Assessment of Continuous Oil Resources in the Wolfcamp Shale of the Midland Basin, Permian Basin Province, Texas, 2016",
+  "authors": "Gaswirth, S.B.",
+  "year": 2017,
+  "publisher": "USGS",
+  "url": "https://pubs.usgs.gov/of/2017/1013/ofr20171013.pdf",
+  "opened": true,
+  "type": "government report (slides)",
+  "topics": [
+   "resources"
+  ],
+  "region": "Midland Basin, Texas",
+  "licence": "US government work; check page for third-party figures"
+ },
+ {
+  "id": "usgs-fs20163092",
+  "title": "Assessment of Undiscovered Continuous Oil Resources in the Wolfcamp Shale of the Midland Basin (title as shown by link; abstract page only)",
+  "authors": "Gaswirth, S.B. and 12 others",
+  "year": 2016,
+  "publisher": "USGS",
+  "url": "https://doi.org/10.3133/fs20163092",
+  "opened": true,
+  "type": "government fact sheet (abstract page read, not the PDF table)",
+  "topics": [
+   "resources"
+  ],
+  "region": "Midland Basin, Texas",
+  "licence": "US government work; check page for third-party figures"
+ },
+ {
+  "id": "usgs-fs20173029",
+  "title": "USGS Fact Sheet 2017-3029, Spraberry Formation of the Midland Basin assessment (descriptive title)",
+  "authors": "Marra, K.R. and 10 others",
+  "year": 2017,
+  "publisher": "USGS",
+  "url": "https://pubs.usgs.gov/fs/2017/3029/fs20173029.pdf",
+  "opened": true,
+  "type": "government fact sheet",
+  "topics": [
+   "EUR",
+   "drainage area",
+   "resources"
+  ],
+  "region": "Midland Basin, Texas",
+  "licence": "US government work; check page for third-party figures"
+ },
+ {
+  "id": "beg-play-2020",
+  "title": "United States: Permian Basin shale play report (title from file name)",
+  "authors": null,
+  "year": 2020,
+  "publisher": "Hosted by Bureau of Economic Geology",
+  "url": "https://www.beg.utexas.edu/files/content/beg/ext-aff/2020-03/United%20States_%20Permian%20Basin%20shale%20play%20report.PDF",
+  "opened": true,
+  "type": "report",
+  "topics": [
+   "thickness",
+   "depth",
+   "porosity"
+  ],
+  "region": "Permian Basin, Texas",
+  "licence": "not stated on page read"
+ },
+ {
+  "id": "beg-casey-goodman-2020",
+  "title": "Researcher's Corner: The Permian Basin is Growing While Contracting",
+  "authors": "Casey, B.; Goodman, E.",
+  "year": 2020,
+  "publisher": "Bureau of Economic Geology",
+  "url": "https://www.beg.utexas.edu/node/5963",
+  "opened": true,
+  "type": "institute article, not peer reviewed",
+  "topics": [
+   "oil in place",
+   "recovery"
+  ],
+  "region": "Midland Basin, Texas",
+  "licence": "not stated on page read"
+ },
+ {
+  "id": "beg-tyler-1987",
+  "title": "BEG contract report CR1987-Tyler-1 on Spraberry Trend reservoirs (descriptive title; formal title not captured)",
+  "authors": "Tyler (first author, from file name); others not captured",
+  "year": 1987,
+  "publisher": "Bureau of Economic Geology",
+  "url": "https://www.beg.utexas.edu/files/publications/contract-reports/CR1987-Tyler-1.pdf",
+  "opened": true,
+  "type": "contract report (characters 0 to 200000 of 252556 read)",
+  "topics": [
+   "porosity",
+   "water saturation",
+   "net pay",
+   "Archie",
+   "Rw",
+   "oil in place"
+  ],
+  "region": "Midland Basin, Texas",
+  "licence": "not stated on page read"
+ },
+ {
+  "id": "pankaj-2018",
+  "title": "Characterizing Well Spacing, Well Stacking, and Well Completion Optimization in the Permian Basin: An Improved and Efficient Workflow Using Cloud-Based Computing",
+  "authors": "Pankaj, P.",
+  "year": 2018,
+  "publisher": "URTeC 2876482 / Schlumberger",
+  "url": "https://www.software.slb.com/-/media/software-media-items/software/documents/external/case-studies/case-study-optimizing-completions-using-cloud-based-solution.pdf",
+  "opened": true,
+  "type": "conference paper by a vendor",
+  "topics": [
+   "pressure gradient",
+   "spacing",
+   "proppant",
+   "parent-child"
+  ],
+  "region": "Midland Basin, Texas",
+  "licence": "free to read; reuse terms not stated"
+ },
+ {
+  "id": "tgs-snow-2025",
+  "title": "Improving estimates of recoverable oil with increased drilling density through applying 3D property volumes",
+  "authors": "Snow, C.; Mayer, M.; Gonzalez, K.",
+  "year": 2025,
+  "publisher": "TGS / Danomics",
+  "url": "https://www.tgs.com/hubfs/2025%20IMAGE%20Preliminary/V2_Improving%20estimates%20of%20recoverable%20oil%20with%20increased%20drilling%20density%20through%20applying%203D%20property%20volumes.pdf",
+  "opened": true,
+  "type": "vendor conference abstract; year from link, not page",
+  "topics": [
+   "method",
+   "oil in place",
+   "drainage geometry"
+  ],
+  "region": "Midland Basin, Texas",
+  "licence": "not stated on page read"
+ },
+ {
+  "id": "maity-ciezobka-2021",
+  "title": "Diagnostic assessment of reservoir response to fracturing: a case study from the Hydraulic Fracturing Test Site (HFTS) in the Midland Basin",
+  "authors": "Maity, D.; Ciezobka, J.",
+  "year": 2021,
+  "publisher": "J. Petrol. Explor. Prod. Technol. 11, 3177-3192",
+  "url": "https://link.springer.com/article/10.1007/s13202-021-01234-x",
+  "opened": true,
+  "type": "peer-reviewed paper",
+  "topics": [
+   "HFTS",
+   "permeability",
+   "spacing",
+   "fracture height"
+  ],
+  "region": "Midland Basin, Texas",
+  "licence": "CC BY 4.0"
+ },
+ {
+  "id": "netl-hfts1-2019",
+  "title": "HFTS1 project presentation, DE-FE0024292 (descriptive title)",
+  "authors": "Ciezobka, J. (GTI)",
+  "year": 2019,
+  "publisher": "DOE NETL",
+  "url": "https://netl.doe.gov/sites/default/files/netl-file/0800-DE-FE0024292-HFTS1-GTI-Ciezobka-2019.pdf",
+  "opened": true,
+  "type": "project slides",
+  "topics": [
+   "HFTS",
+   "spacing",
+   "propped height"
+  ],
+  "region": "Midland Basin, Texas",
+  "licence": "not stated on page read"
+ },
+ {
+  "id": "cozby-2020",
+  "title": "Public Data Analysis of Parent-Child Well Relationships Across US Unconventional Basins",
+  "authors": "Cozby, J.W.",
+  "year": 2020,
+  "publisher": "The University of Texas at Austin (honors thesis)",
+  "url": "https://core.ac.uk/download/372701827.pdf",
+  "opened": true,
+  "type": "undergraduate thesis",
+  "topics": [
+   "parent-child",
+   "public data"
+  ],
+  "region": "US, includes Midland Basin",
+  "licence": "not stated on page read"
+ },
+ {
+  "id": "usgs-pwgd-v3",
+  "title": "U.S. Geological Survey National Produced Waters Geochemical Database (ver. 3.0, December 2023)",
+  "authors": "Blondes, M.S.; Knierim, K.J.; Croke, M.R.; Freeman, P.A.; Doolan, C.; Herzberg, A.S.; Shelton, J.L.",
+  "year": 2023,
+  "publisher": "USGS",
+  "url": "https://data.usgs.gov/datacatalog/data/USGS:64fa1e71d34ed30c2054ea11",
+  "opened": true,
+  "type": "dataset; DOI 10.5066/P9DSRCZJ",
+  "topics": [
+   "brine",
+   "TDS",
+   "download"
+  ],
+  "region": "United States",
+  "licence": "US public domain"
+ },
+ {
+  "id": "usgs-pwgd-v3-service",
+  "title": "Produced_Waters_V3 map service",
+  "authors": "USGS dataset authors",
+  "year": 2023,
+  "publisher": "ArcGIS Online",
+  "url": "https://services.arcgis.com/v01gqwM5QqNysAAi/ArcGIS/rest/services/Produced_Waters_V3/FeatureServer",
+  "opened": true,
+  "type": "map service (layer 0 fields and count query read)",
+  "topics": [
+   "brine",
+   "TDS",
+   "columns",
+   "row count"
+  ],
+  "region": "United States",
+  "licence": "underlying data US public domain"
+ },
+ {
+  "id": "chaudhary-2019",
+  "title": "Spatial variability of produced-water quality and alternative-source water analysis applied to the Permian Basin, USA",
+  "authors": "Chaudhary, B.K.; Sable, R.; Engle, M.; Xu, P.; Willman, S.; Carroll, K.C.",
+  "year": 2019,
+  "publisher": "Hydrogeology Journal",
+  "url": "https://www.usgs.gov/publications/spatial-variability-produced-water-quality-and-alternative-source-water-analysis",
+  "opened": true,
+  "type": "peer-reviewed paper (abstract page only)",
+  "topics": [
+   "brine",
+   "TDS"
+  ],
+  "region": "Permian Basin",
+  "licence": "journal copyright; DOI 10.1007/s10040-019-02054-4"
+ },
+ {
+  "id": "rrc-gardendale-2023",
+  "title": "Gardendale operator-led response plan, revised",
+  "authors": "Operator group, posted by Railroad Commission of Texas",
+  "year": 2023,
+  "publisher": "Railroad Commission of Texas",
+  "url": "https://www.rrc.texas.gov/media/mijltmkn/gardendale-operator-led-response-plan-revised.pdf",
+  "opened": true,
+  "type": "regulatory plan",
+  "topics": [
+   "disposal",
+   "induced seismicity"
+  ],
+  "region": "Midland and Odessa area, Texas",
+  "licence": "not stated on page read"
+ },
+ {
+  "id": "sylvester-decompaction",
+  "title": "Exploring decompaction with Python (notebook)",
+  "authors": "Sylvester, Z. (from GitHub account name)",
+  "year": null,
+  "publisher": "GitHub / nbviewer",
+  "url": "https://nbviewer.jupyter.org/github/zsylvester/notebooks/blob/master/Exploring_decompaction_with_Python.ipynb",
+  "opened": true,
+  "type": "secondary source, quoting Allen and Allen 2013 and Kominz et al. 2011",
+  "topics": [
+   "compaction"
+  ],
+  "region": "global",
+  "licence": "not stated on page read"
+ },
+ {
+  "id": "kablan-chen-2024",
+  "title": "Petrophysical properties identification and estimation of the Wufeng-Longmaxi shale gas reservoirs: a case study from South-West China",
+  "authors": "Kablan, O.A.B.K.; Chen, T.",
+  "year": 2024,
+  "publisher": "Journal of Geophysics and Engineering 21(1)",
+  "url": "https://academic.oup.com/jge/article/21/1/15/7330781",
+  "opened": true,
+  "type": "peer-reviewed paper",
+  "topics": [
+   "Archie",
+   "Simandoux",
+   "shale saturation"
+  ],
+  "region": "Sichuan Basin, China",
+  "licence": "CC BY"
+ },
+ {
+  "id": "olowokere-ojo-2011",
+  "title": "Porosity and Lithology Prediction in Eve Field, Niger Delta Using Compaction Curves and Rock Physics Models",
+  "authors": "Olowokere, M.T.; Ojo, J.S.",
+  "year": 2011,
+  "publisher": "International Journal of Geosciences 2, 366-372",
+  "url": "https://file.scirp.org/Html/6810.html",
+  "opened": true,
+  "type": "journal paper",
+  "topics": [
+   "compaction",
+   "Africa"
+  ],
+  "region": "Niger Delta, Nigeria",
+  "licence": "not stated on page read"
+ },
+ {
+  "id": "trivedi-neem",
+  "title": "Porosity Versus Depth: A Case Study from Neem Field of Muglad Basin, Sudan, Africa",
+  "authors": "Trivedi, K.B.; Eltayeb, M.; Idris, K.",
+  "year": 2005,
+  "publisher": "AAPG Search and Discovery abstract",
+  "url": "https://searchanddiscovery.com/documents/abstracts/2005intl_paris/trivedi2.htm",
+  "opened": true,
+  "type": "conference abstract; year from link, not page",
+  "topics": [
+   "porosity-depth",
+   "Africa"
+  ],
+  "region": "Muglad Basin, Sudan",
+  "licence": "not stated on page read"
+ },
+ {
+  "id": "kgs-las",
+  "title": "Archives of LAS files",
+  "authors": "Kansas Geological Survey",
+  "year": 2026,
+  "publisher": "Kansas Geological Survey",
+  "url": "https://www.kgs.ku.edu/PRS/Scans/Log_Summary/index.html",
+  "opened": true,
+  "type": "dataset index",
+  "topics": [
+   "well logs",
+   "LAS",
+   "download"
+  ],
+  "region": "Kansas",
+  "licence": "no licence, terms or cost listed on page"
+ },
+ {
+  "id": "lead-edx-las",
+  "title": "las files texas and louisiana (link text)",
+  "authors": null,
+  "year": null,
+  "publisher": "NETL EDX",
+  "url": "https://edx.netl.doe.gov/dataset/las-files-texas-and-louisiana",
+  "opened": false,
+  "type": "search result link only, no content read",
+  "topics": [
+   "well logs",
+   "LAS"
+  ],
+  "region": "Texas and Louisiana",
+  "licence": "not checked (page not opened)"
+ },
+ {
+  "id": "lead-bracs",
+  "title": "BRACS Geophysical Well Logs",
+  "authors": null,
+  "year": null,
+  "publisher": "Texas Water Development Board",
+  "url": "https://www.twdb.texas.gov/groundwater/bracs/WellLogs.asp",
+  "opened": false,
+  "type": "search result link only, no content read",
+  "topics": [
+   "well logs"
+  ],
+  "region": "Texas",
+  "licence": "not checked (page not opened)"
+ },
+ {
+  "id": "lead-beg-logs",
+  "title": "Geophysical Log Facility",
+  "authors": null,
+  "year": null,
+  "publisher": "Bureau of Economic Geology",
+  "url": "https://www.beg.utexas.edu/index.php/about/facilities/geophysical-log-facility",
+  "opened": false,
+  "type": "search result link only, no content read",
+  "topics": [
+   "well logs"
+  ],
+  "region": "Texas",
+  "licence": "not checked (page not opened)"
+ },
+ {
+  "id": "lead-jpt-child",
+  "title": "Case study: predicting child well performance degradation in the Midland Basin (link text)",
+  "authors": null,
+  "year": null,
+  "publisher": "SPE JPT",
+  "url": "https://jpt.spe.org/case-study-predicting-child-well-performance-degradation-in-the-midland-basin",
+  "opened": false,
+  "type": "search result link only, no content read",
+  "topics": [
+   "parent-child"
+  ],
+  "region": "Midland Basin, Texas",
+  "licence": "not checked (page not opened)"
+ },
+ {
+  "id": "lead-hfts-osti",
+  "title": "OSTI record 1475411, returned for an HFTS-1 search",
+  "authors": null,
+  "year": null,
+  "publisher": "OSTI",
+  "url": "https://www.osti.gov/biblio/1475411",
+  "opened": false,
+  "type": "search result link only, no content read",
+  "topics": [
+   "HFTS"
+  ],
+  "region": "Midland Basin, Texas",
+  "licence": "not checked (page not opened)"
+ },
+ {
+  "id": "lead-aapg-2022",
+  "title": "AAPG Bulletin 2022 item bltn20180, returned for a Permian produced-water search",
+  "authors": null,
+  "year": null,
+  "publisher": "AAPG Datapages",
+  "url": "https://archives.datapages.com/data/bulletns/2022/06jun/BLTN20180/bltn20180.html",
+  "opened": false,
+  "type": "search result link only, no content read",
+  "topics": [
+   "brine"
+  ],
+  "region": "Permian Basin",
+  "licence": "not checked (page not opened)"
+ },
+ {
+  "id": "lead-kit-1",
+  "title": "KIT repository item 1000155717, returned for an African porosity-depth search (content not confirmed)",
+  "authors": null,
+  "year": null,
+  "publisher": "KIT",
+  "url": "https://publikationen.bibliothek.kit.edu/1000155717/150311014",
+  "opened": false,
+  "type": "search result link only, no content read",
+  "topics": [
+   "porosity-depth"
+  ],
+  "region": "not confirmed",
+  "licence": "not checked (page not opened)"
+ },
+ {
+  "id": "lead-springer-00819",
+  "title": "Springer article s13202-019-00819-x, returned for an African porosity-depth search (content not confirmed)",
+  "authors": null,
+  "year": null,
+  "publisher": "Springer",
+  "url": "https://link.springer.com/content/pdf/10.1007/s13202-019-00819-x.pdf",
+  "opened": false,
+  "type": "search result link only, no content read",
+  "topics": [
+   "porosity-depth"
+  ],
+  "region": "not confirmed",
+  "licence": "not checked (page not opened)"
+ },
+ {
+  "id": "lead-rrc-seismic",
+  "title": "Seismicity Response",
+  "authors": null,
+  "year": null,
+  "publisher": "Railroad Commission of Texas",
+  "url": "https://rrc.texas.gov/oil-and-gas/applications-and-permits/injection-storage-permits/oil-and-gas-waste-disposal/injection-disposal-permit-procedures/seismicity-review/seismicity-response",
+  "opened": false,
+  "type": "search result link only, no content read",
+  "topics": [
+   "disposal",
+   "induced seismicity"
+  ],
+  "region": "Texas",
+  "licence": "not checked (page not opened)"
+ }
+]

@@ -19,7 +19,7 @@ test("every range is ordered, and blank only when marked as having no estimate",
   for (const b of BASINS) {
     assert.ok(EST[b.est], b.id + " has an unknown est");
     for (const r of [b.estimated_oil_mmbo, b.estimated_gas_tcf]) {
-      const blank = b.est === "contingent" && r === b.estimated_gas_tcf && r.p50 === null; // oil fields with no gas figure
+      const blank = r.p50 === null && (b.est === "contingent" && r === b.estimated_gas_tcf || (b.est === "in_place" || b.est === "undiscovered") && r === b.estimated_oil_mmbo && b.estimated_gas_tcf.p50); // figure covers only the other fluid
       if (b.est === "none" || blank) assert.deepEqual(r, { p90: null, p50: null, p10: null }, b.id);
       else assert.ok(r.p90 <= r.p50 && r.p50 <= r.p10, b.id + " range is out of order");
     }
@@ -67,4 +67,24 @@ test("Kenya basin well counts match the well table", () => {
   for (const b of kenya) assert.equal(b.wells_drilled, n(b.name), b.id);
   assert.equal(n("Lokichar Basin"), 42); // 41 in the field plan's inventory, plus Loperot-1 (1992)
   assert.equal(new Set(WELLS_KENYA.map((w) => w.name)).size, WELLS_KENYA.length);
+});
+
+test("planned routes earn no readiness points and unfinished ones earn half", () => {
+  const known = ["Operating", "Commissioning", "Partly operating", "Partly built", "Planned", "Proposed"];
+  for (const key of ["pipelines", "power", "roads"]) for (const it of INFRA[key]) assert.ok(known.includes(it.status), it.name + ": " + it.status);
+  const lok = BASINS.find((b) => b.id === "lokichar");
+  const parts = Object.fromEntries(readinessScore(lok.lat, lok.lng).parts.map((p) => [p.key, p]));
+  assert.match(parts.pipelines.planned.name, /Lokichar to Lamu/);
+  assert.doesNotMatch(parts.pipelines.name, /Lamu/);
+  assert.ok(parts.roads.pts <= 8); // the road past the fields is only partly built
+});
+
+test("no basin still shows an untraced range", () => {
+  assert.deepEqual(BASINS.filter((b) => b.est === "screening").map((b) => b.id), []);
+});
+
+test("newer USGS sums match the printed totals", () => {
+  const get = (id) => BASINS.find((b) => b.id === id);
+  assert.equal(get("karoo").estimated_gas_tcf.p50, 23.6); // 8,977 + 14,617 Bcf
+  assert.equal(get("moz_chan").estimated_gas_tcf.p50, 19.2); // 1,040 + 18,191 Bcf
 });

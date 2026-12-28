@@ -12,10 +12,10 @@ var DATASETS = [
   {
     name: "Basin library",
     status: "Reference",
-    records: BASINS.length + " basins: " + nEst("undiscovered") + " with USGS assessments, " + nEst("in_place") + " gas in place, " + nEst("contingent") + " discovered and recoverable, " + nEst("screening") + " screening ranges, " + nEst("none") + " with no estimate",
+    records: BASINS.length + " basins: " + nEst("undiscovered") + " with USGS assessments, " + nEst("in_place") + " gas in place, " + nEst("contingent") + " discovered and recoverable, " + nEst("none") + " with no estimate",
     where: "Basin Map, Data Library, Dashboard",
     origin: "USGS assessments (2010 to 2026) linked on each record, plus national surveys, ministries and operator disclosures.",
-    caveat: "Every range carries a label saying what it is. USGS figures are undiscovered resources and exclude fields already found. Screening ranges are GeoIndex estimates that have not been traced to a published table. Assessments differ in age and are not strictly comparable. Positions, areas and depth ranges are approximate."
+    caveat: "Every range carries a label saying what it is. USGS figures are undiscovered resources and exclude fields already found. Basins without a published basin-wide range show no estimate; any single sourced figure is in the notes. Assessments differ in age and are not strictly comparable. Positions, areas and depth ranges are approximate."
   },
   {
     name: "Licensing rounds",

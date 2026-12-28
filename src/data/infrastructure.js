@@ -177,7 +177,7 @@ export var INFRA = {
     { name: "Mahe", country: "Seychelles", pos: [-4.67, 55.52] }
   ],
   pipelines: [
-    { name: "EACOP (Hoima to Tanga)", status: "Construction or commissioning", pts: [[1.43, 31.35], [0.0, 31.6], [-1.5, 31.9], [-3.2, 33.2], [-4.8, 35.0], [-5.0, 37.0], [-5.07, 39.10]] },
+    { name: "EACOP (Hoima to Tanga)", status: "Commissioning", pts: [[1.43, 31.35], [0.0, 31.6], [-1.5, 31.9], [-3.2, 33.2], [-4.8, 35.0], [-5.0, 37.0], [-5.07, 39.10]] },
     { name: "Lokichar to Lamu crude (LAPSSET)", status: "Planned", pts: [[2.38, 35.64], [0.35, 37.58], [-0.45, 39.65], [-2.27, 40.90]] },
     { name: "Mombasa to Kisumu products (KPC)", status: "Operating", pts: [[-4.05, 39.67], [-2.5, 38.0], [-1.29, 36.82], [0.52, 35.27], [-0.10, 34.75]] },
     { name: "Mtwara to Dar es Salaam gas", status: "Operating", pts: [[-10.27, 40.18], [-8.5, 39.6], [-6.82, 39.29]] },
@@ -211,8 +211,8 @@ export var INFRA = {
     { name: "Niger to Benin oil (Agadem to Seme)", status: "Operating", pts: [[16.2, 13.3], [13.7, 9.0], [12.0, 3.4], [6.37, 2.7]] },
     { name: "West African Gas Pipeline", status: "Operating", pts: [[6.41, 2.9], [6.1, 1.3], [5.6, 0.1], [4.89, -1.74]] },
     { name: "Escravos to Lagos gas (ELPS)", status: "Operating", pts: [[5.6, 5.2], [6.6, 4.3], [6.6, 3.4]] },
-    { name: "OB3 gas (Obiafu to Oben)", status: "Construction or commissioning", pts: [[5.4, 6.6], [6.0, 5.9]] },
-    { name: "AKK gas (Ajaokuta to Kano)", status: "Construction or commissioning", pts: [[7.55, 6.65], [9.05, 7.4], [10.5, 7.4], [12.0, 8.5]] },
+    { name: "OB3 gas (Obiafu to Oben)", status: "Operating", pts: [[5.4, 6.6], [6.0, 5.9]] },
+    { name: "AKK gas (Ajaokuta to Kano)", status: "Partly operating", pts: [[7.55, 6.65], [9.05, 7.4], [10.5, 7.4], [12.0, 8.5]] },
     { name: "Trans-Saharan gas", status: "Planned", pts: [[12.0, 8.5], [16.97, 7.99], [22.8, 5.5], [32.93, 3.27]] },
     { name: "Greater Tortue Ahmeyim offshore gas", status: "Operating", pts: [[16.0, -17.9], [16.05, -16.7]] },
     { name: "Angola offshore gas to Soyo LNG", status: "Operating", pts: [[-7.6, 11.7], [-6.12, 12.34]] },
@@ -339,42 +339,44 @@ function segDistKm(p, a, b) {
   return Math.sqrt(cx * cx + cy * cy);
 }
 
-// Proposed and unfinished routes count towards the score, so their status is always shown with the name.
-function built(status) { return !status || /^(operating|active|existing)/i.test(status); }
+// Share of the points a route can earn. Something that is only planned helps nobody today, so it earns none.
+// Statuses were last checked in December 2026.
+var CREDIT = { "Operating": 1, "Commissioning": 0.5, "Partly operating": 0.5, "Partly built": 0.5, "Planned": 0, "Proposed": 0 };
 
-export function nearestInfra(lat, lng, key) {
+// Every item in a layer with its distance and credit, nearest first. Points without a status (ports, airports) exist.
+export function nearby(lat, lng, key) {
   var p = [lat, lng];
-  var list = INFRA[key];
-  var best = { dist: Infinity, name: "" };
-  var i;
-  var j;
-  var d;
-  for (i = 0; i < list.length; i++) {
-    var it = list[i];
-    if (it.pos) {
-      d = haversineKm(p, it.pos);
-      if (d < best.dist) best = { dist: d, name: it.name, status: it.status };
-    } else {
-      for (j = 0; j < it.pts.length - 1; j++) {
-        d = segDistKm(p, it.pts[j], it.pts[j + 1]);
-        if (d < best.dist) best = { dist: d, name: it.name, status: it.status };
-      }
-    }
-  }
-  return best;
+  return INFRA[key].map(function (it) {
+    var dist = Infinity;
+    if (it.pos) dist = haversineKm(p, it.pos);
+    else for (var j = 0; j < it.pts.length - 1; j++) dist = Math.min(dist, segDistKm(p, it.pts[j], it.pts[j + 1]));
+    return { name: it.name, status: it.status || "Operating", dist: dist, credit: it.status ? CREDIT[it.status] : 1 };
+  }).sort(function (a, b) { return a.dist - b.dist; });
 }
 
 // Development readiness 0-100 from distance to the nearest port, pipeline, grid line, road corridor and airport.
 // Uses the basin centroid, so it is a coarse screening score and not a site assessment.
+// Each part uses whichever item earns the most points, or the nearest existing one when nothing is in range.
+// planned: a closer route that is not built, shown for information and never scored.
 export function readinessScore(lat, lng) {
   var total = 0;
-  var parts = [];
-  for (var i = 0; i < SCORE_CFG.length; i++) {
-    var c = SCORE_CFG[i];
-    var n = nearestInfra(lat, lng, c.key);
-    var pts = c.weight * Math.max(0, 1 - n.dist / c.maxKm);
-    total += pts;
-    parts.push({ key: c.key, label: c.label, name: n.name + (built(n.status) ? "" : " (" + n.status.toLowerCase() + ")"), dist: Math.round(n.dist), pts: Math.round(pts), weight: c.weight });
-  }
+  var parts = SCORE_CFG.map(function (c) {
+    var all = nearby(lat, lng, c.key);
+    var pts = function (n) { return c.weight * n.credit * Math.max(0, 1 - n.dist / c.maxKm); };
+    var best = all.filter(function (n) { return n.credit > 0; }).reduce(function (a, b) { return pts(b) > pts(a) ? b : a; });
+    var plan = all.filter(function (n) { return n.credit === 0 && n.dist < best.dist && n.dist < c.maxKm; })[0];
+    total += pts(best);
+    return {
+      key: c.key, label: c.label, name: best.name + (best.credit < 1 ? " (" + best.status.toLowerCase() + ")" : ""),
+      dist: Math.round(best.dist), pts: Math.round(pts(best)), weight: c.weight,
+      planned: plan ? { name: plan.name, status: plan.status.toLowerCase(), dist: Math.round(plan.dist) } : null
+    };
+  });
   return { score: Math.round(total), parts: parts };
+}
+
+// Nearest item in a layer, planned or not. The status goes in the name unless it is operating.
+export function nearestInfra(lat, lng, key) {
+  var n = nearby(lat, lng, key)[0];
+  return { dist: n.dist, name: n.name + (n.status === "Operating" ? "" : " (" + n.status.toLowerCase() + ")"), status: n.status };
 }

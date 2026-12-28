@@ -127,6 +127,7 @@ export default function Brief(props) {
           <section>
             <h2>Nearest infrastructure <span className="b-score">Readiness {ready.score}/100</span></h2>
             <ul className="b-rows">{ready.parts.map(function (p) { return <li key={p.key}><span><i>{p.label}</i> {p.name}</span><b>{num(p.dist)} km</b></li>; })}</ul>
+            {ready.parts.filter(function (p) { return p.planned; }).map(function (p) { return <p key={p.key} className="b-dim">Not counted: {p.planned.name}, {p.planned.status}</p>; })}
           </section>
         </div>
 
@@ -154,7 +155,7 @@ export default function Brief(props) {
 
         <footer>
           <p><b>Resource source:</b> {b.source_url ? <a href={safeHref(b.source_url)}>{b.source}</a> : b.source}. <b>Map:</b> USGS OFR 97-470A geologic provinces, this basin's province shaded; the dot is an approximate basin centre.</p>
-          <p>Screening summary only, not a site assessment or investment advice. Infrastructure distances are straight lines from the basin centre to approximate positions, and may include planned routes where marked. Confirm licensing dates with the regulator.</p>
+          <p>Screening summary only, not a site assessment or investment advice. Infrastructure distances are straight lines from the basin centre to approximate positions. Unfinished routes count half towards readiness, planned ones not at all. Confirm licensing dates with the regulator.</p>
           <p className="b-link">{window.location.host + briefPath(b.id)}</p>
         </footer>
       </article>

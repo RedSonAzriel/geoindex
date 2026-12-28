@@ -1,0 +1,853 @@
+[
+ {
+  "id": "patzek2013",
+  "title": "Gas production in the Barnett Shale obeys a simple scaling theory",
+  "authors": "Patzek, Male, Marder",
+  "year": 2013,
+  "venue": "PNAS",
+  "number": null,
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3856843",
+  "open_copy_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3856843",
+  "access": "opened (equations are images, so not seen)",
+  "topic": "decline; material balance limit",
+  "equations": [
+   {
+    "name": "interference time, diffusivity, recovery factor, early square-root form (Eqs. 1 to 6)",
+    "text": "not seen",
+    "symbols": "Page describes tau as the time when neighbouring fractures 2d apart interfere, recovery factor as cumulative mass over gas in place, and an early square-root-of-time form with constant 0.645 for the Barnett",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": "tau = d^2/alpha; alpha = k/(phi*Sg*mu*cg); m(t) = M*RF(t/tau); RF ~ kappa*sqrt(t/tau) for t << tau. tau s, d half fracture spacing m, alpha m^2/s, k m^2, phi and Sg fractions, mu Pa s, cg 1/Pa, m and M kg",
+  "reported_accuracy": "8,294 horizontal wells analysed; 2,057 showed interference with parameter uncertainty under 20 percent; the other 6,237 could only be bounded",
+  "use_in_algorithm": "Ties the decline to volume in place, so EUR cannot exceed what the cell holds. Use as the physical cap on step 3.",
+  "data_needed": "Monthly rates, fracture height, half-length, spacing, pressures",
+  "weaknesses": "Built for dry gas at fixed pressure. Oil with gas coming out of solution needs a different curve. Early months are discarded. Young wells do not fix tau."
+ },
+ {
+  "id": "male2018",
+  "title": "Hindcasting production in four shale gas basins using a physics-based approach",
+  "authors": "Male",
+  "year": 2018,
+  "venue": "URTeC 2018, Houston",
+  "number": "DOI 10.15530/urtec-2018-2902818",
+  "url": "https://pure.psu.edu/en/publications/hindcasting-production-in-four-shale-gas-basins-using-a-physics-b/",
+  "open_copy_url": null,
+  "access": "abstract only",
+  "topic": "forecast accuracy",
+  "equations": [
+   {
+    "name": "decline model",
+    "text": "not seen",
+    "symbols": "not in abstract",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": "34,000 wells forecast repeatedly over six years. Finds systematic and random EUR errors, and regression to the mean where lease volumes were split to wells. Abstract gives no error sizes.",
+  "use_in_algorithm": "Template for our look-back test: refit at successive ages and compare. Flags the Texas lease-allocation problem.",
+  "data_needed": "Monthly well history with allocation flag",
+  "weaknesses": "Gas plays only, no Midland; numbers need the full paper"
+ },
+ {
+  "id": "lee_mallick2022",
+  "title": "Bayesian Hierarchical Modeling: Application Towards Production Results in the Eagle Ford Shale of South Texas",
+  "authors": "Se Yoon Lee, Bani K. Mallick",
+  "year": 2022,
+  "venue": "Sankhya B, vol. 84-B, pp. 1-43",
+  "number": null,
+  "url": "https://par.nsf.gov/servlets/purl/10371709",
+  "open_copy_url": "https://par.nsf.gov/servlets/purl/10371709",
+  "access": "opened",
+  "topic": "probabilistic decline; geostatistics; new-location forecast",
+  "equations": [
+   {
+    "name": "observation model (5.1)",
+    "text": "y_it = mu(t; th1_i, th2_i, th3_i) + e_it; e_it ~ N(0, sigma^2)",
+    "symbols": "y_it natural log of monthly oil rate (bbl/month), well i, month t since first production; th1 = log M, th2 = log b, th3 = log k; sigma residual standard deviation",
+    "seen": true
+   },
+   {
+    "name": "Weibull curve (3.2)",
+    "text": "mu = th1 + th2 + th3 + (exp(th3)-1)*log(t) - exp(th2)*t^exp(th3)",
+    "symbols": "as above; M is the ultimate volume scale (bbl)",
+    "seen": true
+   },
+   {
+    "name": "Arps hyperbolic (3.3)",
+    "text": "mu = th1 - th2 - (1+exp(-th3))*log(1 + exp(th3-th2)*t)",
+    "symbols": "as above",
+    "seen": true
+   },
+   {
+    "name": "stretched exponential (3.4)",
+    "text": "mu = th1 - exp(th2)*t^exp(th3)",
+    "symbols": "as above, here M is a rate scale",
+    "seen": true
+   },
+   {
+    "name": "Duong (3.5)",
+    "text": "mu = th1 + th2 + th3 - (1+exp(th3))*log(t) - exp(th2)*t^(-exp(th3))",
+    "symbols": "as above",
+    "seen": true
+   },
+   {
+    "name": "spatial layer (5.2)",
+    "text": "th_l_i = alpha_l + x_i' beta_l + eps_l(s_i) + eta_l(s_i), l = 1,2,3",
+    "symbols": "alpha intercept; x_i 11 completion predictors; beta coefficients; eps spatial Gaussian process; eta unstructured error; s_i longitude and latitude (degrees)",
+    "seen": true
+   },
+   {
+    "name": "kernel",
+    "text": "K(s_i,s_j) = gamma_l^2 * exp(-exp(rho_l)*||s_i-s_j||^2)",
+    "symbols": "gamma spatial standard deviation; rho log inverse squared range (per degree^2)",
+    "seen": true
+   },
+   {
+    "name": "shrinkage prior",
+    "text": "beta_lj ~ N(0, lambda_lj^2 * tau_l^2 * sigma_l^2)",
+    "symbols": "lambda local scale, tau global scale, both half-Cauchy(0,1); sigma_l residual scale",
+    "seen": true
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": "360 wells, 42 to 78 months each. Two held-out wells: log-rate RMSD 0.178 spatial vs 0.180 non-spatial, and 0.305 vs 0.348. The 95 percent EUR interval for one was about 58,000 to 226,000 bbl. Weibull fitted best and Duong worst.",
+  "use_in_algorithm": "Backbone for steps 2 and 3: one model links decline, completion and map, and gives a full forecast at an undrilled location.",
+  "data_needed": "Monthly oil by well, surface location, completion fields",
+  "weaknesses": "Eagle Ford, only two wells shown in detail, no interval coverage reported, range fixed on a grid, serial correlation ignored, no geology logs, no landing-zone distance"
+ },
+ {
+  "id": "montgomery2020",
+  "title": "Enhancement of unconventional oil and gas production forecasting using mechanistic-statistical modeling",
+  "authors": "Justin B. Montgomery",
+  "year": 2020,
+  "venue": "PhD thesis, MIT",
+  "number": null,
+  "url": "https://dspace.mit.edu/handle/1721.1/138523",
+  "open_copy_url": "https://dspace.mit.edu/handle/1721.1/138523",
+  "access": "abstract only",
+  "topic": "geology versus completion; probabilistic forecast",
+  "equations": [
+   {
+    "name": "regression-kriging, regularised decline",
+    "text": "not seen",
+    "symbols": "thesis body not opened",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": "Regression-kriging cut initial-productivity error by more than a third versus established methods; regularisation halved error in the earliest long-term forecasts; technology and geology had roughly equal roles",
+  "use_in_algorithm": "Supports regression plus spatial residual for step 2, and shrinkage of young-well fits for step 3",
+  "data_needed": "Thousands of wells with completion data",
+  "weaknesses": "Relative gains only in the abstract, no absolute error; read the body next"
+ },
+ {
+  "id": "montgomery_osullivan2017",
+  "title": "Spatial variability of tight oil well productivity and the impact of technology",
+  "authors": "Justin Montgomery, Francis O'Sullivan",
+  "year": 2017,
+  "venue": "Applied Energy 195, 344-355",
+  "number": null,
+  "url": "https://ideas.repec.org/a/eee/appene/v195y2017icp344-355.html",
+  "open_copy_url": null,
+  "access": "title only for the paper; the MIT news summary was opened",
+  "topic": "geology versus completion",
+  "equations": [
+   {
+    "name": "spatial error model, regression-kriging",
+    "text": "not seen",
+    "symbols": "not in the news summary",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": "y = X*beta + u; u = lambda*W*u + e (spatial error model). y log productivity, X predictors, W neighbour weights, lambda spatial strength, e white noise",
+  "reported_accuracy": "Nearly 4,000 Bakken and Three Forks wells: about half of average productivity gains came from moving location. Non-spatial models overstated technology.",
+  "use_in_algorithm": "Do not fit completion effects without a spatial term; otherwise step 3 will over-credit sand and length",
+  "data_needed": "Location, completion, early production",
+  "weaknesses": "Williston, not Midland. No absolute error seen."
+ },
+ {
+  "id": "zhou2021",
+  "title": "Application of Machine Learning Methods to Well Completion Optimization: Problems With Groups of Interactive Inputs",
+  "authors": "Peng Zhou, Huiyan Sang, Ligang Lu, Birol Dindoruk",
+  "year": null,
+  "venue": "SPE Annual Technical Conference and Exhibition",
+  "number": "SPE-206174-MS",
+  "url": "https://par.nsf.gov/servlets/purl/10341891",
+  "open_copy_url": "https://par.nsf.gov/servlets/purl/10341891",
+  "access": "opened (free accepted manuscript; OnePetro version paywalled)",
+  "topic": "geology versus completion (Permian)",
+  "equations": [
+   {
+    "name": "additive model",
+    "text": "Y_i = mu_i + f(X_i) + e_i",
+    "symbols": "Y log production; mu_i geological effect; f sum of cubic splines of completion inputs; e error",
+    "seen": true
+   },
+   {
+    "name": "geology penalty",
+    "text": "lambda2 * sum over edges |mu_i - mu_j|",
+    "symbols": "lambda2 penalty weight; edges join nearest neighbours in log-derived principal components",
+    "seen": true
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": "104 horizontal wells, leave-one-out error 0.242 (log response; metric not defined in what I read), versus 0.251 with zone labels and 0.29 for ACE",
+  "use_in_algorithm": "Pattern for step 3: smooth proppant and fluid terms with their interaction, plus a geology effect from vertical logs",
+  "data_needed": "Vertical logs (355 wells here), completion per stage, one year of production",
+  "weaknesses": "Small set. Leave-one-out is not spatially blocked, so near neighbours leak. Few laterals over 5,000 ft. Year not shown on the copy."
+ },
+ {
+  "id": "ploton2020",
+  "title": "Spatial validation reveals poor predictive performance of large-scale ecological mapping models",
+  "authors": "Ploton, Mortier, Rejou-Mechain and others",
+  "year": 2020,
+  "venue": "Nature Communications 11, 4540",
+  "number": null,
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7486894",
+  "open_copy_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7486894",
+  "access": "opened",
+  "topic": "spatial cross-validation",
+  "equations": [],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": "Same model: R2 0.53 under random 10-fold, 0.14 under spatial folds; error 19 percent versus 26 percent, close to the 27.7 percent null model",
+  "use_in_algorithm": "Sets the step 5 rule: report blocked and buffered scores, with the buffer beyond the residual correlation range, and always show a null model",
+  "data_needed": "Coordinates, residual variogram",
+  "weaknesses": "Forest biomass, not wells. Buffer distances do not transfer. Blocked tests can be too harsh for infill wells that really do have near neighbours."
+ },
+ {
+  "id": "spee_mono3_deck",
+  "title": "SPEE Monograph 3 discussion (Houston, October 2010)",
+  "authors": "not recorded from the page",
+  "year": 2010,
+  "venue": "SPEE Houston chapter presentation",
+  "number": null,
+  "url": "https://www.spee.org/pdf/2010-10-houston_monograph_3_discussion.pdf",
+  "open_copy_url": "https://www.spee.org/pdf/2010-10-houston_monograph_3_discussion.pdf",
+  "access": "opened (slides about the monograph; the monograph itself is sold by SPEE and was not seen)",
+  "topic": "sample size; aggregation",
+  "equations": [
+   {
+    "name": "proved estimate per location (Method 1)",
+    "text": "P_hat = (P_mean + P50)/2",
+    "symbols": "P_mean and P50 of the single-well EUR distribution (bbl or MMcf)",
+    "seen": true
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": "Analog wells by P10/P90: below 4, about 50; 4 to 10, about 50 to 200; 10 to 30, about 200 to 700. Table text was garbled in extraction; check against the monograph. Confidence level not stated.",
+  "use_in_algorithm": "Minimum analog count per type area before a type well is trusted",
+  "data_needed": "EUR per analog well",
+  "weaknesses": "Slides, not the source. The counts describe the distribution; they are not a 5 percent accuracy test."
+ },
+ {
+  "id": "gouveia2015",
+  "title": "Aggregation of Type Curves: The Good, The Bad & The Ugly",
+  "authors": "Jim Gouveia",
+  "year": 2015,
+  "venue": "52nd Annual SPEE Conference, Halifax",
+  "number": null,
+  "url": "https://www.spee.org/pdf/2015-06-Nova-annual_gouveia_aggregation_type_curves.pdf",
+  "open_copy_url": "https://www.spee.org/pdf/2015-06-Nova-annual_gouveia_aggregation_type_curves.pdf",
+  "access": "opened",
+  "topic": "sample size; aggregation",
+  "equations": [
+   {
+    "name": "proved estimate per location",
+    "text": "P_hat = (Mean + P50)/2",
+    "symbols": "EUR units",
+    "seen": true
+   }
+  ],
+  "equation_from_general_knowledge": "sigma = ln(P10/P90)/2.563; CV = sqrt(exp(sigma^2)-1); n = (z*CV/e)^2. sigma log standard deviation, CV coefficient of variation, z normal quantile, e target fractional error, n independent wells",
+  "reported_accuracy": "At P10/P90 of 4, the aggregate P90 reaches 90 percent of the mean at about 50 locations. A 24-well sample had an 80 percent range of about -14 to +15 percent on the mean.",
+  "use_in_algorithm": "Trumpet chart gives the reported range for any group size",
+  "data_needed": "EUR distribution per type area",
+  "weaknesses": "Assumes lognormal, independent wells and an unbiased mean. One 10-well range in the slides is internally inconsistent, so not used."
+ },
+ {
+  "id": "freeborn2017",
+  "title": "Two Vital Secrets for Building Accurate Type Wells",
+  "authors": "Randy Freeborn",
+  "year": 2017,
+  "venue": "SPE Distinguished Lecturer slides, SPEE Dallas",
+  "number": "cites SPE 162630, 167215, 175967",
+  "url": "https://spee.org/pdf/2017-05-dallas-2017-05-04-freeborn.pdf",
+  "open_copy_url": "https://spee.org/pdf/2017-05-dallas-2017-05-04-freeborn.pdf",
+  "access": "opened",
+  "topic": "type wells; forecast accuracy",
+  "equations": [
+   {
+    "name": "type well rate",
+    "text": "type well rate(t) = sum of well rates at t / number of all wells, using history then forecast",
+    "symbols": "rates in one common unit; depleted wells stay in the count",
+    "seen": true
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": "Hugoton case: history-only type wells missed by 13 to 28 percent, history plus forecast by about -2 percent",
+  "use_in_algorithm": "Forecast each well first, then average; keep dead wells in the denominator",
+  "data_needed": "All wells, including plugged ones",
+  "weaknesses": "One field example, slides only, gas field"
+ },
+ {
+  "id": "alfajri2015",
+  "title": "Probabilistic Reserves and Resources Estimation of the West Virginia Marcellus Shale Play Using the MCMC PDCA Method",
+  "authors": "Reza Alfajri",
+  "year": 2015,
+  "venue": "MS thesis, Texas A&M University",
+  "number": null,
+  "url": "https://core.ac.uk/download/147246745.pdf",
+  "open_copy_url": "https://core.ac.uk/download/147246745.pdf",
+  "access": "opened (first half)",
+  "topic": "decline; Bayesian decline",
+  "equations": [
+   {
+    "name": "Arps",
+    "text": "q = qi/(1 + b*Di*t)^(1/b); q = qi*exp(-Di*t) when b = 0",
+    "symbols": "q rate; qi initial rate; Di initial decline (1/month); b exponent; t months",
+    "seen": true
+   },
+   {
+    "name": "Duong",
+    "text": "q = q1*t^(-m)*exp[(a/(1-m))*(t^(1-m) - 1)]",
+    "symbols": "q1 first-period rate; a intercept constant; m slope; t months",
+    "seen": true
+   },
+   {
+    "name": "stretched exponential",
+    "text": "q = q0*exp[-(t/tau)^eta]",
+    "symbols": "q0 initial rate; tau characteristic time (months); eta exponent",
+    "seen": true
+   },
+   {
+    "name": "power law exponential",
+    "text": "q = qhat*exp(-Dinf*t - Dhat*t^n)",
+    "symbols": "qhat rate intercept; Dinf late decline (1/month); Dhat decline constant (1/month^n); n exponent",
+    "seen": true
+   },
+   {
+    "name": "Bayes rule",
+    "text": "pi(theta|y) = f(y|theta)*pi(theta) / integral of f(y|theta)*pi(theta) d theta",
+    "symbols": "theta decline parameters with uniform priors on ln qi, ln Di and b; y rate history",
+    "seen": true
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": "With six months of history, the Duong P10 to P90 band held 86 percent of 73 liquid-rich wells and 82 percent of 392 dry-gas wells (target 80)",
+  "use_in_algorithm": "Open recipe for Metropolis sampling and for the coverage test in step 5",
+  "data_needed": "Monthly rates, at least six months",
+  "weaknesses": "Marcellus. Coverage is not the same as a small error. Hindcast covers later known months, not true EUR. Ranks Duong first, where Lee and Mallick rank it last, so choose by local test."
+ },
+ {
+  "id": "ogunyomi2018",
+  "title": "An approach to modeling production decline in unconventional reservoirs",
+  "authors": "B.A. Ogunyomi, S. Dong, N. La and others",
+  "year": 2018,
+  "venue": "Journal of Petroleum Exploration and Production Technology 8, 871-886",
+  "number": "DOI 10.1007/s13202-017-0380-9",
+  "url": "https://link.springer.com/article/10.1007/s13202-017-0380-9",
+  "open_copy_url": "https://link.springer.com/article/10.1007/s13202-017-0380-9",
+  "access": "opened (equations did not extract)",
+  "topic": "decline (logistic, multi-timescale)",
+  "equations": [
+   {
+    "name": "logistic growth (6, 7) and parallel flow (5, 8)",
+    "text": "not seen",
+    "symbols": "N carrying capacity (STB); a, n constants; tau_k time constant (days); q_ik initial rate (STB/D)",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": "Logistic growth: Np = N*t^n/(a + t^n); sum of exponentials: q = sum q_ik*exp(-t/tau_k)",
+  "reported_accuracy": "Example well R2 0.94 for parallel flow (EUR about 177,000 STB) and 0.83 for logistic (about 110,000 STB); no hindcast error given",
+  "use_in_algorithm": "Shows how much EUR moves with model choice; logistic N can be capped by cell volume",
+  "data_needed": "Daily rates",
+  "weaknesses": "Fit quality only. One example well. Page gives both 80 and 87 wells."
+ },
+ {
+  "id": "arps1945",
+  "title": "Analysis of Decline Curves",
+  "authors": "J. J. Arps",
+  "year": 1945,
+  "venue": "SPE (OnePetro)",
+  "number": "SPE 945228-G",
+  "url": "https://petrowiki.spe.org/Types_of_decline_analysis_in_production_forecasting",
+  "open_copy_url": null,
+  "access": "title only (reference seen on the PetroWiki page; the OnePetro paper is paywalled and was not opened)",
+  "topic": "decline",
+  "equations": [
+   {
+    "name": "decline equation",
+    "text": "not seen",
+    "symbols": "see alfajri2015 or lee_mallick2022 for forms seen in open copies",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": null,
+  "use_in_algorithm": "Late-life segment; add terminal decline",
+  "data_needed": "Rate and time",
+  "weaknesses": "Primary text not read. Developed for wells unlike multi-stage tight oil, or mainly for gas."
+ },
+ {
+  "id": "fetkovich1980",
+  "title": "Decline Curve Analysis Using Type Curves",
+  "authors": "M. J. Fetkovich",
+  "year": 1980,
+  "venue": "SPE (OnePetro)",
+  "number": "SPE 4629-PA",
+  "url": "https://petrowiki.spe.org/Types_of_decline_analysis_in_production_forecasting",
+  "open_copy_url": null,
+  "access": "title only (reference seen on the PetroWiki page; the OnePetro paper is paywalled and was not opened)",
+  "topic": "decline",
+  "equations": [
+   {
+    "name": "decline equation",
+    "text": "not seen",
+    "symbols": "see alfajri2015 or lee_mallick2022 for forms seen in open copies",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": "Boundary-dominated stem: qDd = 1/(1+b*tDd)^(1/b), dimensionless",
+  "reported_accuracy": null,
+  "use_in_algorithm": "Separates transient from boundary-dominated flow; b fitted in transient flow must not be extrapolated",
+  "data_needed": "Rate and time",
+  "weaknesses": "Primary text not read. Developed for wells unlike multi-stage tight oil, or mainly for gas."
+ },
+ {
+  "id": "duong2010",
+  "title": "An Unconventional Rate Decline Approach for Tight and Fracture-Dominated Gas Wells",
+  "authors": "A. N. Duong",
+  "year": 2010,
+  "venue": "SPE (OnePetro)",
+  "number": "SPE 137748-MS",
+  "url": "https://petrowiki.spe.org/Types_of_decline_analysis_in_production_forecasting",
+  "open_copy_url": null,
+  "access": "title only (reference seen on the PetroWiki page; the OnePetro paper is paywalled and was not opened)",
+  "topic": "decline",
+  "equations": [
+   {
+    "name": "decline equation",
+    "text": "not seen",
+    "symbols": "see alfajri2015 or lee_mallick2022 for forms seen in open copies",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": null,
+  "use_in_algorithm": "Early linear-flow candidate",
+  "data_needed": "Rate and time",
+  "weaknesses": "Primary text not read. Developed for wells unlike multi-stage tight oil, or mainly for gas."
+ },
+ {
+  "id": "valko_lee2010",
+  "title": "A Better Way To Forecast Production From Unconventional Gas Wells",
+  "authors": "P. P. Valko, W. J. Lee",
+  "year": 2010,
+  "venue": "SPE (OnePetro)",
+  "number": "SPE 134231-MS",
+  "url": "https://petrowiki.spe.org/Types_of_decline_analysis_in_production_forecasting",
+  "open_copy_url": null,
+  "access": "title only (reference seen on the PetroWiki page; the OnePetro paper is paywalled and was not opened)",
+  "topic": "decline",
+  "equations": [
+   {
+    "name": "decline equation",
+    "text": "not seen",
+    "symbols": "see alfajri2015 or lee_mallick2022 for forms seen in open copies",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": null,
+  "use_in_algorithm": "Finite-EUR candidate",
+  "data_needed": "Rate and time",
+  "weaknesses": "Primary text not read. Developed for wells unlike multi-stage tight oil, or mainly for gas."
+ },
+ {
+  "id": "ilk2010",
+  "title": "Hybrid Rate-Decline Models for the Analysis of Production Performance in Unconventional Reservoirs",
+  "authors": "Ilk, Currie, Symmons, Rushing, Blasingame",
+  "year": 2010,
+  "venue": "SPE (OnePetro)",
+  "number": "SPE 135616-MS",
+  "url": "https://petrowiki.spe.org/Types_of_decline_analysis_in_production_forecasting",
+  "open_copy_url": null,
+  "access": "title only (reference seen on the PetroWiki page; the OnePetro paper is paywalled and was not opened)",
+  "topic": "decline",
+  "equations": [
+   {
+    "name": "decline equation",
+    "text": "not seen",
+    "symbols": "see alfajri2015 or lee_mallick2022 for forms seen in open copies",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": null,
+  "use_in_algorithm": "Power law exponential candidate",
+  "data_needed": "Rate and time",
+  "weaknesses": "Primary text not read. Developed for wells unlike multi-stage tight oil, or mainly for gas."
+ },
+ {
+  "id": "petrowiki_dca",
+  "title": "Types of decline analysis in production forecasting",
+  "authors": "PetroWiki (SPE)",
+  "year": null,
+  "venue": "PetroWiki",
+  "number": null,
+  "url": "https://petrowiki.spe.org/Types_of_decline_analysis_in_production_forecasting",
+  "open_copy_url": "https://petrowiki.spe.org/Types_of_decline_analysis_in_production_forecasting",
+  "access": "opened (equations missing from text)",
+  "topic": "terminal decline",
+  "equations": [
+   {
+    "name": "limiting decline switch",
+    "text": "not seen",
+    "symbols": "dlim is the limiting effective decline rate; the curve changes from hyperbolic to exponential there",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": "t_sw = (Di/Dlim - 1)/(b*Di); q = q_sw*exp(-Dlim*(t - t_sw)); Di and Dlim nominal, 1/time",
+  "reported_accuracy": null,
+  "use_in_algorithm": "Defines the hyperbolic-to-exponential switch. Treat the limit as uncertain, not fixed.",
+  "data_needed": "Late-life wells",
+  "weaknesses": "Secondary source, no value recommended for the Midland Basin"
+ },
+ {
+  "id": "houston_sepd",
+  "title": "Evaluation of the Stretched Exponential Production Decline Model and Comparison to Other Decline Models for Shale Reservoirs",
+  "authors": "not listed on the page",
+  "year": null,
+  "venue": "Thesis, University of Houston repository",
+  "number": null,
+  "url": "https://uh-ir.tdl.org/handle/10657/1206",
+  "open_copy_url": null,
+  "access": "abstract only",
+  "topic": "decline",
+  "equations": [
+   {
+    "name": "SEPD and modified SEPD",
+    "text": "not seen",
+    "symbols": "body not opened",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": "Reports SEPD as most reliable for shale gas once early off-trend data are removed; no numbers in abstract",
+  "use_in_algorithm": "Data cleaning rule for early months",
+  "data_needed": "Monthly rates",
+  "weaknesses": "Gas wells"
+ },
+ {
+  "id": "moridis2020",
+  "title": "Reserves and Resources Tracking",
+  "authors": "Nefeli George Moridis",
+  "year": 2020,
+  "venue": "PhD dissertation, Texas A&M University",
+  "number": null,
+  "url": "https://blasingame.engr.tamu.edu/0_TAB_Grad/TAB_Grad_Thesis_Archive/PhD_015_MORIDIS_Nefeli_Dissertationn_TAMU_(May_2020).pdf",
+  "open_copy_url": "https://blasingame.engr.tamu.edu/0_TAB_Grad/TAB_Grad_Thesis_Archive/PhD_015_MORIDIS_Nefeli_Dissertationn_TAMU_(May_2020).pdf",
+  "access": "opened (first part only)",
+  "topic": "Midland decline and reserves",
+  "equations": [
+   {
+    "name": "method equations",
+    "text": "not seen",
+    "symbols": "in later chapters not read",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": "38 Midland Basin wells. Two-segment fits used b near 1.9 in linear flow and 0.3 after boundaries. Well 6 EUR: P90 32, P50 51, P10 158 thousand bbl.",
+  "use_in_algorithm": "Local starting priors for b; shows single-well EUR spread of about five times",
+  "data_needed": "Monthly rates",
+  "weaknesses": "Small set; hindcast chapter not read"
+ },
+ {
+  "id": "lee2020_interference",
+  "title": "Want to Forecast Well Interference in Resource Plays? Try Using Flow Models",
+  "authors": "John Lee",
+  "year": 2020,
+  "venue": "SPEE Denver chapter slides",
+  "number": null,
+  "url": "https://www.spee.org/pdf/2020-09-Denver-spee_denver_sept1_v11.pdf",
+  "open_copy_url": "https://www.spee.org/pdf/2020-09-Denver-spee_denver_sept1_v11.pdf",
+  "access": "opened",
+  "topic": "interference; look-back",
+  "equations": [],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": "One infill well at 27 months: flow model about 4 percent low, one decline type well about 3 percent low, another about 14 percent low. Modelled EUR fell from 543 to 333 thousand bbl in the most interfered case.",
+  "use_in_algorithm": "Upper bound on how far interference can move EUR",
+  "data_needed": "Rates, pressures, spacing",
+  "weaknesses": "A single well proves little"
+ },
+ {
+  "id": "bowie_child",
+  "title": "Case study: predicting child well performance degradation in the Midland Basin",
+  "authors": "Braden Bowie",
+  "year": null,
+  "venue": "JPT (SPE)",
+  "number": null,
+  "url": "https://jpt.spe.org/case-study-predicting-child-well-performance-degradation-in-the-midland-basin",
+  "open_copy_url": "https://jpt.spe.org/case-study-predicting-child-well-performance-degradation-in-the-midland-basin",
+  "access": "opened",
+  "topic": "parent-child interference",
+  "equations": [
+   {
+    "name": "depletion intensity (stated in words)",
+    "text": "I = (parent cumulative oil at child frac / parent first-year oil)^1.5",
+    "symbols": "I dimensionless; volumes in bbl; combined with lateral overlap, exponential distance decay and a vertical multiplier whose constants were not seen",
+    "seen": true
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": "First-year child oil commonly 10 to 30 percent below undepleted; about 60,000 candidate pairs; effect can pass 1,000 ft. No error figure given.",
+  "use_in_algorithm": "Child factor in step 3; pair search about 2,000 ft sideways and 1,000 ft vertically",
+  "data_needed": "Lateral geometry, dates, public production",
+  "weaknesses": "Vendor article, constants and error not published, baseline comes from a neural network"
+ },
+ {
+  "id": "ihs_rta",
+  "title": "Unconventional Reservoir Theory (Harmony help)",
+  "authors": "IHS Energy",
+  "year": null,
+  "venue": "Software documentation",
+  "number": null,
+  "url": "https://www.ihsenergy.ca/support/documentation_ca/Harmony/content/html_files/reference_material/analysis_method_theory/unconventional_reservoir_theory.htm",
+  "open_copy_url": "https://www.ihsenergy.ca/support/documentation_ca/Harmony/content/html_files/reference_material/analysis_method_theory/unconventional_reservoir_theory.htm",
+  "access": "opened (equations are images)",
+  "topic": "rate-transient analysis",
+  "equations": [
+   {
+    "name": "square-root-time slope, A*sqrt(k), end of linear flow, original fluid in place",
+    "text": "not seen",
+    "symbols": "A total flow area; k permeability; xf fracture half-length",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": "(pi - pwf)/q = m*sqrt(t) + b'; A*sqrt(k) proportional to (B/m)*sqrt(mu/(phi*ct)). p psi, q STB/D, t days, m slope, B rb/STB, mu cp, ct 1/psi. Constant depends on units and boundary condition.",
+  "reported_accuracy": null,
+  "use_in_algorithm": "Linear flow parameter is a better target than EUR for young wells. Fluid in place from flowing material balance checks step 1.",
+  "data_needed": "Flowing pressure with rate",
+  "weaknesses": "Slope gives area times root permeability, never each alone. Public Texas data rarely includes flowing pressure (general knowledge). Vendor text."
+ },
+ {
+  "id": "gaswirth2017",
+  "title": "Assessment of Continuous Oil Resources in the Wolfcamp Shale of the Midland Basin, Permian Basin Province, Texas, 2016",
+  "authors": "Stephanie B. Gaswirth",
+  "year": 2017,
+  "venue": "USGS Open-File Report 2017-1013",
+  "number": "OFR 2017-1013",
+  "url": "https://pubs.usgs.gov/of/2017/1013/ofr20171013.pdf",
+  "open_copy_url": "https://pubs.usgs.gov/of/2017/1013/ofr20171013.pdf",
+  "access": "opened (tables did not extract)",
+  "topic": "volume uncertainty",
+  "equations": [],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": "Recoverable oil mean 20 billion bbl, F95 to F5 range 11.4 to 31.5. In-place volume is not assessed.",
+  "use_in_algorithm": "Basin-scale sanity check: a public expert range is about -43 to +58 percent around the mean",
+  "data_needed": "None beyond our totals",
+  "weaknesses": "Undiscovered recoverable, not in place"
+ },
+ {
+  "id": "eia2020",
+  "title": "Permian Basin, Part 2: Wolfcamp Shale Play of the Midland Basin",
+  "authors": "U.S. Energy Information Administration",
+  "year": 2020,
+  "venue": "EIA geology review",
+  "number": null,
+  "url": "https://www.eia.gov/maps/pdf/Permian-pII_Wolfcamp-Midland.pdf",
+  "open_copy_url": "https://www.eia.gov/maps/pdf/Permian-pII_Wolfcamp-Midland.pdf",
+  "access": "opened",
+  "topic": "volumetrics inputs",
+  "equations": [
+   {
+    "name": "oil in place",
+    "text": "not seen",
+    "symbols": "the document gives no such equation",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": "N = 7758*A*h*phi*(1-Sw)/Bo; phi = phi0*exp(-c*z); Archie Sw = (a*Rw/(phi^m*Rt))^(1/n). N STB, A acres, h ft, phi and Sw fractions, Bo rb/STB, z depth, c compaction constant 1/depth, Rw and Rt ohm-m, a, m, n Archie constants",
+  "reported_accuracy": "Wolfcamp porosity 2 to 12 percent, average 6; neutron porosity by bench also listed",
+  "use_in_algorithm": "Prior ranges for thickness and porosity by bench in step 1",
+  "data_needed": "Formation tops and logs",
+  "weaknesses": "No water saturation or formation volume factor. Its permeability figure looks too high for shale, so do not use it."
+ },
+ {
+  "id": "whiterose116695",
+  "title": "Shale core laboratory comparison paper (exact title not captured; journal file S0264817217301861)",
+  "authors": null,
+  "year": 2017,
+  "venue": "Elsevier journal, White Rose repository",
+  "number": null,
+  "url": "https://eprints.whiterose.ac.uk/116695/8/1-s2.0-S0264817217301861-main.pdf",
+  "open_copy_url": "https://eprints.whiterose.ac.uk/116695/8/1-s2.0-S0264817217301861-main.pdf",
+  "access": "title only (search result, not opened)",
+  "topic": "volumetrics uncertainty",
+  "equations": [
+   {
+    "name": "any",
+    "text": "not seen",
+    "symbols": "not opened",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": null,
+  "use_in_algorithm": "Fetch failed. Confirm title and contents first; it surfaced for laboratory spread in shale porosity and saturation.",
+  "data_needed": "unknown until read",
+  "weaknesses": "Contents unread; do not rely on it yet"
+ },
+ {
+  "id": "spe159976",
+  "title": "Reconciling Retort Versus Dean Stark Measurements on Tight Shales",
+  "authors": null,
+  "year": 2012,
+  "venue": "SPE",
+  "number": "SPE 159976",
+  "url": "https://slb.com/resource-library/technical-paper/ts/spe-159976",
+  "open_copy_url": null,
+  "access": "title only (search result, not opened)",
+  "topic": "volumetrics uncertainty",
+  "equations": [
+   {
+    "name": "any",
+    "text": "not seen",
+    "symbols": "not opened",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": null,
+  "use_in_algorithm": "Core water saturation depends on lab method; may supply a correction",
+  "data_needed": "unknown until read",
+  "weaknesses": "Contents unread; do not rely on it yet"
+ },
+ {
+  "id": "infill_beg",
+  "title": "Strategic Placement of Infill Wells In the Midland Basin Addressing Stress Depletion From Parent Well Production",
+  "authors": null,
+  "year": null,
+  "venue": "University of Texas at Austin; covered in JPT",
+  "number": null,
+  "url": "https://jpt.spe.org/strategic-placement-of-infill-wells-in-the-midland-basin-addressing-stress-depletion-from-parent-well-production",
+  "open_copy_url": "https://jpt.spe.org/strategic-placement-of-infill-wells-in-the-midland-basin-addressing-stress-depletion-from-parent-well-production",
+  "access": "title only (search result, not opened)",
+  "topic": "parent-child interference",
+  "equations": [
+   {
+    "name": "any",
+    "text": "not seen",
+    "symbols": "not opened",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": null,
+  "use_in_algorithm": "Midland infill evidence; read next",
+  "data_needed": "unknown until read",
+  "weaknesses": "Contents unread; do not rely on it yet"
+ },
+ {
+  "id": "parentchild_permian",
+  "title": "Results from a Collaborative Parent/Child Industry Study: Permian Basin",
+  "authors": null,
+  "year": null,
+  "venue": "industry study",
+  "number": null,
+  "url": "https://katalog.lib.cas.cz/KNAV/EdsRecord/edsair,edsair.doi...........7045bc5e8b61ca6b76f2a52078569f6c",
+  "open_copy_url": null,
+  "access": "title only (search result, not opened)",
+  "topic": "parent-child interference",
+  "equations": [
+   {
+    "name": "any",
+    "text": "not seen",
+    "symbols": "not opened",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": null,
+  "use_in_algorithm": "Possible measured child penalties",
+  "data_needed": "unknown until read",
+  "weaknesses": "Contents unread; do not rely on it yet"
+ },
+ {
+  "id": "delaware_tum",
+  "title": "Influence of Geological, Completion, and Well-Spacing Parameters on First-Year Productivity in the Delaware Basin",
+  "authors": null,
+  "year": null,
+  "venue": "TU Munich portal",
+  "number": null,
+  "url": "https://portal.fis.tum.de/en/publications/influence-of-geological-completion-and-well-spacing-parameters-on/",
+  "open_copy_url": null,
+  "access": "title only (search result, not opened)",
+  "topic": "geology versus completion (Permian)",
+  "equations": [
+   {
+    "name": "any",
+    "text": "not seen",
+    "symbols": "not opened",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": null,
+  "use_in_algorithm": "Neighbouring basin attribution study",
+  "data_needed": "unknown until read",
+  "weaknesses": "Contents unread; do not rely on it yet"
+ },
+ {
+  "id": "calgary_rta",
+  "title": "New and Improved Methods for Performing Rate-Transient Analysis of Tight/Shale Gas Reservoirs",
+  "authors": null,
+  "year": null,
+  "venue": "University of Calgary repository",
+  "number": null,
+  "url": "https://prism.ucalgary.ca/handle/11023/1779",
+  "open_copy_url": "https://prism.ucalgary.ca/handle/11023/1779",
+  "access": "title only (search result, not opened)",
+  "topic": "rate-transient analysis",
+  "equations": [
+   {
+    "name": "any",
+    "text": "not seen",
+    "symbols": "not opened",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": null,
+  "use_in_algorithm": "Open thesis likely to hold the linear-flow derivations",
+  "data_needed": "unknown until read",
+  "weaknesses": "Contents unread; do not rely on it yet"
+ },
+ {
+  "id": "tamu_sepd",
+  "title": "Application of the Stretched Exponential Production Decline Model to Forecast Production in Shale Gas Reservoirs",
+  "authors": null,
+  "year": null,
+  "venue": "Texas A&M repository",
+  "number": "ETD-TAMU-2012-05-11144",
+  "url": "https://tdl-ir.tdl.org/handle/1969.1/ETD-TAMU-2012-05-11144",
+  "open_copy_url": "https://tdl-ir.tdl.org/handle/1969.1/ETD-TAMU-2012-05-11144",
+  "access": "title only (search result, not opened)",
+  "topic": "decline",
+  "equations": [
+   {
+    "name": "any",
+    "text": "not seen",
+    "symbols": "not opened",
+    "seen": false
+   }
+  ],
+  "equation_from_general_knowledge": null,
+  "reported_accuracy": null,
+  "use_in_algorithm": "Open source for SEPD detail",
+  "data_needed": "unknown until read",
+  "weaknesses": "Contents unread; do not rely on it yet"
+ }
+]

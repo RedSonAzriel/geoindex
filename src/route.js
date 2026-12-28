@@ -2,7 +2,7 @@
 //   /map?basin=niger_delta     map with that basin open
 //   /library?country=Kenya     filtered library
 //   /brief/niger_delta         one-page brief (rendered by Brief.jsx, not App)
-export const PATHS = { dash: "/", map: "/map", lib: "/library", rounds: "/rounds", notes: "/notes", ofs: "/ofs", sources: "/sources", fore: "/forecasts" };
+export const PATHS = { dash: "/", map: "/map", lib: "/library", rounds: "/rounds", notes: "/notes", ofs: "/ofs", sources: "/sources", fore: "/forecasts", lab: "/lab" };
 // Pages that show the search box and filters.
 export const FILTERED = ["dash", "map", "lib"];
 

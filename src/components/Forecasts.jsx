@@ -162,7 +162,7 @@ export default function Forecasts(props) {
     setId(v); setOver(null); setCalibrate(false);
     // Gas-only basins (no oil estimate, e.g. Karoo shale gas, Kalahari CBM) open on gas.
     var nb = basins.filter(function (x) { return x.id === v; })[0];
-    if (nb && nb.estimated_oil_mmbo && nb.estimated_oil_mmbo.p50 === 0) setFluid("gas");
+    if (nb && !nb.estimated_oil_mmbo.p50 && nb.estimated_gas_tcf.p50) setFluid("gas"); // gas-only basin
   }
   var u = run.unit;
   var impliedPct = run.median_area_fraction * 100;
