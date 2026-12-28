@@ -4,6 +4,7 @@
 var fs = require('fs');
 var path = require('path');
 var cfg = require('./feeds.config');
+var db = require('./db');
 
 var CACHE_DIR = path.join(__dirname, '..', 'data-cache');
 var CACHE_FILE = path.join(CACHE_DIR, 'field-intel.json');
@@ -73,9 +74,21 @@ function parseFeed(xml, fallbackSource) {
 }
 
 // ---------- tagging ----------
+// Keywords match from the start of a word, so "gas" does not match "Madagascar" and "port " does not match
+// "export ". A trailing $ means whole word only.
+var reCache = {};
+function has(text, word) {
+  if (!reCache[word]) {
+    var whole = word.slice(-1) === '$';
+    var body = (whole ? word.slice(0, -1) : word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    reCache[word] = new RegExp('(^|[^a-z0-9\u00c0-\u024f])' + body + (whole ? '(?![a-z0-9\u00c0-\u024f])' : ''));
+  }
+  return reCache[word].test(text);
+}
+
 function hasAny(text, words) {
   for (var i = 0; i < words.length; i++) {
-    if (text.indexOf(words[i]) >= 0) return true;
+    if (has(text, words[i])) return true;
   }
   return false;
 }
@@ -89,7 +102,7 @@ function tagCountry(text) {
 
 function tagBasin(text) {
   for (var i = 0; i < cfg.basinKeywords.length; i++) {
-    if (text.indexOf(cfg.basinKeywords[i][0]) >= 0) return cfg.basinKeywords[i][1];
+    if (has(text, cfg.basinKeywords[i][0])) return cfg.basinKeywords[i][1];
   }
   return '';
 }
@@ -110,7 +123,8 @@ function hashId(s) {
 function toNote(raw) {
   var text = (raw.title + ' ' + raw.excerpt).toLowerCase();
   var country = tagCountry(text);
-  if (!country || !hasAny(text, cfg.energyTerms)) return null;
+  var energyText = cfg.notEnergy.reduce(function (t, p) { return t.split(p).join(' '); }, text);
+  if (!country || !hasAny(energyText, cfg.energyTerms)) return null;
   return {
     id: hashId(raw.link),
     date: raw.date.toISOString().slice(0, 10),
@@ -146,6 +160,7 @@ async function fetchOne(feed) {
     if (r.url && !hostAllowed(r.url)) throw new Error('redirected to a host that is not allowed');
     var xml = await r.text();
     if (xml.length > cfg.maxBytes) throw new Error('response too large');
+    if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('response is not a feed');
     res.raw = parseFeed(xml, feed.name);
     res.count = res.raw.length;
     res.ok = true;
@@ -190,7 +205,7 @@ function noteOutlet(base, extra) {
   base.sourceCount = 1 + base.others.length;
 }
 
-function build(results) {
+function build(results, earlier) {
   var cutoff = Date.now() - cfg.maxAgeDays * 86400000;
   var cands = [];
   results.forEach(function (r) {
@@ -199,6 +214,13 @@ function build(results) {
       var note = toNote(raw);
       if (note) cands.push(note);
     });
+  });
+  // Stories already held stay until they age out, so one failed feed cannot erase a country and the signals
+  // have more than one refresh worth of history to compare against.
+  var have = {};
+  cands.forEach(function (c) { have[c.id] = 1; });
+  (earlier || []).forEach(function (n) {
+    if (!have[n.id] && new Date(n.date).getTime() >= cutoff) cands.push(Object.assign({}, n, { others: (n.others || []).slice() }));
   });
   cands.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
   var kept = [];
@@ -211,7 +233,7 @@ function build(results) {
     }
     if (!dup) { kept.push(cands[i]); keptTok.push(t); }
   }
-  return { items: kept.slice(0, cfg.maxItems), signals: computeSignals(kept) };
+  return { items: kept.slice(0, cfg.maxItems), all: kept, signals: computeSignals(kept) };
 }
 
 // Per-basin news signals: counts over 7 / 30 / prior 30 days and a status label.
@@ -239,7 +261,7 @@ function computeSignals(items) {
     var s = out[tag];
     if (s.last) s.daysSince = Math.max(0, Math.round((now - new Date(s.last).getTime()) / DAY));
     if (s.total === 0) s.status = 'none';
-    else if (s.n7 >= 3 || (s.n30 >= 5 && s.n30 >= 2 * s.prev30)) s.status = 'surge';
+    else if (s.n7 >= 3 || (s.n7 >= 1 && s.prev30 > 0 && s.n30 >= 5 && s.n30 >= 2 * s.prev30)) s.status = 'surge';
     else if (s.daysSince > 60) s.status = 'quiet';
     else s.status = 'steady';
   });
@@ -249,8 +271,12 @@ function computeSignals(items) {
 function refresh() {
   if (refreshing) return refreshing;
   refreshing = (async function () {
-    var results = await Promise.all(cfg.feeds.map(fetchOne));
+    var results = [];
+    for (var i = 0; i < cfg.feeds.length; i += cfg.batchSize) {
+      results = results.concat(await Promise.all(cfg.feeds.slice(i, i + cfg.batchSize).map(fetchOne)));
+    }
     var feedsMeta = results.map(function (r) { return { name: r.name, ok: r.ok, count: r.count, error: r.error }; });
+    var failed = results.filter(function (r) { return !r.ok; });
     var anyOk = results.some(function (r) { return r.ok; });
     if (!anyOk) {
       state.meta.feeds = feedsMeta;
@@ -258,9 +284,9 @@ function refresh() {
       console.warn('[field-intel] all feeds failed; keeping previous cache');
       return;
     }
-    var built = build(results);
+    var built = build(results, state.all || state.items);
     var items = built.items;
-    state = { items: items, signals: built.signals, meta: { fetchedAt: new Date().toISOString(), recordCount: items.length, feeds: feedsMeta, lastError: null } };
+    state = { items: items, all: built.all, signals: built.signals, meta: { fetchedAt: new Date().toISOString(), recordCount: items.length, feeds: feedsMeta, lastError: failed.length ? failed.length + ' of ' + results.length + ' feeds failed' : null } };
     try {
       if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
       fs.writeFileSync(CACHE_FILE + '.tmp', JSON.stringify(state));
@@ -268,6 +294,7 @@ function refresh() {
     } catch (e) {
       console.warn('[field-intel] cache write failed: ' + e.message);
     }
+    await db.saveNotes(built.all, state.meta).catch(function (e) { console.warn('[field-intel] database save failed: ' + e.message); });
     console.log('[field-intel] refreshed: ' + items.length + ' items');
   })().finally(function () { refreshing = null; });
   return refreshing;
@@ -280,8 +307,19 @@ function loadCache() {
   } catch (e) { /* no cache yet */ }
 }
 
-function start() {
+// Heroku wipes the disk on every restart, so the database (when there is one) is what survives a cold start.
+async function loadStored() {
   loadCache();
+  try {
+    var stored = await db.loadNotes(cfg.maxAgeDays);
+    if (stored && stored.items.length) {
+      state = { items: stored.items.slice(0, cfg.maxItems), all: stored.items, signals: computeSignals(stored.items), meta: { fetchedAt: stored.fetchedAt, recordCount: Math.min(stored.items.length, cfg.maxItems), feeds: [], lastError: null } };
+    }
+  } catch (e) { console.warn('[field-intel] database load failed: ' + e.message); }
+}
+
+async function start() {
+  await loadStored();
   refresh().catch(function (e) { console.warn('[field-intel] refresh error: ' + e.message); });
   setInterval(function () {
     refresh().catch(function (e) { console.warn('[field-intel] refresh error: ' + e.message); });
@@ -290,7 +328,8 @@ function start() {
 
 // ---------- handlers ----------
 function handleFieldIntel(req, res) {
-  res.set('Cache-Control', 'public, max-age=300');
+  // An empty answer right after a restart must not be cached, or browsers keep showing "no news".
+  res.set('Cache-Control', state.items.length ? 'public, max-age=300' : 'no-store');
   res.json({ items: state.items, signals: state.signals || {}, meta: state.meta, windowDays: cfg.maxAgeDays });
 }
 

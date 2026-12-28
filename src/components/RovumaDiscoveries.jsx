@@ -25,7 +25,7 @@ export default function RovumaDiscoveries() {
         <option value="Mozambique" style={{ background: "#0f172a" }}>Mozambique</option>
         <option value="Tanzania" style={{ background: "#0f172a" }}>Tanzania</option>
       </select>
-      <div style={{ overflow: "auto" }}>
+      <div className="g-tw" style={{ overflow: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr>{["Well", "Country", "Block", "Operator", "Announced", "Water depth m", "Pay", "Volume", "Basis", "Note", "Source"].map(function (h) { return <th key={h} style={ST.th}>{h}</th>; })}</tr>

@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { INFRA, INFRA_LAYERS } from "../data/infrastructure";
 import { InfraSelect, InfraLegend } from "./InfraOverlay";
+import { estOf, num } from "../data/estimates";
 
 // MapLibre 6 loads its worker from a separate file; point it at the bundled copy so GeoJSON layers work in dev and production.
 maplibregl.setWorkerUrl(workerUrl);
@@ -18,7 +19,10 @@ var TOPO_TILES = [
   "https://c.tile.opentopomap.org/{z}/{x}/{y}.png"
 ];
 
-var HOME = { center: [33, -9], zoom: 2.3 };
+var HOME = { center: [19, 1], zoom: 2.3 };
+
+// Fits the globe to a phone, and more tightly to a phone held sideways.
+function homeZoom(mobile) { return !mobile ? HOME.zoom : window.innerHeight < 500 ? 1.1 : 1.5; }
 
 function buildStyle() {
   return {
@@ -50,6 +54,9 @@ function basinFeatures(data, sel) {
     })
   };
 }
+
+// Smaller dots when zoomed out, so the whole continent does not become one blob.
+function sized(r) { return ["interpolate", ["linear"], ["zoom"], 1.5, ["*", 0.5, r], 5, r]; }
 
 // Builds one layer's features, or every layer's when layerId is "all". Each feature carries its own colour.
 function infraFeatures(layerId) {
@@ -102,6 +109,8 @@ export default function MapPanel(props) {
   var onSelRef = useRef(props.onSel);
   var dataRef = useRef(data);
   var spinRef = useRef(true);
+  var mobileRef = useRef(props.mobile);
+  mobileRef.current = props.mobile;
   var readyState = useState(false);
   var ready = readyState[0];
   var setReady = readyState[1];
@@ -117,6 +126,9 @@ export default function MapPanel(props) {
   var infraState = useState("none");
   var infraLayer = infraState[0];
   var setInfraLayer = infraState[1];
+  var provState = useState(true);
+  var showProv = provState[0];
+  var setShowProv = provState[1];
   var noteState = useState("");
   var note = noteState[0];
   var setNote = noteState[1];
@@ -131,8 +143,8 @@ export default function MapPanel(props) {
       container: box.current,
       style: buildStyle(),
       center: HOME.center,
-      zoom: HOME.zoom,
-      minZoom: 1.2,
+      zoom: homeZoom(props.mobile),
+      minZoom: 1,
       maxZoom: 12,
       attributionControl: { compact: true }
     });
@@ -167,15 +179,37 @@ export default function MapPanel(props) {
     map.on("wheel", stopSpin);
 
     map.on("load", function () {
+      // USGS geologic provinces: real outlines, but coarser than basins. Several basins can share one.
+      map.addSource("provinces", { type: "geojson", data: "/provinces.geojson", promoteId: "code", attribution: "Provinces: USGS OFR 97-470A" });
+      map.addLayer({ id: "prov-fill", type: "fill", source: "provinces", paint: {
+        "fill-color": ["case", ["boolean", ["feature-state", "sel"], false], "#fbbf24", "#2dd4bf"],
+        "fill-opacity": ["case", ["boolean", ["feature-state", "sel"], false], 0.28, [">", ["get", "basins"], 0], 0.12, 0]
+      } });
+      map.addLayer({ id: "prov-line", type: "line", source: "provinces", paint: {
+        "line-color": ["case", ["boolean", ["feature-state", "sel"], false], "#fbbf24", [">", ["get", "basins"], 0], "#5eead4", "#94a3b8"],
+        "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 2.5, 1],
+        "line-opacity": ["case", ["boolean", ["feature-state", "sel"], false], 1, [">", ["get", "basins"], 0], 0.75, 0.3]
+      } });
+      var provTip = new maplibregl.Popup({ closeButton: false, closeOnClick: true, className: "geo-popup", offset: 6, maxWidth: "260px" });
+      map.on("click", "prov-fill", function (e) {
+        if (map.queryRenderedFeatures(e.point, { layers: ["basins-dot"] }).length) return;
+        var f = e.features && e.features[0];
+        if (!f) return;
+        var inside = dataRef.current.filter(function (b) { return b.prov === f.properties.code; });
+        var lines = inside.slice(0, 8).map(function (b) { return [b.name, STATUS_CLR[b.status] || "#94a3b8"]; });
+        if (!inside.length) lines.push(["No basin in the current view", "#94a3b8"]);
+        lines.push(["USGS geologic province " + f.properties.code, "#64748b"]);
+        provTip.setLngLat(e.lngLat).setDOMContent(popupNode(f.properties.name, lines)).addTo(map);
+      });
       map.addSource("basins", { type: "geojson", data: basinFeatures(dataRef.current, null) });
       map.addLayer({
         id: "basins-halo", type: "circle", source: "basins", filter: ["==", ["get", "sel"], 1],
-        paint: { "circle-radius": ["+", ["get", "r"], 10], "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": ["get", "color"], "circle-stroke-width": 1.5, "circle-stroke-opacity": 0.5 }
+        paint: { "circle-radius": sized(["+", ["get", "r"], 10]), "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": ["get", "color"], "circle-stroke-width": 1.5, "circle-stroke-opacity": 0.5 }
       });
       map.addLayer({
         id: "basins-dot", type: "circle", source: "basins",
         paint: {
-          "circle-radius": ["case", ["==", ["get", "sel"], 1], ["+", ["get", "r"], 4], ["get", "r"]],
+          "circle-radius": sized(["case", ["==", ["get", "sel"], 1], ["+", ["get", "r"], 4], ["get", "r"]]),
           "circle-color": ["get", "color"],
           "circle-opacity": ["case", ["==", ["get", "sel"], 1], 0.9, 0.65],
           "circle-stroke-color": ["case", ["==", ["get", "sel"], 1], "#ffffff", ["get", "color"]],
@@ -189,7 +223,9 @@ export default function MapPanel(props) {
       });
 
       var popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: "geo-popup", offset: 12 });
-      map.on("mousemove", "basins-dot", function (e) {
+      // Touch screens fire a fake mousemove on tap, which would leave this hover card stuck open.
+      var canHover = window.matchMedia("(hover: hover)").matches;
+      if (canHover) map.on("mousemove", "basins-dot", function (e) {
         map.getCanvas().style.cursor = "pointer";
         var f = e.features && e.features[0];
         if (!f) return;
@@ -199,8 +235,9 @@ export default function MapPanel(props) {
         if (!b) return;
         popup.setLngLat([b.lng, b.lat]).setDOMContent(popupNode(b.name, [
           [b.country + " · " + b.status, "#94a3b8"],
-          ["Oil P50: " + b.estimated_oil_mmbo.p50.toLocaleString() + " MMBO", "#fbbf24"],
-          ["Gas P50: " + b.estimated_gas_tcf.p50.toLocaleString() + " Tcf", "#60a5fa"]
+          ["Oil: " + num(b.estimated_oil_mmbo.p50) + " MMBO", "#fbbf24"],
+          ["Gas: " + num(b.estimated_gas_tcf.p50) + " Tcf", "#60a5fa"],
+          [estOf(b).label, estOf(b).color]
         ])).addTo(map);
       });
       map.on("mouseleave", "basins-dot", function () {
@@ -230,13 +267,28 @@ export default function MapPanel(props) {
     if (src) src.setData(basinFeatures(data, sel));
   }, [ready, data, sel]);
 
+  // Highlight the province the selected basin sits in.
+  useEffect(function () {
+    var map = mapRef.current;
+    if (!ready || !map || !sel || !sel.prov) return undefined;
+    var ref = { source: "provinces", id: sel.prov };
+    map.setFeatureState(ref, { sel: true });
+    return function () { if (mapRef.current) map.setFeatureState(ref, { sel: false }); };
+  }, [ready, sel]);
+
+  useEffect(function () {
+    var map = mapRef.current;
+    if (!ready || !map) return;
+    ["prov-fill", "prov-line"].forEach(function (id) { map.setLayoutProperty(id, "visibility", showProv ? "visible" : "none"); });
+  }, [ready, showProv]);
+
   // Fly to the selected basin, leaving room for the drawer.
   useEffect(function () {
     var map = mapRef.current;
     if (!ready || !map || !sel) return;
     spinRef.current = false;
     setSpinning(false);
-    map.flyTo({ center: [sel.lng, sel.lat], zoom: 5.5, duration: 1400, padding: { top: 0, bottom: 0, left: 0, right: 420 } });
+    map.flyTo({ center: [sel.lng, sel.lat], zoom: 5.5, duration: 1400, padding: { top: 0, bottom: 0, left: 0, right: mobileRef.current ? 0 : 420 } });
   }, [ready, sel]);
 
   // Infrastructure overlay.
@@ -284,7 +336,7 @@ export default function MapPanel(props) {
   }
   function goHome() {
     var map = mapRef.current;
-    if (map) map.flyTo({ center: HOME.center, zoom: HOME.zoom, duration: 1400, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+    if (map) map.flyTo({ center: HOME.center, zoom: homeZoom(mobileRef.current), duration: 1400, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
   }
   function switchBase() {
     var map = mapRef.current;
@@ -313,15 +365,16 @@ export default function MapPanel(props) {
         .maplibregl-ctrl-attrib a{color:#64748b!important}
       `}</style>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "13px 18px", borderBottom: "1px solid #1a2338" }}>
-        <span style={{ fontSize: 14, fontWeight: 600, color: "#e2e8f0" }}>Basin Map</span>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <span className="g-hide" style={{ fontSize: 14, fontWeight: 600, color: "#e2e8f0" }}>Basin Map</span>
+        <div className="g-mapbar" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <button aria-pressed={showProv} onClick={function () { setShowProv(!showProv); }} style={Object.assign({}, BTN, { width: "auto", padding: "0 10px", height: 30, fontSize: 11 }, showProv ? { color: "#5eead4", borderColor: "#5eead450" } : {})}>Provinces</button>
           <InfraSelect value={infraLayer} onChange={setInfraLayer} />
-          <span style={{ fontSize: 10, fontWeight: 600, color: "#34d399", background: "#34d39912", padding: "3px 9px", borderRadius: 6, border: "1px solid #34d39920" }}>{data.length} results</span>
+          <span className="g-hide" style={{ fontSize: 10, whiteSpace: "nowrap", fontWeight: 600, color: "#34d399", background: "#34d39912", padding: "3px 9px", borderRadius: 6, border: "1px solid #34d39920" }}>{data.length} results</span>
         </div>
       </div>
       <div style={{ position: "relative" }}>
         <div ref={box} style={{ width: "100%", height: height || 520, background: "#07101f", isolation: "isolate", position: "relative", zIndex: 0 }} />
-        <div style={{ position: "absolute", right: 12, bottom: 28, display: "flex", flexDirection: "column", gap: 6, zIndex: 1 }}>
+        <div className="g-mapbtns" style={{ position: "absolute", right: 12, bottom: 28, display: "flex", flexDirection: "column", gap: 6, zIndex: 1 }}>
           <button style={BTN} title="Zoom in" onClick={function () { if (mapRef.current) mapRef.current.zoomIn(); }}>+</button>
           <button style={BTN} title="Zoom out" onClick={function () { if (mapRef.current) mapRef.current.zoomOut(); }}>{"−"}</button>
           <button style={Object.assign({}, BTN, spinning ? { color: "#34d399", borderColor: "#34d39950" } : {})} title={spinning ? "Stop rotation" : "Rotate globe"} onClick={toggleSpin}>{"↻"}</button>
@@ -342,6 +395,7 @@ export default function MapPanel(props) {
           );
         })}
       </div>
+      {showProv && <div style={{ padding: "0 18px 10px", fontSize: 10, color: "#64748b", lineHeight: 1.5 }}>Outlines are USGS geologic provinces, not exact basin limits. Dots mark approximate basin centres.</div>}
       <InfraLegend activeLayer={infraLayer} />
     </div>
   );

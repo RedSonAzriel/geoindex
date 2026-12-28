@@ -1,5 +1,6 @@
 -- GeoIndex Postgres schema (PostgreSQL 12+). Portable: works on Heroku Postgres, Neon, Supabase or self-hosted.
--- Not applied anywhere yet. Seed data currently lives in src/App.jsx and src/data/*.js.
+-- Applied by db/setup.mjs, which also loads src/data/*.js. Those files are the source of truth: rows are
+-- overwritten from them on every setup run, so edit the files, not the tables.
 -- Resource ranges follow the app's convention: P90 is the low case and P10 the high case (p90 <= p50 <= p10).
 
 BEGIN;
@@ -21,11 +22,15 @@ CREATE TABLE IF NOT EXISTS basins (
   gas_tcf_p90     numeric,
   gas_tcf_p50     numeric,
   gas_tcf_p10     numeric,
-  wells_drilled   integer NOT NULL DEFAULT 0 CHECK (wells_drilled >= 0),
+  wells_drilled   integer CHECK (wells_drilled >= 0),    -- NULL = unknown, 0 = known to be undrilled
   discovery_year  integer,
   lat             numeric(8, 5) NOT NULL CHECK (lat BETWEEN -90 AND 90),
   lng             numeric(8, 5) NOT NULL CHECK (lng BETWEEN -180 AND 180),
+  also            text[] NOT NULL DEFAULT '{}',     -- other countries the basin extends into
+  est             text NOT NULL DEFAULT 'screening' CHECK (est IN ('undiscovered', 'in_place', 'screening', 'none')),
+  prov            integer,                          -- USGS geologic province code
   source          text,
+  source_url      text,
   notes           text,
   created_at      timestamptz NOT NULL DEFAULT now(),
   updated_at      timestamptz NOT NULL DEFAULT now(),
@@ -40,6 +45,7 @@ CREATE INDEX IF NOT EXISTS basins_status_idx ON basins (status);
 CREATE TABLE IF NOT EXISTS field_notes (
   id          text PRIMARY KEY,                     -- app id, e.g. 'live-1x2y3z' or 'fn-eacop-fid'
   note_date   date NOT NULL,
+  date_label  text NOT NULL,                        -- as published: '2018', '2024-03' or '2024-03-07'
   category    text NOT NULL CHECK (category IN ('Discovery', 'Development', 'Corporate', 'Infrastructure', 'Policy')),
   country     text NOT NULL,
   basin_id    text REFERENCES basins (id) ON DELETE SET NULL,
@@ -50,6 +56,7 @@ CREATE TABLE IF NOT EXISTS field_notes (
   source      text,
   url         text UNIQUE,                          -- upsert key for live items; NULL for curated entries
   is_live     boolean NOT NULL DEFAULT false,
+  others      jsonb NOT NULL DEFAULT '[]'::jsonb,   -- other outlets with the same story
   created_at  timestamptz NOT NULL DEFAULT now(),
   updated_at  timestamptz NOT NULL DEFAULT now()
 );
@@ -96,5 +103,14 @@ CREATE TABLE IF NOT EXISTS ofs_spending (
 );
 CREATE INDEX IF NOT EXISTS ofs_spending_country_year_idx ON ofs_spending (country, year);
 CREATE INDEX IF NOT EXISTS ofs_spending_parent_idx ON ofs_spending (parent_company);
+
+-- Transcribed well tables (Kenya, Tanzania Block 2, Rovuma). Their columns differ, so the full row is kept in data.
+CREATE TABLE IF NOT EXISTS well_records (
+  dataset  text NOT NULL,
+  name     text NOT NULL,
+  country  text,
+  data     jsonb NOT NULL,
+  PRIMARY KEY (dataset, name)
+);
 
 COMMIT;

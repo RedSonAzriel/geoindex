@@ -144,12 +144,12 @@ export default function FieldNotes() {
       )}
       <div style={ST.bar}>
         {haveLive && (
-          <div style={ST.tabs}>
+          <div className="g-tabs" style={ST.tabs}>
             <button style={tabStyle(mode === "live")} onClick={function () { setMode("live"); setOpenId(null); }}>Live</button>
             <button style={tabStyle(mode === "ref")} onClick={function () { setMode("ref"); setOpenId(null); }}>Reference</button>
           </div>
         )}
-        <div style={ST.tabs}>
+        <div className="g-tabs" style={ST.tabs}>
           {NOTE_CATEGORIES.map(function (c) {
             return (
               <button key={c} style={tabStyle(cat === c)} onClick={function () { setCat(c); }}>
@@ -158,14 +158,14 @@ export default function FieldNotes() {
             );
           })}
         </div>
-        <div style={ST.tabs}>
+        <div className="g-tabs" style={ST.tabs}>
           <button style={tabStyle(onlyWatch)} onClick={function () { setOnlyWatch(!onlyWatch); }}>{"\u2605"} Watchlist{wl.names.length > 0 ? " (" + wl.names.length + ")" : ""}</button>
         </div>
         <input
           value={q}
           onChange={function (e) { setQ(e.target.value); }}
           placeholder="Search field notes..."
-          style={ST.search}
+          className="g-notesearch" style={ST.search}
         />
       </div>
       {rows.length === 0 && <div style={ST.empty}>{onlyWatch && wl.names.length === 0 ? "Your watchlist is empty. Star basins on the dashboard to follow them here." : "No field notes match your filters."}</div>}

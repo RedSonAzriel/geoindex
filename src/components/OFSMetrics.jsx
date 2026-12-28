@@ -159,14 +159,14 @@ export default function OFSMetrics() {
         </select>
       </div>
 
-      <div style={ST.kpis}>
+      <div className="g-kpis" style={ST.kpis}>
         <div style={ST.kpi}><div style={ST.kpiLabel}>Wells</div><div style={ST.kpiVal}>{wells.length}</div></div>
         <div style={ST.kpi}><div style={ST.kpiLabel}>Operators</div><div style={ST.kpiVal}>{operators}</div></div>
         <div style={ST.kpi}><div style={ST.kpiLabel}>Total spend</div><div style={ST.kpiVal}>{fmtMoney(totals.total)}</div></div>
         <div style={ST.kpi}><div style={ST.kpiLabel}>Spend records</div><div style={ST.kpiVal}>{spend.length}</div></div>
       </div>
 
-      <div style={ST.row2}>
+      <div className="g-cards" style={ST.row2}>
         <div style={ST.card}>
           <div style={ST.cardTitle}>Spend by category</div>
           {parts.length === 0 ? <div style={ST.empty}>No spend records for this filter.</div> : <Donut parts={parts} />}
@@ -200,7 +200,7 @@ export default function OFSMetrics() {
         {wells.length === 0 ? (
           <div style={ST.empty}>No wells for this filter.</div>
         ) : (
-          <div style={{ overflowX: "auto" }}>
+          <div className="g-tw" style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>

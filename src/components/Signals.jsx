@@ -7,24 +7,36 @@ export function useFieldSignals() {
   var setData = st[1];
   useEffect(function () {
     var dead = false;
+    var timer = null;
+    function load(tries) {
     fetch("/api/field-intel")
       .then(function (r) { return r.json(); })
       .then(function (j) {
+        // Empty right after a server restart: the first refresh takes a few seconds, so try again.
+        if (!dead && !(j.items || []).length && tries > 0) timer = setTimeout(function () { load(tries - 1); }, 6000);
         if (!dead) setData({ signals: j.signals || {}, items: j.items || [], windowDays: j.windowDays || 120, ready: true });
       })
       .catch(function () {});
-    return function () { dead = true; };
+    }
+    load(5);
+    return function () { dead = true; clearTimeout(timer); };
   }, []);
   return data;
 }
 
-// A feed tag such as "Rovuma Basin" covers any basin whose name starts with it.
+// A feed tag such as "Orange Basin" covers every basin whose name starts with it, and a basin can match both a
+// general tag and its own ("Orange Basin (Namibia)"). Counts from all matching tags are added together.
 export function signalFor(basin, signals) {
-  var tags = Object.keys(signals || {});
-  for (var i = 0; i < tags.length; i++) {
-    if (basin.name.indexOf(tags[i]) === 0) return { tag: tags[i], s: signals[tags[i]] };
-  }
-  return null;
+  var hits = Object.keys(signals || {}).filter(function (t) { return basin.name.indexOf(t) === 0; });
+  if (!hits.length) return null;
+  if (hits.length === 1) return { tag: hits[0], s: signals[hits[0]] };
+  var order = ["none", "quiet", "steady", "surge"];
+  var m = hits.map(function (t) { return signals[t]; }).reduce(function (a, b) {
+    var newer = !b.last || (a.last && a.last >= b.last) ? a : b;
+    return { n7: a.n7 + b.n7, n30: a.n30 + b.n30, prev30: a.prev30 + b.prev30, total: a.total + b.total, last: newer.last, daysSince: newer.daysSince,
+      status: order.indexOf(a.status) >= order.indexOf(b.status) ? a.status : b.status };
+  });
+  return { tag: hits[0], s: m };
 }
 
 var CLR = { surge: "#f59e0b", quiet: "#94a3b8", steady: "#34d399", none: "#475569" };

@@ -1,0 +1,56 @@
+/* Phone layout. Components use inline styles, so overrides here need !important.
+   Everything except .g-mnav{display:none} sits inside the media query: desktop is untouched. */
+.g-mnav { display: none; }
+
+@media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
+  .g-sidebar { display: none !important; }
+  .g-root { -webkit-text-size-adjust: 100%; }
+
+  /* 16px stops iOS Safari zooming the page when a field gets focus */
+  .g-root input, .g-root select { font-size: 16px !important; }
+
+  .g-header { padding: calc(10px + env(safe-area-inset-top)) 14px 10px !important; gap: 8px !important; }
+  .g-header h1 { font-size: 18px !important; }
+  .g-filters { display: grid !important; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px !important; }
+  .g-filters > * { min-width: 0 !important; width: 100%; min-height: 40px; }
+  .g-search { grid-column: 1 / -1; }
+  .g-filters > button { grid-column: 1 / -1; order: 9; min-height: 36px; }
+
+  .g-body { padding: 12px 12px calc(76px + env(safe-area-inset-bottom)) !important; overflow: visible !important; }
+  .g-kpis { grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin-bottom: 12px !important; }
+  .g-kpis > div { padding: 12px !important; }
+  .g-cards { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
+
+  .g-drawer { width: 100% !important; border-left: none !important; overscroll-behavior: contain; }
+  .g-drawer-inner { padding: calc(16px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom)) !important; }
+  .g-close { width: 44px !important; height: 44px !important; flex-shrink: 0; }
+  .g-viz { height: calc(100dvh - 190px) !important; min-height: 420px; }
+
+  .g-mapbar { width: 100%; }
+  .g-mapbar select { flex: 1; min-width: 0; height: 40px; }
+  .g-mapbar button { height: 40px !important; flex-shrink: 0; }
+  .g-hide { display: none !important; }
+  .g-mapbtns button { width: 40px !important; height: 40px !important; }
+
+  /* Wide tables scroll sideways with the first column pinned */
+  .g-tw { -webkit-overflow-scrolling: touch; }
+  .g-tw th:first-child, .g-tw td:first-child { position: sticky; left: 0; background: #0c1322; z-index: 1; max-width: 140px; white-space: normal !important; }
+
+  .g-tabs { flex-wrap: nowrap !important; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .g-tabs::-webkit-scrollbar { display: none; }
+  .g-tabs button { flex-shrink: 0; min-height: 36px; }
+  .g-notesearch { width: 100% !important; margin-left: 0 !important; min-height: 40px; }
+
+  .g-full { width: 100% !important; min-width: 0 !important; flex: 1 1 100% !important; }
+  .g-tri input { flex: 1 1 0; width: 0 !important; min-width: 0; }
+  .g-tlabel { width: 110px !important; }
+
+  .g-mnav { display: block; }
+  .g-mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1500; display: flex; background: #0c1322; border-top: 1px solid #1a2338; padding-bottom: env(safe-area-inset-bottom); }
+  .g-mtab { flex: 1; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; color: #94a3b8; font: 500 11px Inter, sans-serif; cursor: pointer; }
+  .g-mtab.on { color: #34d399; }
+  .g-msheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .5); z-index: 1400; }
+  .g-msheet { position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 1450; background: #0c1322; border-top: 1px solid #1a2338; border-radius: 14px 14px 0 0; padding: 8px 0; }
+  .g-msheet-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 15px 22px; background: none; border: none; color: #cbd5e1; font: 500 15px Inter, sans-serif; cursor: pointer; text-align: left; }
+  .g-msheet-item.on { color: #34d399; }
+}

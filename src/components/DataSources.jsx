@@ -1,4 +1,9 @@
 import { useState, useEffect } from "react";
+import { BASINS } from "../data/basins";
+import { INFRA } from "../data/infrastructure";
+
+// Counts are computed, so this page cannot drift from the data.
+function nEst(k) { return BASINS.filter(function (b) { return b.est === k; }).length; }
 
 var STATUS_CLR = { Live: "#34d399", Reference: "#60a5fa", Approximate: "#fbbf24", Placeholder: "#f87171" };
 
@@ -6,17 +11,41 @@ var DATASETS = [
   {
     name: "Basin library",
     status: "Reference",
-    records: "24 basins",
+    records: BASINS.length + " basins: " + nEst("undiscovered") + " with USGS assessments, " + nEst("in_place") + " gas in place, " + nEst("screening") + " screening ranges, " + nEst("none") + " with no estimate",
     where: "Basin Map, Data Library, Dashboard",
-    origin: "Compiled from public sources named on each basin record (USGS 2012 assessments, national geological surveys and ministries, operator disclosures).",
-    caveat: "Resource estimates are P90/P50/P10 ranges from public assessments, not proprietary evaluations. Basin positions are centroids."
+    origin: "USGS assessments (2010 to 2026) linked on each record, plus national surveys, ministries and operator disclosures.",
+    caveat: "Every range carries a label saying what it is. USGS figures are undiscovered resources and exclude fields already found. Screening ranges are GeoIndex estimates that have not been traced to a published table. Assessments differ in age and are not strictly comparable. Positions, areas and depth ranges are approximate."
+  },
+  {
+    name: "Geologic provinces",
+    status: "Reference",
+    records: "77 provinces",
+    where: "Basin Map outlines",
+    origin: "U.S. Geological Survey Open-File Report 97-470A, simplified for web display.",
+    caveat: "Provinces are broader than basins and several basins can share one. Many stop near the shelf edge, so deepwater basins can sit outside their outline."
+  },
+  {
+    name: "Digitized well logs",
+    status: "Approximate",
+    records: "4 Lokichar wells",
+    where: "Basin detail, Well Log tab",
+    origin: "Traced from figures in the published South Lokichar field development plan.",
+    caveat: "About 0.5 m per sample from low-resolution images. Not the operator's LAS data."
+  },
+  {
+    name: "Contour map, 3D block and synthetic logs",
+    status: "Placeholder",
+    records: "Every basin",
+    where: "Basin detail tabs",
+    origin: "Generated from each basin's type and depth range.",
+    caveat: "Illustrations, not mapped geology or measured data."
   },
   {
     name: "Field Notes (live feed)",
     status: "Live",
     live: true,
     where: "Field Notes, basin News badges",
-    origin: "Google News RSS queries for East, Horn and Southern Africa oil and gas, filtered and tagged by country, basin and category, then de-duplicated by headline similarity.",
+    origin: "Google News RSS queries for oil and gas across Africa, filtered and tagged by country, basin and category, then de-duplicated by headline similarity.",
     caveat: "Headlines and links only. Tags are keyword-based and can be wrong. Outlet counts reflect only what the feed returned."
   },
   {
@@ -78,7 +107,7 @@ var DATASETS = [
   {
     name: "Infrastructure layers",
     status: "Approximate",
-    records: "18 ports, 15 airports, 8 pipelines, 10 power sites, 8 roads",
+    records: INFRA.ports.length + " ports, " + INFRA.airports.length + " airports, " + INFRA.pipelines.length + " pipelines, " + INFRA.power.length + " power lines, " + INFRA.roads.length + " road corridors",
     where: "Map overlay, Development Readiness score",
     origin: "Hand-placed points and schematic lines from public knowledge.",
     caveat: "Positions are approximate and lines are schematic. Planned assets currently count the same as operating ones. Readiness is measured from the basin centroid, so it is coarse."

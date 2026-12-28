@@ -281,7 +281,7 @@ export default function BasinViewer3D(props) {
     scene.add(basement);
 
     // ── Well pins
-    var wellCount = Math.min(basin.wells_drilled || 3, 8); // cap visual wells
+    var wellCount = Math.min(basin.wells_drilled || 0, 8); // cap visual wells; none drawn when the count is zero or unknown
     var seed = hashString(basin.id);
     for (var wi = 0; wi < wellCount; wi++) {
       var wx = (seededRandom(seed + wi * 73) - 0.5) * (blockW * 0.6);
@@ -430,6 +430,10 @@ export default function BasinViewer3D(props) {
           <span style={VS.statDivider}>·</span>
           <span style={VS.stat}>{basin && basin.wells_drilled != null ? basin.wells_drilled : "\u2014"} wells</span>
         </div>
+      </div>
+
+      <div style={{ padding: "8px 16px", background: "#fbbf240d", borderBottom: "1px solid #fbbf2430", fontSize: 11, color: "#fbbf24", lineHeight: 1.5 }}>
+        <strong>Illustrative only.</strong> The layers, surface and well positions are generated from the basin's type and depth range. They are not mapped geology.
       </div>
 
       {/* 3D Canvas */}

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { simulate, calibrationScale } from "../forecast/montecarlo";
+import { useIsMobile } from "../components/useIsMobile";
 import { defaultsFor, chanceFor, MODEL_NOTE } from "../forecast/assumptions";
 
 var card = { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 10, padding: 16 };
@@ -26,7 +27,7 @@ function TriRow(props) {
   var s = props.spec;
   function set(k, raw) {
     var n = parseFloat(raw);
-    if (isNaN(n)) return;
+    if (isNaN(n) || n < 0) return;
     var next = Object.assign({}, s); next[k] = n;
     props.onChange(next);
   }
@@ -36,7 +37,7 @@ function TriRow(props) {
   return (
     <div style={{ marginBottom: 10 }}>
       <span style={lbl}>{props.label}{pct ? " (%)" : ""}</span>
-      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+      <div className="g-tri" style={{ display: "flex", gap: 6, alignItems: "center" }}>
         {s.kind === "logn" ? (
           <>
             <input style={inp} type="number" value={s.p90} onChange={function (e) { set("p90", e.target.value); }} />
@@ -64,7 +65,9 @@ function TriRow(props) {
 function Histogram(props) {
   var r = props.result;
   var h = r.histogram;
-  var W = 640, H = 220, pad = 28;
+  // A narrower drawing on phones keeps the axis text readable, with the P-labels staggered so they do not collide.
+  var mobile = useIsMobile();
+  var W = mobile ? 340 : 640, H = 220, pad = mobile ? 12 : 28, step = mobile ? 11 : 0;
   var max = Math.max.apply(null, h.counts);
   var bw = (W - pad * 2) / h.counts.length;
   var x = function (v) { return pad + ((v - h.min) / (h.max - h.min || 1)) * (W - pad * 2); };
@@ -72,15 +75,15 @@ function Histogram(props) {
   return (
     <svg viewBox={"0 0 " + W + " " + H} style={{ width: "100%", height: "auto" }} role="img" aria-label="Distribution of simulated recoverable volume">
       {h.counts.map(function (c, i) {
-        var bh = (c / max) * (H - 60);
+        var bh = (c / max) * (H - 60 - step * 2);
         return <rect key={i} x={pad + i * bw + 1} y={H - 30 - bh} width={bw - 2} height={bh} fill="#1e3a5f" />;
       })}
       <line x1={pad} y1={H - 30} x2={W - pad} y2={H - 30} stroke="#1a2338" />
-      {lines.map(function (l) {
+      {lines.map(function (l, li) {
         return (
           <g key={l[0]}>
-            <line x1={x(l[1])} x2={x(l[1])} y1={14} y2={H - 30} stroke={l[2]} strokeDasharray="4 3" />
-            <text x={x(l[1])} y={10} fontSize="10" fill={l[2]} textAnchor="middle">{l[0]} {fmt(l[1], r.unit)}</text>
+            <line x1={x(l[1])} x2={x(l[1])} y1={14 + li * step} y2={H - 30} stroke={l[2]} strokeDasharray="4 3" />
+            <text x={x(l[1])} y={10 + li * step} fontSize="10" fill={l[2]} textAnchor={mobile && x(l[1]) < 40 ? "start" : mobile && x(l[1]) > W - 40 ? "end" : "middle"}>{l[0]} {fmt(l[1], r.unit)}</text>
           </g>
         );
       })}
@@ -97,7 +100,7 @@ function Tornado(props) {
         var w = Math.abs(s.r) * 100;
         return (
           <div key={s.key} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6, fontSize: 11 }}>
-            <div style={{ width: 150, color: "#94a3b8" }}>{s.label}</div>
+            <div className="g-tlabel" style={{ width: 150, color: "#94a3b8" }}>{s.label}</div>
             <div style={{ flex: 1, background: "#080e1a", height: 10, borderRadius: 3 }}>
               <div style={{ width: w + "%", height: 10, borderRadius: 3, background: s.r >= 0 ? "#34d399" : "#f87171" }} />
             </div>
@@ -145,12 +148,21 @@ export default function Forecasts(props) {
 
   if (!basin) return <div style={card}>No basins loaded.</div>;
 
+  // Say so when inputs cannot be right, instead of quietly charting them.
+  var bad = [];
+  [["area_fraction", "Area fraction", 1], ["net_pay_m", "Net pay", Infinity], ["porosity", "Porosity", 1], ["water_sat", "Water saturation", 1], ["recovery", "Recovery factor", 1]].forEach(function (d3) {
+    var v = inputs[d3[0]];
+    if (v.kind === "logn") { if (!(v.p90 > 0 && v.p90 < v.p10)) bad.push(d3[1] + ": the P90 low must be above 0 and below the P10 high."); }
+    else if (!(v.min <= v.mode && v.mode <= v.max && v.min < v.max)) bad.push(d3[1] + ": needs min \u2264 mode \u2264 max.");
+    else if (v.max > d3[2]) bad.push(d3[1] + ": cannot be above " + (d3[0] === "area_fraction" ? "100%." : "1."));
+  });
+
   function setInput(k, v) { var o = Object.assign({}, over || {}); o[k] = v; setOver(o); }
   function pick(v) {
     setId(v); setOver(null); setCalibrate(false);
     // Gas-only basins (no oil estimate, e.g. Karoo shale gas, Kalahari CBM) open on gas.
     var nb = basins.filter(function (x) { return x.id === v; })[0];
-    if (nb && nb.estimated_oil_mmbo && !nb.estimated_oil_mmbo.p50) setFluid("gas");
+    if (nb && nb.estimated_oil_mmbo && nb.estimated_oil_mmbo.p50 === 0) setFluid("gas");
   }
   var u = run.unit;
   var impliedPct = run.median_area_fraction * 100;
@@ -162,7 +174,7 @@ export default function Forecasts(props) {
       </div>
 
       <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "flex-start" }}>
-        <div style={Object.assign({}, card, { width: 340, flexShrink: 0 })}>
+        <div className="g-full" style={Object.assign({}, card, { width: 340, flexShrink: 0 })}>
           <span style={lbl}>Basin</span>
           <select value={basin.id} onChange={function (e) { pick(e.target.value); }} style={Object.assign({}, inp, { width: "100%", marginBottom: 10 })}>
             {basins.map(function (b) { return <option key={b.id} value={b.id}>{b.name} ({b.country})</option>; })}
@@ -200,7 +212,13 @@ export default function Forecasts(props) {
           </div>
         </div>
 
-        <div style={{ flex: 1, minWidth: 320 }}>
+        {bad.length > 0 ? (
+          <div role="alert" className="g-full" style={Object.assign({}, card, { flex: 1, minWidth: 320, borderColor: "#f8717160" })}>
+            <div style={{ fontSize: 13, fontWeight: 600, color: "#f87171", marginBottom: 8 }}>These inputs cannot be simulated</div>
+            {bad.map(function (m) { return <div key={m} style={{ fontSize: 12, color: "#cbd5e1", lineHeight: 1.6 }}>{m}</div>; })}
+          </div>
+        ) : (
+        <div className="g-full" style={{ flex: 1, minWidth: 320 }}>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
             <Kpi label="P90 (low)" value={fmt(run.p90, u)} sub={u} color="#f87171" />
             <Kpi label="P50 (median)" value={fmt(run.p50, u)} sub={u} color="#fbbf24" />
@@ -229,7 +247,7 @@ export default function Forecasts(props) {
                     <tr><td style={{ color: "#64748b" }}>Model</td><td>{fmt(run.p90, u)}</td><td>{fmt(run.p50, u)}</td><td>{fmt(run.p10, u)}</td></tr>
                   </tbody>
                 </table>
-              ) : <div style={{ fontSize: 12, color: "#64748b" }}>No library estimate for this basin and fluid.</div>}
+              ) : <div style={{ fontSize: 12, color: "#64748b" }}>No published estimate is loaded for this basin and fluid.</div>}
               <div style={{ fontSize: 11, color: "#64748b", marginTop: 10, lineHeight: 1.5 }}>
                 Median prospective area implied by these inputs: {impliedPct.toFixed(3)}% of basin
                 ({Math.round(basin.area_km2 * run.median_area_fraction).toLocaleString()} km²).
@@ -241,6 +259,7 @@ export default function Forecasts(props) {
             </div>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

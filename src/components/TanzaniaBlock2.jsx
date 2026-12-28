@@ -14,7 +14,7 @@ export default function TanzaniaBlock2() {
         Offshore gas wells operated by Statoil (now Equinor) for TPDC, from Equinor and trade-press announcements. Volumes are gas in place as announced, not reserves. Blank means the source did not state it.
         Block 1/4 and other Tanzanian wells are not yet included. Dates are announcement dates.
       </div>
-      <div style={{ overflow: "auto" }}>
+      <div className="g-tw" style={{ overflow: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr>{["Well", "Announced", "Result", "Water depth m", "In place Tcf", "Block 2 total Tcf", "Note", "Source"].map(function (h) { return <th key={h} style={ST.th}>{h}</th>; })}</tr>

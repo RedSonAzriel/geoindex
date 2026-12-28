@@ -4,22 +4,36 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const fieldIntel = require('./server/fieldIntel');
 const security = require('./server/security');
+const compression = require('compression');
+const api = require('./server/api');
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // Heroku sits behind one proxy
 app.use(security.httpsRedirect);
 app.use(security.headers);
+app.use(compression());
 
 app.use('/api', security.rateLimit({ windowMs: 60000, max: 120 }));
 app.get('/api/field-intel', fieldIntel.handleFieldIntel);
 app.get('/api/health', fieldIntel.handleHealth);
 
+app.use('/api', api);
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
+// Files in /assets have a content hash in their name, so they can be cached for good. A missing one must be a
+// real 404: answering with index.html would break any tab left open across a deploy.
+app.use('/assets', express.static(path.join(__dirname, 'dist', 'assets'), { immutable: true, maxAge: '1y' }));
+app.use('/assets', (req, res) => res.status(404).type('text').send('Not found'));
 app.use(express.static(path.join(__dirname, 'dist')));
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'dist', 'index.html'));
 });
 
-app.listen(PORT, () => {
-  console.log(`GeoIndex running on port ${PORT}`);
-  if (process.env.FIELD_INTEL !== 'off') fieldIntel.start();
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`GeoIndex running on port ${PORT}`);
+    if (process.env.FIELD_INTEL !== 'off') fieldIntel.start();
+  });
+}
+
+module.exports = app;

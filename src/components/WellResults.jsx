@@ -66,7 +66,7 @@ export default function WellResults() {
         <div style={ST.kpi}><div style={{ fontSize: 10, color: "#475569", textTransform: "uppercase" }}>Exploration success</div><div style={{ fontSize: 22, fontWeight: 700, color: "#fbbf24" }}>{pct(totals.disc, totals.expl)}</div></div>
       </div>
 
-      <div style={{ overflowX: "auto", marginBottom: 16 }}>
+      <div className="g-tw" style={{ overflowX: "auto", marginBottom: 16 }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead><tr><th style={ST.th}>Basin</th><th style={ST.th}>Wells</th><th style={ST.th}>Exploration</th><th style={ST.th}>Discoveries</th><th style={ST.th}>Success</th></tr></thead>
           <tbody>
@@ -95,7 +95,7 @@ export default function WellResults() {
         </select>
         <span style={{ fontSize: 11, color: "#475569", alignSelf: "center" }}>{rows.length} wells</span>
       </div>
-      <div style={{ overflow: "auto", maxHeight: 420 }}>
+      <div className="g-tw" style={{ overflow: "auto", maxHeight: 420 }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr>{["Well", "Year", "Operator", "Block", "Basin", "Kind", "TD m", "Result (source)", "Outcome"].map(function (h) { return <th key={h} style={ST.th}>{h}</th>; })}</tr>

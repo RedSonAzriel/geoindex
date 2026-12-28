@@ -1,44 +1,23 @@
 # GeoIndex
 
-**Geological basin data explorer for East Africa & the Horn of Africa.**
-
-A searchable, interactive dashboard for indexing publicly available geological data, visualizing sedimentary basins, and tracking hydrocarbon resource estimates across the region.
+**Oil and gas basin explorer for the whole of Africa.**
 
 ![GeoIndex Dashboard](geoindex-screenshot.png)
 
-## Live Demo
+Live at **[ulwazidata.com](https://ulwazidata.com)**
 
-**[ulwazifuan.herokuapp.com](https://ulwazifuan-675788bfa759.herokuapp.com/)**
+## What it does
 
-## What It Does
+- **Basin library:** 72 sedimentary basins across 48 countries, with status, geology, linked sources and CSV export.
+- **Labelled resource ranges:** every range says whether it is a USGS undiscovered estimate, gas in place or a GeoIndex screening range. Basins with no published assessment show no number.
+- **Map:** rotating globe with USGS geologic provinces, ports, airports, pipelines, power lines and road corridors.
+- **Forecasts:** Monte Carlo volumetrics with adjustable inputs.
+- **Field Notes:** live news tagged by country, basin and category, with per-basin signals.
+- **Phone layout** for every page.
 
-GeoIndex compiles geological survey data from public sources (USGS assessments, national petroleum authorities, operator disclosures) into a single searchable interface. The current dataset covers **24 sedimentary basins** across **7 countries**: Kenya, Tanzania, Mozambique, Ethiopia, Somalia, Eritrea, and Rwanda.
+## Stack
 
-For each **basin**, the app tracks:
-
-- **Probabilistic resource estimates** — P90/P50/P10 for recoverable oil (MMBO) and gas (Tcf)
-- **Geological metadata** — basin type, key formations, play types, depth ranges
-- **Exploration status** — Frontier, Exploration, Appraisal, or Development
-- **Well activity** — total wells drilled, discovery year
-
-The interactive map displays all of Africa using real country boundaries from [Natural Earth](https://www.naturalearthdata.com/) 110m data, with basin markers color-coded by exploration status and sized by basin area.
-
-## Features
-
-- **Interactive SVG map** with pan, zoom, and click-to-select basin markers
-- **Searchable basin library** — filter by country, exploration status, or free-text search across basin names, formations, and play types
-- **Detail drawer** with probabilistic resource bars, formation tags, and analyst notes
-- **KPI summary cards** showing aggregate oil, gas, and well counts across filtered results
-- **Real cartography** — 53 country polygons traced from Natural Earth vector data
-
-## Tech Stack
-
-- **Frontend:** React (single-file JSX), pure SVG map with manual Mercator projection
-- **Build:** Vite
-- **Server:** Express (static file serving)
-- **Hosting:** Heroku
-- **Map Data:** Natural Earth 110m Admin 0 Countries (GeoJSON)
-- **Basin Data:** USGS, NOCK, TPDC, INP Mozambique, operator filings
+React and Vite, Express, MapLibre GL, three.js, optional Postgres, Heroku.
 
 ## Getting Started
 
@@ -50,6 +29,22 @@ npm run dev
 ```
 
 Open `http://localhost:5173` to view the app locally.
+
+Run `npm run dev:api` in a second terminal for the news feed and API, and `npm test` for the tests.
+
+### Database (optional)
+
+Without `DATABASE_URL` the app runs on the data files in `src/data`. With it, `npm run db:setup` creates the tables and loads those files. Heroku runs this on every deploy. The files are the source of truth, so edit them rather than the tables. Postgres also keeps news history across restarts.
+
+### API
+
+| Route | Filters |
+|---|---|
+| `GET /api/basins` | `country`, `status`, `est` |
+| `GET /api/basins/:id` | |
+| `GET /api/wells` | `country`, `dataset` (`kenya`, `rovuma`, `tanzania-block-2`) |
+| `GET /api/field-intel` | |
+| `GET /api/health` | |
 
 ### Production Build
 
@@ -79,16 +74,14 @@ heroku open
 | Instituto Nacional de Petr&oacute;leo (INP) Mozambique | Mozambique basin licensing data |
 | Ethiopian Ministry of Mines | Ogaden Basin, Calub/Hilala field data |
 | Operator disclosures (Tullow, ENI, TotalEnergies, Equinor, etc.) | Field-level recoverable estimates |
-| Natural Earth | Country boundary vector data (110m resolution) |
+| USGS Open-File Report 97-470A | Geologic province outlines |
 
 ## Roadmap
 
-- [ ] **Data ingestion pipeline** — CSV/JSON upload for new basin datasets
-- [ ] **Monte Carlo forecast engine** — volumetric estimation with uncertainty quantification
-- [ ] **Tile-based map** — Leaflet/MapLibre integration with satellite imagery
-- [ ] **Basin polygon overlays** — actual basin boundary geometries on the map
-- [ ] **User accounts & persistence** — save custom basin datasets
-- [ ] **API layer** — RESTful endpoints for programmatic access
+- [ ] Shareable links, basin comparison and one-page basin briefs
+- [ ] Licensing round tracker
+- [ ] Fiscal terms and simple economics by country
+- [ ] User accounts and saved projects
 
 ## License
 
