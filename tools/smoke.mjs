@@ -6,7 +6,7 @@ import { PATHS } from "../src/route.js";
 const { chromium } = await import("playwright");
 const PORT = 5091, base = "http://localhost:" + PORT;
 const server = spawn(process.execPath, ["server.js"], { env: { ...process.env, PORT, DATABASE_URL: "" }, stdio: "ignore" });
-const LAB = ["Well planner", "Cross-section", "Development plans", "Plan outlines", "Log correlation"];
+const LAB = ["Well planner", "Cross-section", "Marcellus gas wells", "Porosity from logs", "Development plans", "Plan outlines", "Log correlation"];
 const pages = Object.values(PATHS).map((p) => [p]).concat([["/map?basin=rovuma_off"], ["/map?basin=niger_delta"], ["/brief/tz_deep"], ["/brief/lokichar"]], LAB.map((t) => ["/lab", t]));
 let bad = 0;
 try {

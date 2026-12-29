@@ -1,0 +1,10 @@
+import pickle,numpy as np,pandas as pd; from scipy.spatial import cKDTree
+o=pickle.load(open('tx9.pkl','rb')); S=pd.DataFrame([((x['attributes']['API'] or '').strip(),x['geometry']['x'],x['geometry']['y'],x['attributes']['GIS_SYMBOL_DESCRIPTION'][:3]) for x in o if x.get('geometry')],columns=['api','lon','lat','sym'])
+o=pickle.load(open('tx10.pkl','rb')); L=np.array([[*x['geometry']['paths'][0][0],*x['geometry']['paths'][0][-1]] for x in o if x.get('geometry') and x['geometry']['paths']]); print(len(S),len(L))
+S=S[S.api.str.len()==8]; t=cKDTree(S[['lon','lat']].values); q0,j0=t.query(L[:,:2],k=3); q1,j1=t.query(L[:,2:],k=1); print('start on surface pt',(q0[:,0]<2e-6).mean(),(q0[:,0]<2e-5).mean(),'end on surface',(q1<2e-6).mean(),'two surfaces same spot',(q0[:,1]<2e-6).mean())
+ln=np.hypot((L[:,2]-L[:,0])*np.cos(np.radians(L[:,1]))*69.17,(L[:,3]-L[:,1])*69)*5280
+ok=(q0[:,0]<5e-6)&(q0[:,1]>5e-6); W=pd.DataFrame(dict(api=S.api.values[j0[:,0]],slon=L[:,0],slat=L[:,1],blon=L[:,2],blat=L[:,3],len_ft=ln,sym=S.sym.values[j0[:,0]]))[ok]
+print(len(W),W.api.nunique()); W=W.sort_values('len_ft').drop_duplicates('api',keep='last'); print(W.sym.value_counts(),W.len_ft.describe())
+old=pd.read_csv('/home/claude/tx/lat.csv',dtype={'api10':str}); old=old[old.api10.str.len()==9]; old['a']=old.api10.str[:8]; old=old.sort_values('len_ft').drop_duplicates('a',keep='last').merge(W,left_on='a',right_on='api'); print('check vs county maps',len(old),(abs(old.len_ft_x-old.len_ft_y)<50).mean(),(np.hypot(old.blon_x-old.blon_y,old.blat_x-old.blat_y)<1e-4).mean())
+r=pd.read_pickle('txroot.pkl').sort_values('date').drop_duplicates('api',keep='last').set_index('api'); W['tvd']=W.api.map(r.depth); W['date']=pd.to_datetime(W.api.map(r.date),errors='coerce',format='%Y%m%d'); print(W[['tvd','date']].notna().mean(),(W.tvd>0).mean())
+W.to_pickle('txh.pkl'); H=W[(W.len_ft>1500)]; print(len(H),H.api.str[:3].value_counts().head(30).to_dict()); print(H.date.dt.year.value_counts().sort_index().tail(20).to_dict())

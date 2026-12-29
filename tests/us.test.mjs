@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import * as S from "../src/forecast/section.js";
+import * as M from "../src/forecast/marcellus.js";
+import * as P from "../src/forecast/porosity.js";
+const read = (n) => JSON.parse(readFileSync(new URL("../public/" + n + ".json", import.meta.url)));
+
+for (const a of S.AREAS) test(a.name + ": data is whole, layers in order, every named place has wells", () => {
+  const d = read(a.file), g = read("logs-" + a.id), n = S.layersOf(d);
+  assert.equal(d.wells.length % (d.per || 8), 0); assert.equal(g.wells.length % 3, 0); assert.ok(n.includes(a.top));
+  for (const l of n) assert.equal(d.layers[l].length, d.nx * d.ny);
+  for (const [name, lat, lon] of a.places) {
+    const r = S.slice(d, { lat, lon, half: 1 }); assert.ok(r.wells.length >= 1, name + " has no wells");
+    for (const p of r.line) { const t = n.map((l) => p.tops[l]).filter(Boolean); assert.deepEqual(t, [...t].sort((x, y) => x - y), name); }
+    for (const w of r.wells) assert.ok(w.tvd >= 500 && w.tvd <= 20000 && w.oil < 200 && w.gas < 5000, name + " " + JSON.stringify(w));
+    assert.ok(S.logsNear(g, lat, lon).length >= 1, name + " has no logs near");
+  }
+});
+test("distances use the area's own latitude", () => {
+  const d = { ...read("section-marcellus"), wells: [] }, lat = 39.5, lon = -80.5, x = lon * d.cx - d.origin[0], y = lat * 69 - d.origin[1];
+  for (const k of [0, 1]) d.wells.push((x + k) * 100, (y - 1) * 100, (x + k) * 100, (y + 1) * 100, 550, 100, 0, 100001, 3500);
+  const r = S.slice(d, { lat, lon, half: 2 }); assert.equal(r.wells.length, 2); assert.ok(Math.abs(r.wells[1].at - r.wells[0].at - 5280) < 60); assert.equal(r.wells[0].gas, 350);
+});
+test("West Virginia well numbers and links", () => { assert.equal(S.apiLabel(100124, "WV"), "47-001-00124"); assert.ok(S.logUrl(100124, "WV").endsWith("=4700100124")); });
+
+const md = read("marcellus"), wells = M.read(md);
+test("Marcellus wells are complete", () => {
+  assert.equal(wells.length, 16961);
+  assert.deepEqual(["PA", "WV", "OH"].map((s) => wells.filter((w) => w.st === s).length), [12887, 4013, 61]);
+  assert.ok(wells.every((w) => w.op !== undefined && w.gas < 25000 && w.len < 30000));
+});
+test("forecast: length counts only where it is public, and it stops where there are no wells", () => {
+  const at = (la, lo, o) => { const [x, y] = M.toXY(md, la, lo); return M.forecast(wells, x, y, o); };
+  const a = at(39.3, -80.75, { length: 10000 }), b = at(39.3, -80.75, { length: 5000 }); assert.equal(a.way, "foot"); assert.ok(Math.abs(a.gas / b.gas - 2) < 1e-9);
+  const c = at(41.75, -75.85, { length: 10000 }), e = at(41.75, -75.85, { length: 5000 }); assert.equal(c.way, "well"); assert.equal(c.gas, e.gas);
+  for (const f of [a, c]) assert.ok(f.low < f.gas && f.gas < f.high && f.gas > 500 && f.gas < 20000);
+  assert.equal(at(39.9, -76), null);
+});
+test("forecast is a weighted middle of like wells", () => {
+  const w = Array.from({ length: 25 }, (_, i) => ({ x: i / 10, y: 0, st: "WV", api: i, first: 180, gas: 2000, len: 10000 }));
+  const f = M.forecast(w, 0, 0, { length: 10000, asOf: 204 }); assert.ok(Math.abs(f.gas - 2000 * Math.exp(0.06)) < 1e-6);
+  assert.equal(M.forecast(w, 0, 0, { asOf: 185 }), null, "wells without a full year must not count");
+});
+test("porosity: a rock built from known parts gives its porosity back", () => {
+  const phi = 0.08, vk = 0.07, s = { grain: 2.78, kerogen: 1.3, fluid: 1 }, bulk = phi * 1 + vk * 1.3 + (1 - phi - vk) * 2.78, toc = vk * 1.3 / bulk / P.PER_CARBON * 100;
+  assert.ok(Math.abs(P.porosity(bulk, { ...s, toc }) - phi) < 1e-12); assert.ok(Math.abs(P.grainFromCore(bulk, phi, { toc }) - 2.78) < 1e-12);
+  assert.ok(Math.abs(P.porosity(2.71)) < 1e-12); assert.ok(Math.abs(P.porosity(2.71 - 1.71 * 0.1) - 0.1) < 1e-12);
+});
+test("porosity page claims match the data", () => {
+  const d = read("porosity"); assert.equal(d.core.length, 38); assert.equal(d.marcellus.length, 28);
+  assert.equal(P.mean(d.core.map((c) => c[1])).toFixed(1), "8.2"); assert.equal(P.mean(d.core.map((c) => c[2])).toFixed(1), "4.1");
+  const t = d.marcellus.filter((w) => w.phie !== null); assert.equal(t.length, 10); assert.equal(P.mean(t.map((w) => w.toc)).toFixed(1), "3.1");
+  const miss = (g) => Math.abs(P.mean(t.map((w) => P.porosity(w.rhob, { grain: g, toc: w.toc }) - w.phie))); assert.ok(miss(2.76) < miss(2.74) && miss(2.76) < miss(2.78));
+});
