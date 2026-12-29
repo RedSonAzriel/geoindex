@@ -77,3 +77,18 @@ test("Utica: Ohio wells carry a length and a first year, and the forecast scales
 test("West Virginia Utica keeps its 2020 gas, which the state posts as a zip", () => {
   const w = M.read(read("utica")), g = (n) => w.find((q) => q.st === "WV" && q.api === n).gas; assert.equal(g(5101938), 4036); assert.equal(g(5102147), 4359);
 });
+test("3D scene: paths, rock columns, ground and sun", async () => {
+  const T = await import("../src/forecast/scene3d.js"), d = read("midland-section"), w = T.wellList(d);
+  assert.equal(w.length, 27436); assert.ok(w.every((q, i) => !i || w[i - 1].month <= q.month), "oldest first");
+  const p = T.wellPath({ x1: 0, y1: 0, x2: 2, y2: 0, tvd: 9000 }); assert.deepEqual(p[0], [0, 0, 0]);
+  assert.ok(Math.abs(p[p.length - 1][0] - 2) < 1e-9 && p[p.length - 1][2] === 9000); assert.ok(p.every((q, i) => !i || q[2] >= p[i - 1][2] - 1e-9), "never goes back up");
+  assert.equal(T.inside(p, 50, 50, 5), null); assert.ok(T.inside(p, 1, 0, 0.8).every((q) => Math.abs(q[0] - 1) <= 0.8));
+  const [x, y] = T.toXY(d, 32.05, -101.95), c = T.column(d, x, y, 12500); assert.deepEqual(c.map((q) => q[0]), [null, "Upper Spraberry", "Lower Spraberry", "Dean", "Wolfcamp", "Strawn"]);
+  assert.ok(c.every((q, i) => q[2] > q[1] && (!i || q[1] === c[i - 1][2]))); assert.equal(c[5][2], 12500);
+  const [la, lo] = T.toLatLon(d, x, y); assert.ok(Math.abs(la - 32.05) < 1e-9 && Math.abs(lo + 101.95) < 1e-9);
+  const b = readFileSync(new URL("../public/midland-ground.bin", import.meta.url)), g = new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); assert.equal(g.length, T.GROUND.w * T.GROUND.h);
+  const h = T.groundAt(g, 31.9425, -102.2019); assert.ok(h > 2820 && h < 2920, "Midland airport is 2,871 ft up, got " + h); assert.equal(T.groundAt(g, 40, -100), null);
+  const noon = T.sun(new Date("2026-06-21T18:50:00Z"), 32, -102); assert.ok(Math.abs(noon.up - 81.4) < 1 && Math.abs(noon.az - 180) < 12, JSON.stringify(noon));
+  const night = T.sun(new Date("2026-12-21T07:00:00Z"), 32, -102); assert.ok(night.up < -60);
+  const rise = T.sun(new Date("2026-03-20T13:00:00Z"), 32, -102); assert.ok(Math.abs(rise.up) < 4 && Math.abs(rise.az - 90) < 4, JSON.stringify(rise));
+});

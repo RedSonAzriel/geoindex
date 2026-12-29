@@ -46,3 +46,13 @@ Bulk density = pores x fluid + kerogen x its density + minerals x theirs. Keroge
 - **Core:** 38 Cline samples from 42-173-37530 (Al Saif, Texas A&M, 2024, Table 3 and appendix): 8.2% porosity, 4.1% organic carbon. The two samples below the Cline are left out.
 - **Marcellus:** 28 West Virginia wells with digital logs and the survey's own layer picks. Ten carry an interpreted porosity and organic carbon curve; a mineral density of 2.76 g/cc fits those best with kerogen at 1.3.
 - **Main limit:** each 0.05 g/cc of mineral density moves porosity by 2 to 3 points, and no public measurement was found for these wells.
+
+## Midland in 3D (`src/components/Midland3D.jsx`, `src/forecast/scene3d.js`)
+
+- **Wells and layers:** the same file as the Midland cross-section. The state gives the surface spot, the bottom spot and one depth, so the turn between vertical and level is drawn, not measured. Wells are cut near the edge of the block.
+- **Walls:** each layer runs from its mapped top to the next mapped top. A layer is darker where the one under it is not mapped. Grey means nothing is mapped.
+- **Ground:** `public/midland-ground.bin`, 600 by 533 heights in tenths of a metre from the U.S. Geological Survey 3DEP service. The aerial photo is fetched live from The National Map; if it fails, the ground is plain.
+- **Live:** latest observation at Midland airport from the National Weather Service, and the sun's position from the clock (good to about a degree).
+- **Decoration:** pumpjacks, one per pad, and dots rising in the wells. Neither shows measured activity.
+- **Stretch:** depth 2.2 times in a 10-mile block and 7 times in the wide view; hills 9 and 28 times.
+- The idea of a living 3D miniature came from Living Boston (MIT). No code from it is used.
