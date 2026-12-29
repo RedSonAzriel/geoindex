@@ -74,3 +74,6 @@ test("Utica: Ohio wells carry a length and a first year, and the forecast scales
   assert.equal(f(10000).way, "foot"); assert.ok(Math.abs(f(10000).gas / f(5000).gas - 2) < 1e-9); assert.ok(f(10000).gas > 1000 && f(10000).gas < 15000);
   const mar = new Set(wells.map((q) => q.st + q.api)); assert.equal(w.filter((q) => mar.has(q.st + q.api)).length, 0, "a well must not be in both plays");
 });
+test("West Virginia Utica keeps its 2020 gas, which the state posts as a zip", () => {
+  const w = M.read(read("utica")), g = (n) => w.find((q) => q.st === "WV" && q.api === n).gas; assert.equal(g(5101938), 4036); assert.equal(g(5102147), 4359);
+});

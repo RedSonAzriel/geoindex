@@ -18,12 +18,12 @@ Status: experimental, at `/lab`. Not reviewed by an engineer. Built from public 
 | State | Marcellus | with first year | Utica | with first year | Gas | Length | Depth |
 |---|---|---|---|---|---|---|---|
 | Pennsylvania | 12,174 | 6,254 | 478 | 366 | monthly, January 2015 to October 2026 | not in the bulk files | contour map |
-| West Virginia | 4,013 | 3,862 | 126 | 95 | monthly to June 2026 (Utica from 2018) | yes | yes |
-| Ohio | 61 | 17 | 3,641 | 868 | quarterly, 2020 to September 2026 | from map positions | contour map |
+| West Virginia | 4,013 | 3,862 | 126 | 108 | monthly to June 2026 (Utica from 2018) | yes | yes |
+| Ohio | 61 | 17 | 3,641 | 876 | quarterly, 2020 to September 2026 | from map positions | contour map |
 
 **Rock layer:** Pennsylvania's comes from the state's well formations report (producing layer). Of its 12,887 producing horizontals, 209 produce only from shallower shales and 26 list both the Marcellus and the Utica; both groups are left out. The first version of this page counted all 12,887 as Marcellus.
 
-**Ohio's first year** is the first 365 days: whole quarters, plus a share by days of the last one.
+**Ohio's first year** is the first 365 days: whole quarters, plus a share by days of the last one. About 60 wells with enough history have no first year, because the date is missing or does not fit the first gas.
 
 **Forecast** (`src/forecast/marcellus.js`): distance-weighted average of the 20 nearest wells with a full first year, in logs. Older wells are scaled up for each year of age, for at most seven years: Marcellus 5% on gas per foot and 8% on gas per well; Utica 0% per foot and 8% per well. No forecast when fewer than five wells are within 15 miles.
 
@@ -33,8 +33,8 @@ Status: experimental, at `/lab`. Not reviewed by an engineer. Built from public 
 |---|---|---|---|---|
 | Marcellus, length known | 1,326 | 18% | 0.93 | 0.77 to 1.55 |
 | Marcellus, not known | 3,031 | 33% | 0.85 | 0.56 to 2.07 |
-| Utica, length known | 518 | 21% | 1.01 | 0.62 to 1.45 |
-| Utica, not known | 126 | 25% | 0.86 | 0.65 to 1.62 |
+| Utica, length known | 526 | 21% | 1.02 | 0.60 to 1.45 |
+| Utica, not known | 126 | 25% | 0.87 | 0.65 to 1.62 |
 
 The yearly scaling was chosen on these same years.
 

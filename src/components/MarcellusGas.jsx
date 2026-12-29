@@ -11,7 +11,7 @@ var PLAYS = {
   marcellus: { name: "Marcellus", places: [["Washington County, PA", 40.1, -80.3], ["Susquehanna County, PA", 41.75, -75.85], ["Lycoming County, PA", 41.35, -77.1], ["Doddridge County, WV", 39.3, -80.75], ["Monroe County, OH", 39.72, -80.93]],
     test: { foot: [1326, 18, 7, 8], well: [3031, 33, 15, 16] }, years: "January of 2019, 2021 and 2023, using only wells with a full year on record by then, and forecasting the wells that started in the next two years" },
   utica: { name: "Utica", places: [["Belmont County, OH", 40.02, -80.95], ["Carroll County, OH", 40.58, -81.08], ["Monroe County, OH", 39.75, -81.0], ["Marshall County, WV", 39.85, -80.65], ["Tioga County, PA", 41.8, -77.4]],
-    test: { foot: [518, 21, -1, -6], well: [126, 25, 14, 14] }, years: "January of 2022, 2023 and 2024, using only wells with a full year on record by then, and forecasting the wells that started next, to the end of 2025" }
+    test: { foot: [526, 21, -2, -6], well: [126, 25, 13, 14] }, years: "January of 2022, 2023 and 2024, using only wells with a full year on record by then, and forecasting the wells that started next, to the end of 2025" }
 };
 var TOWNS = [["Pittsburgh", 40.44, -80.0], ["Williamsport", 41.24, -77.0], ["Scranton", 41.41, -75.66], ["Morgantown", 39.63, -79.96], ["Clarksburg", 39.28, -80.34], ["Wheeling", 40.06, -80.72]];
 var BINS = [[1500, "#3b6fb6", "Under 1.5 billion cubic feet"], [3000, "#34b89a", "1.5 to 3"], [5000, "#d7c94a", "3 to 5"], [Infinity, "#fb923c", "Over 5"]];
@@ -33,23 +33,23 @@ function Map(props) {
 }
 
 export default function MarcellusGas() {
-  var ys = useState("marcellus"), play = ys[0], Q = PLAYS[play], ds = useState({}), d = ds[0][play] || null, es = useState(false), ps = useState({ lat: 40.1, lon: -80.3 }), p = ps[0], ls = useState(12000), len = ls[0];
-  useEffect(function () { if (ds[0][play]) return; var live = true; fetch("/" + play + ".json").then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (q) { if (live) ds[1](function (o) { return Object.assign({}, o, { [play]: q }); }); }).catch(function () { if (live) es[1](true); }); return function () { live = false; }; }, [play]);
+  var ys = useState("marcellus"), play = ys[0], Q = PLAYS[play], ds = useState({}), d = ds[0][play] || null, es = useState(null), ps = useState({ lat: 40.1, lon: -80.3 }), p = ps[0], ls = useState(12000), len = ls[0];
+  useEffect(function () { if (ds[0][play]) return; var live = true; fetch("/" + play + ".json").then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (q) { if (live) ds[1](function (o) { return Object.assign({}, o, { [play]: q }); }); }).catch(function () { if (live) es[1](play); }); return function () { live = false; }; }, [play]);
   var wells = useMemo(function () { return d ? M.read(d) : null; }, [d]);
   var ok = !isNaN(p.lat) && !isNaN(p.lon);
   var r = useMemo(function () {
     if (!wells || !ok) return null; var q = M.toXY(d, p.lat, p.lon);
     return { near: M.nearest(wells, q[0], q[1], 8).filter(function (w) { return w.miles <= 25; }), f: M.forecast(wells, q[0], q[1], { length: len, play: play }), depth: M.local(wells, q[0], q[1], "depth"), thick: M.local(wells, q[0], q[1], "thick") };
   }, [wells, p, len]);
-  if (es[0]) return <p style={ST.p}>The gas well data could not be loaded. Reload the page to try again.</p>;
-  if (!wells) return <p style={ST.p}>Loading the gas wells.</p>;
+  var tabs = <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>{Object.keys(PLAYS).map(function (k) { return <button key={k} aria-pressed={k === play} onClick={function () { ys[1](k); ps[1]({ lat: PLAYS[k].places[0][1], lon: PLAYS[k].places[0][2] }); }} style={{ minHeight: 38, padding: "0 14px", borderRadius: 8, fontSize: 13, fontWeight: 600, fontFamily: "inherit", cursor: "pointer", border: "1px solid " + (k === play ? "#34d399" : "#1e2d45"), background: k === play ? "#12322b" : "#080e1a", color: "#e2e8f0" }}>{PLAYS[k].name}</button>; })}</div>;
+  if (!wells) return <section style={ST.card}>{tabs}<p style={ST.p}>{es[0] === play ? "The gas well data could not be loaded. Reload the page to try again." : "Loading the gas wells."}</p></section>;
   var count = function (st) { return wells.filter(function (w) { return w.st === st; }).length; }, dated = function (st) { return wells.filter(function (w) { return w.st === st && w.gas; }).length; };
   var f = r && r.f, ages = f ? f.near.map(function (w) { return (M.NOW - w.first) / 12; }).sort(function (a, b) { return a - b; }) : [], old = f ? ages[10] : 0, foot = f && f.way === "foot", guess = r && r.depth && r.depth.states.some(function (x) { return x !== "WV"; });
   return (
     <div style={{ display: "grid", gridTemplateColumns: COLS, gap: 16, alignItems: "start" }}>
       <section style={Object.assign({}, ST.card, { gridColumn: "1 / -1" })}>
         <h2 style={ST.h}>{Q.name} gas wells in Pennsylvania, West Virginia and Ohio</h2>
-        <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>{Object.keys(PLAYS).map(function (k) { return <button key={k} aria-pressed={k === play} onClick={function () { ys[1](k); es[1](false); ps[1]({ lat: PLAYS[k].places[0][1], lon: PLAYS[k].places[0][2] }); }} style={{ minHeight: 38, padding: "0 14px", borderRadius: 8, fontSize: 13, fontWeight: 600, fontFamily: "inherit", cursor: "pointer", border: "1px solid " + (k === play ? "#34d399" : "#1e2d45"), background: k === play ? "#12322b" : "#080e1a", color: "#e2e8f0" }}>{PLAYS[k].name}</button>; })}</div>
+        {tabs}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>{Q.places.map(function (q) { var on = p.lat === q[1] && p.lon === q[2]; return <button key={q[0]} onClick={function () { ps[1]({ lat: q[1], lon: q[2] }); }} aria-pressed={on} style={{ background: on ? "#12322b" : "#080e1a", border: "1px solid " + (on ? "#34d399" : "#1e2d45"), color: "#e2e8f0", borderRadius: 8, padding: "8px 12px", fontSize: 13, fontFamily: "inherit", cursor: "pointer", minHeight: 38 }}>{q[0]}</button>; })}</div>
         <Map d={d} wells={wells} at={p} pick={function (lat, lon) { ps[1]({ lat: lat, lon: lon }); }} />
         <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", marginTop: 8 }}><span style={ST.dim}>Gas in the first year:</span>{BINS.map(function (b) { return <span key={b[2]} style={ST.dim}><i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 2, background: b[1], marginRight: 6 }} />{b[2]}</span>; })}<span style={ST.dim}><i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 2, background: GREY, marginRight: 6 }} />No first-year figure</span></div>
@@ -80,15 +80,15 @@ export default function MarcellusGas() {
       <section style={ST.card}>
         <h2 style={ST.h}>How far to trust the forecast</h2>
         <Row k="Where horizontal length is public">typically off by {Q.test.foot[1]}%</Row>
-        <Row k="Where it is not (Pennsylvania)">typically off by {Q.test.well[1]}%</Row>
-        <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Tested by standing at {Q.years}: {n0(Q.test.foot[0])} wells with a length and {n0(Q.test.well[0])} without. {play === "utica" ? "Forecasts for wells with a length added up to 1% more gas than the wells made; for the rest, 14% less. The Pennsylvania test is small." : "Forecasts added up to 7% to 15% less gas than the wells made, because newer wells beat the trend."} The yearly scaling was chosen on the same years, so expect a little worse on new ones. Gas only: no oil, price, cost or pipeline limits.{play === "utica" ? " In the western part of the Ohio Utica, wells are drilled for oil and make little gas." : ""}</p>
+        <Row k="Where it is not (mostly Pennsylvania)">typically off by {Q.test.well[1]}%</Row>
+        <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Tested by standing at {Q.years}: {n0(Q.test.foot[0])} wells with a length and {n0(Q.test.well[0])} without. {play === "utica" ? "Forecasts for wells with a length added up to 2% more gas than the wells made; for the rest, 13% less. The second test is small, and the settings suit its wells in Ohio less well." : "Forecasts added up to 7% to 15% less gas than the wells made, because newer wells beat the trend."} The yearly scaling was chosen on the same years, so expect a little worse on new ones. Gas only: no oil, price, cost or pipeline limits.{play === "utica" ? " In the western part of the Ohio Utica, wells are drilled for oil and make little gas." : ""}</p>
         {play === "marcellus" && <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>The five-year figure uses about 7,600 older wells: their first five years made 2.6 times the first year in the middle case, and 2.1 to 3.5 times for eight in ten.</p>}
       </section>
 
       <section style={ST.card}>
         <h2 style={ST.h}>What each state publishes</h2>
         {[["PA", "Pennsylvania", "monthly gas to October 2026"], ["WV", "West Virginia", "monthly gas to June 2026"], ["OH", "Ohio", "quarterly gas to September 2026"]].map(function (q) { return <Row key={q[0]} k={q[1]}>{n0(count(q[0]))} wells, {n0(dated(q[0]))} with a first year<br /><span style={ST.dim}>{q[2]}</span></Row>; })}
-        <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Each well is placed by the layer its state lists as producing. In Pennsylvania, 209 horizontals that produce only from shallower shales and 26 that list both layers are left out. Its monthly figures start in 2015. Ohio's quarterly figures here start in 2020, so older wells there have no first year; the first 365 days are worked out from quarterly totals and the date of first production. Sources: Pennsylvania Department of Environmental Protection production, inventory and well formation reports; West Virginia Geological and Economic Survey and Department of Environmental Protection; Ohio Department of Natural Resources well map and quarterly production, all downloaded 29 December 2026. Depth and thickness contours: U.S. Energy Information Administration and Bureau of Economic Geology, served by the National Energy Technology Laboratory.</p>
+        <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Each well is placed by the layer its state lists as producing. In Pennsylvania, 209 horizontals that produce only from shallower shales and 26 that list both layers are left out. Its monthly figures start in 2015. Ohio's quarterly figures here start in 2020, so older wells there have no first year; the first 365 days are worked out from quarterly totals and the date of first production. Ohio wells with no such date, or one that does not fit their first gas, have no first year. Sources: Pennsylvania Department of Environmental Protection production, inventory and well formation reports; West Virginia Geological and Economic Survey and Department of Environmental Protection; Ohio Department of Natural Resources well map and quarterly production, all downloaded 29 December 2026. Depth and thickness contours: U.S. Energy Information Administration and Bureau of Economic Geology, served by the National Energy Technology Laboratory.</p>
       </section>
     </div>
   );
