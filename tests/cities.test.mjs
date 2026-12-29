@@ -30,6 +30,7 @@ test("next and previous go round the group and back", () => {
 test("city links name the right port and basin", () => {
   assert.equal(energyLinks(cityById("mombasa"), BASINS).port.name, "Mombasa");
   assert.equal(energyLinks(cityById("lokichar"), BASINS).basin.basin.id, "lokichar");
+  assert.deepEqual(["lagos", "accra", "algiers", "hassi_messaoud"].map((c) => energyLinks(cityById(c), BASINS).basin.basin.id), ["dahomey", "keta", "tellian", "oued_mya"]);
 });
 
 test("a city link survives the address bar, only on the map, and an open basin wins", () => {

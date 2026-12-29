@@ -118,3 +118,13 @@ test("text is never drawn in greys too dark to read on the dark background", asy
   for (const f of readdirSync(dir, { recursive: true }).filter((x) => /\.jsx?$|mobile\.css$/.test(x)))
     assert.ok(!/(?:[^-\w]color|fillStyle) ?[:=] ?"?#(?:475569|293548|64748b|334155|3d4f6a)/.test(readFileSync(new URL(f.replaceAll("\\", "/"), dir), "utf8")), f);
 });
+
+test("the 2026 USGS figures add up to the totals the fact sheet prints", () => {
+  const sum = (ids, key, c) => ids.reduce((a, id) => a + BASINS.find((b) => b.id === id)[key][c], 0), now = ["ghadames", "illizi", "hamra", "murzuq", "kufra"];
+  assert.deepEqual(["p90", "p50", "p10"].map((c) => sum(now, "estimated_oil_mmbo", c)), [177, 389, 810]);
+  assert.deepEqual(["p90", "p50", "p10"].map((c) => Math.round(sum(now, "estimated_gas_tcf", c) * 1000)), [3556, 5295, 7919]);
+});
+
+test("basins that USGS counts inside another basin carry no figures of their own", () => {
+  for (const id of ["dahomey", "keta"]) { const b = BASINS.find((x) => x.id === id); assert.equal(b.est, "none"); assert.match(b.notes, /inside the Gulf of Guinea figure/); }
+});
