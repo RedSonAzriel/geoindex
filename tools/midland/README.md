@@ -19,3 +19,5 @@ Run `build.py`, then `run1.py` to `run4.py`. `run4.py` writes `midland.json`. `s
 5. `section.py` writes the page's data file.
 
 `zones.py` names the zone of a well from its depth against the layers: right for 84% of 972 wells on unseen 6-mile blocks, against 65% from depth alone. `run6.py` tests whether that helps the oil forecast: a typical miss of 18.5% instead of 19.6% on new land, no clear gain on future years, so the live forecast is unchanged.
+
+`logshare.py` counts which logs were run, from the state's daily completion files (form L-1). Of 1,524 Midland Basin horizontals with that form, 94% ran a log, 70% ran only a gamma ray while drilling, and 69% asked for the log to be held back. No scanned images are in those files.

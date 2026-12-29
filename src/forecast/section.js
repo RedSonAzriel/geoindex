@@ -19,12 +19,12 @@ export function zoneAt(tops, depth) {
   return z;
 }
 
-const wellAt = (d, i) => { const w = d.wells; return { x1: w[i] / 100, y1: w[i + 1] / 100, x2: w[i + 2] / 100, y2: w[i + 3] / 100, tvd: w[i + 4] * 10, month: w[i + 5], oil: w[i + 6] / 10 }; };
+const wellAt = (d, i) => { const w = d.wells; return { x1: w[i] / 100, y1: w[i + 1] / 100, x2: w[i + 2] / 100, y2: w[i + 3] / 100, tvd: w[i + 4] * 10, month: w[i + 5], oil: w[i + 6] / 10, api: w[i + 7] }; };
 
 // Most common direction of wells near a point, degrees from north. The slice is drawn across it.
 export function wellDirection(d, x, y, reach = 4) {
   let s = 0, c = 0;
-  for (let i = 0; i < d.wells.length; i += 7) {
+  for (let i = 0; i < d.wells.length; i += 8) {
     const w = wellAt(d, i);
     if (Math.hypot((w.x1 + w.x2) / 2 - x, (w.y1 + w.y2) / 2 - y) > reach) continue;
     const a = 2 * Math.atan2(w.x2 - w.x1, w.y2 - w.y1); s += Math.sin(a); c += Math.cos(a);
@@ -38,11 +38,11 @@ export function slice(d, { lat, lon, half = 1.5 }) {
   let a = (dir + 90) * Math.PI / 180, ux = Math.sin(a), uy = Math.cos(a);
   if (ux < 0) { ux = -ux; uy = -uy; }
   const wells = [];
-  for (let i = 0; i < d.wells.length; i += 7) {
+  for (let i = 0; i < d.wells.length; i += 8) {
     const w = wellAt(d, i), s1 = (w.x1 - x) * ux + (w.y1 - y) * uy, s2 = (w.x2 - x) * ux + (w.y2 - y) * uy, n1 = -(w.x1 - x) * uy + (w.y1 - y) * ux, n2 = -(w.x2 - x) * uy + (w.y2 - y) * ux;
     if (n1 * n2 > 0) continue; // the well does not cross the line
     const s = s1 + (s2 - s1) * (n1 / (n1 - n2 || 1e-9));
-    if (Math.abs(s) <= half) wells.push({ at: s * 5280, tvd: w.tvd, month: w.month, oil: w.oil });
+    if (Math.abs(s) <= half) wells.push({ at: s * 5280, tvd: w.tvd, month: w.month, oil: w.oil, api: w.api });
   }
   const line = [];
   for (let k = 0; k <= 24; k++) { const s = -half + 2 * half * k / 24, t = {}; LAYERS.forEach((n) => { t[n] = layerDepth(d, n, x + s * ux, y + s * uy); }); line.push({ at: s * 5280, tops: t }); }

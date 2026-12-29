@@ -78,14 +78,21 @@ export default function CrossSection() {
         <Row k="Layer at this depth" c="#34d399">{zone || "Above the mapped layers"}</Row>
         <Row k="Wells within 1,500 ft">{near.length}</Row>
         <Row k="Wells closer than 330 ft" c={close ? "#fbbf24" : null}>{close}</Row>
-        {near.slice(0, 6).map(function (q, i) { var side = Math.round(q.at - w.at), up = Math.round(w.depth - q.tvd); return <Row key={i} k={"Completed " + S.monthLabel(q.month) + (q.oil ? ", " + q.oil + " bbl per ft in year one" : "")}>{n0(q.gap)} ft away{" (" + n0(Math.abs(side)) + " ft " + (side >= 0 ? "east" : "west") + ", " + n0(Math.abs(up)) + " ft " + (up >= 0 ? "above" : "below") + ")"}</Row>; })}
+        {near.slice(0, 6).map(function (q, i) { var side = Math.round(q.at - w.at), up = Math.round(w.depth - q.tvd); return <Row key={i} k={"42-" + String(q.api).padStart(8, "0").replace(/^(...)/, "$1-") + ", completed " + S.monthLabel(q.month) + (q.oil ? ", " + q.oil + " bbl per ft in year one" : "")}>{n0(q.gap)} ft away{" (" + n0(Math.abs(side)) + " ft " + (side >= 0 ? "east" : "west") + ", " + n0(Math.abs(up)) + " ft " + (up >= 0 ? "above" : "below") + ")"}</Row>; })}
         {near.length > 6 && <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>Closest six shown.</p>}
+        <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>The number starting 42 is the state's well number. Use it to look up the well's scanned log on the <a href="https://rrcsearch3.neubus.com/search-profile?profileId=15" target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>Railroad Commission log site</a>.</p>
       </section>
 
       <section style={ST.card}>
         <h2 style={ST.h}>What drilling here may do to them</h2>
         <Row k="First 3 months">about 32% less oil</Row><Row k="Months 3 to 8">back to normal</Row><Row k="After that">about 9% more oil</Row>
         <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Average change in existing Midland wells after a new well was fractured close by, from 410 cases. Single wells vary widely. The short dip probably includes wells being shut in for safety while the new one was fractured. For the new well itself: closer than 330 ft to a neighbour, first-year oil averaged about 3% lower (0% to 6%). Further apart, no loss showed.</p>
+      </section>
+
+      <section style={ST.card}>
+        <h2 style={ST.h}>What logs these wells have</h2>
+        <Row k="Ran a log">94%</Row><Row k="Gamma-ray log only, taken while drilling">70%</Row><Row k="Asked the state to hold the log back">69%</Row>
+        <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>From 1,524 horizontal wells in this area whose filing included a log form, on 74 filing days in January and February of 2021 to 2026. A gamma-ray log shows which layer the well is in. It cannot give porosity or water saturation; those need the fuller logs usually run in a vertical well nearby.</p>
       </section>
 
       <section style={ST.card}>
