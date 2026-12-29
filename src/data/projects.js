@@ -4,7 +4,7 @@
 export const PROJECTS_CHECKED = "2026-12-28";
 export const PROJECTS = [
   { id: "albert", name: "Lake Albert (Tilenga and Kingfisher)", country: "Uganda", basin: "albertine_ug", kind: "oil", stage: "Being built", start: 2027, output: 230000, recoverable: 1400, capex: 5.5, transport: 12.77,
-    note: "First commercial oil is expected by June 2027. The cost is the 2022 estimate for the two fields only and has probably risen. The pipeline is paid for through its tariff.",
+    note: "Oil began entering the export pipeline on 20 December 2026. First commercial oil is expected by June 2027. The cost is the 2022 estimate for the two fields only and has probably risen. The pipeline is paid for through its tariff.",
     sources: [["TotalEnergies Uganda: output and barrels", "https://totalenergies.ug/projects/tilenga-project"], ["S&P Global: cost and tariff", "https://www.spglobal.com/energy/en/research-analytics/ugandas-lake-albert-development-a-brief-look-at-the-economics"], ["Energy News Network: timing", "https://energy-news-network.com/industry-news/eacop-pipeline-to-take-crude-by-december-as-first-oil-moves-to-2027/"]] },
   { id: "kaminho", name: "Kaminho (Cameia and Golfinho)", country: "Angola", basin: "kwanza", kind: "oil", stage: "Being built", start: 2028, output: 75000, recoverable: 400, capex: 6, transport: 0,
     note: "More than half built. Some reports now expect first oil in late 2027. The 400 million barrels is the minister's 2024 figure.",
@@ -25,8 +25,11 @@ export const PROJECTS = [
     note: "Floating plant, a near copy of Coral South, which is already producing. Hull launched in January 2026.",
     sources: [["FurtherAfrica: cost and size", "https://furtherafrica.com/2025/10/03/mozambiques-coral-north-lng-project-approved-at-7-2-billion/"], ["Eni: hull launch", "https://www.eni.com/en-IT/media/press-release/2026/01/eni-announces-hull-launch-coral-north-flng.html"]] },
   { id: "moz_lng", name: "Mozambique LNG", country: "Mozambique", basin: "rovuma_off", kind: "lng", stage: "Being built", start: 2029, output: 13.1, recoverable: null, capex: 24.5, transport: 0,
-    note: "Work restarted in January 2026 after a security halt of more than four years. The budget rose from about $20 billion.",
-    sources: [["Discovery Alert: cost, size, timing", "https://discoveryalert.com/analysis/africa-lng-investment-hormuz-fid-projects-november-2026/"]] },
+    note: "About 40% built in December 2026. Work restarted in January 2026 after a security halt of more than four years. The budget rose from about $20 billion.",
+    sources: [["Discovery Alert: cost, size, timing", "https://discoveryalert.com/analysis/africa-lng-investment-hormuz-fid-projects-november-2026/"], ["Discovery Alert: 40% built", "https://discoveryalert.com/news/mozambique-lng-us-investors-december-2026/"]] },
+  { id: "utm_flng", name: "UTM floating LNG", country: "Nigeria", basin: "niger_delta", kind: "lng", stage: "Approved", start: 2031, output: 1.5, recoverable: null, capex: 2.5, transport: 0, buysGas: true,
+    note: "Approved on 22 December 2026. It buys its gas from the Yoho field at a price that is not published, so no price needed is worked out.",
+    sources: [["African Energy Chamber: size", "https://africanenergychamber.africa-newsroom.com/press/utm-offshore-limiteds-25b-floating-liquefied-natural-gas-flng-final-investment-decision-signals-a-new-era-for-africanled-gas-development?lang=en"], ["ThisDay: cost and timing", "https://www.thisdaylive.com/2026/12/23/utm-flng-nnpc-take-fid-on-2-5-billion-first-floating-lng-project/"]] },
   { id: "rovuma_lng", name: "Rovuma LNG", country: "Mozambique", basin: "rovuma_off", kind: "lng", stage: "Not approved", start: 2031, output: 18.6, recoverable: null, capex: 28.5, transport: 0,
     note: "Reported cost is $27 to $30 billion; the middle is used. Sources give 2030 or 2031 for first LNG.",
     sources: [["Discovery Alert: cost and size", "https://discoveryalert.com/analysis/africa-lng-investment-hormuz-fid-projects-november-2026/"], ["Business Explainer: timing", "https://businessexplainer.co.za/deals/2026/09/17/explained-r117bn-gas-project/"]] },

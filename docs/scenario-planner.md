@@ -57,12 +57,13 @@ Code: `src/forecast/economics.js`; inputs in `src/data/lokicharPlan.js` under `m
 
 ## Africa's projects
 
-Code: `src/data/projects.js` (announced figures with a source each), `src/forecast/projects.js` (maths), `src/components/AfricaProjects.jsx`. Ten projects outside Kenya, checked 28 December 2026.
+Code: `src/data/projects.js` (announced figures with a source each), `src/forecast/projects.js` (maths), `src/components/AfricaProjects.jsx`. Eleven projects outside Kenya, checked 28 December 2026.
 
 - **Published:** output, barrels, cost, start date and the Uganda pipeline tariff. Where nothing was found the value is null, the page says "not published", and nothing is worked out from it.
 - **Our assumptions, adjustable:** oil $60 and LNG $9 per MMBtu, running costs of $12 a barrel and $2.5 per MMBtu, 10% discount rate, 12% yearly fall after the peak.
 - **Our assumptions, fixed:** four years of building with equal spending, 40% then 80% of full output in the first two years, 25 years of LNG at full output, 52 MMBtu a tonne.
 - **Before tax:** the comparison table is before royalties, profit shares and taxes. "Who gets the money" adds them for the six projects with a published cost and usable terms.
+- **UTM floating LNG** buys its gas at an unpublished price, so only its output is shown.
 - **Not used:** Bonga South West cost (reports run from $8 billion to $20 billion).
 
 ## Who gets the money

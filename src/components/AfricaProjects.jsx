@@ -11,7 +11,7 @@ import GovernmentShare from "./GovernmentShare";
 
 var FIRST = 2026, LAST = 2045, YEARS = Array.from({ length: LAST - FIRST + 1 }, function (_, i) { return FIRST + i; });
 var OIL_CLR = { lokichar: "#34d399", albert: "#60a5fa", kaminho: "#fbbf24", bonga_north: "#f472b6", venus: "#a78bfa" };
-var LNG_CLR = { coral_north: "#22d3ee", moz_lng: "#fb923c", rovuma_lng: "#a78bfa" };
+var LNG_CLR = { coral_north: "#22d3ee", moz_lng: "#fb923c", rovuma_lng: "#a78bfa", utm_flng: "#f472b6" };
 var START = { oilPrice: 60, oilCost: 12, lngPrice: 9, lngCost: 2.5, rate: 0.1, decline: 0.12, build: 4, delay: 0 };
 
 export default function AfricaProjects() {

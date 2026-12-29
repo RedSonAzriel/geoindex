@@ -19,6 +19,7 @@ export const lngProfile = ({ output }) => Array.from({ length: LNG_LIFE }, (_, i
 export function assess(p, v) {
   if (p.kind === "oil" && !p.recoverable) return { profile: null };
   const lng = p.kind === "lng", profile = lng ? lngProfile(p) : oilProfile({ ...p, decline: v.decline });
+  if (p.buysGas) return { profile }; // a plant that buys gas at an unpublished price: show output only
   const units = profile.map((q) => (lng ? q * MMBTU_PER_TONNE : q)), cost = lng ? v.lngCost : v.oilCost + p.transport, price = lng ? v.lngPrice : v.oilPrice;
   const wait = new Array(v.build).fill(0), earned = (x) => npv(wait.concat(units.map((u) => u * (x - cost))), v.rate);
   // Building cost is spread evenly over the years before first output.

@@ -1,0 +1,52 @@
+// Dated log for the "What changed" page. Licensing dates come from rounds.js, so they are never typed twice.
+// Add new items to EVENTS (things that happened) or DATA (changes to this site's own data), newest first.
+import { ROUNDS, daysTo } from "./rounds.js";
+
+export const CHANGES_CHECKED = "2026-12-28";
+export const KINDS = { project: { label: "Projects", color: "#34d399" }, well: { label: "Wells", color: "#fbbf24" }, licensing: { label: "Licensing", color: "#60a5fa" }, data: { label: "Our data", color: "#c4b5fd" } };
+
+export const EVENTS = [
+  { date: "2026-12-22", kind: "project", country: "Nigeria", basin: "niger_delta", title: "Nigeria approves its first floating LNG plant", text: "UTM, the state company NNPC and Delta State approved a $2.5 billion plant fed by the Yoho field. It will make 1.5 million tonnes of LNG a year, with first gas due in 2031.", source: "ThisDay", url: "https://www.thisdaylive.com/2026/12/23/utm-flng-nnpc-take-fid-on-2-5-billion-first-floating-lng-project/" },
+  { date: "2026-12-20", kind: "project", country: "Uganda", basin: "albertine_ug", title: "Oil enters the East African Crude Oil Pipeline", text: "Pumping began at Hoima. No cargo has been confirmed at the port of Tanga yet, and commercial production is still expected by June 2027.", source: "Construction Review", url: "https://constructionreviewonline.com/eacop-pipeline-pumping-start-marks-5bn-milestone/" },
+  { date: "2026-12-16", kind: "well", country: "Zimbabwe", basin: "cabora_bassa", title: "Musuma-1 well in Zimbabwe is dry", text: "Invictus Energy found only traces of gas. The company says its Mukuyu discovery, elsewhere in the basin, is not affected.", source: "Oil & Gas Journal", url: "https://www.ogj.com/exploration-development/area-drilling/news/55425628/invictus-energy-drills-dry-hole-in-cabora-bassa-basin" },
+  { date: "2026-12-02", kind: "project", country: "Kenya", basin: "lokichar", title: "Kenya starts commercial oil production", text: "Gulf Energy began output at South Lokichar. The first trucks reached Mombasa on 5 December. The first target is 20,000 barrels a day.", source: "Kenya Engineer", url: "https://www.kenyaengineer.co.ke/from-ngamia-to-first-oil-how-turkanas-oil-project-finally-reached-commercial-production/" },
+  { date: "2026-12", kind: "licensing", country: "Gabon", basin: "gabon", title: "BP signs a first agreement for deep water off Gabon", text: "The agreement sets out how BP would explore. It is not yet a licence.", source: "Africa Oil+Gas Report", url: "https://africaoilgasreport.com/2026/12/farm-in-farm-out/bp-enters-gabon-signs-hoa-for-deepwater-exploration/" },
+  { date: "2026-11-17", kind: "project", country: "Mozambique", basin: "rovuma_off", title: "Mozambique approves the new Rovuma LNG plan", text: "The cabinet cleared ExxonMobil's redesigned plan for 18.6 million tonnes a year. The companies had not announced their own final decision when we checked.", source: "The Daily Energy", url: "https://thedailyenergy.com/mozambique-approves-exxonmobil-rovuma-lng-plan/" },
+  { date: "2026-09-14", kind: "project", country: "Uganda", basin: "albertine_ug", title: "Uganda's first commercial oil slips to June 2027", text: "The regulator told Parliament the new target. In March it had expected first oil by the end of July 2026.", source: "allAfrica", url: "https://allafrica.com/stories/202609140165.html" },
+  { date: "2026-08", kind: "project", country: "Namibia", basin: "orange_na", title: "Venus is ready to build but waits on tax terms", text: "TotalEnergies said engineering is finished and the decision depends on agreeing terms with Namibia.", source: "Offshore Magazine", url: "https://www.offshore-mag.com/field-development/news/55398042/totalenergies-awaits-fiscal-accord-before-venus-fid-offshore-namibia" },
+  { date: "2026-07", kind: "project", country: "Cameroon", basin: "douala", title: "Cameroon's LNG exports end", text: "The Hilli Episeyo plant left. Gas still supplies the Kribi power station.", source: "Discovery Alert", url: "https://discoveryalert.com/cameroon-lng-flng-exit-revenue-risk-2026-argentina/" },
+  { date: "2026-05", kind: "project", country: "Côte d'Ivoire", basin: "gulf_guinea", title: "Eni approves phase 3 of Baleine", text: "It adds 90,000 barrels a day to today's 60,000.", source: "Eni", url: "https://www.eni.com/content/dam/enicom/documents/press-release/migrated/2026-en/05/PR-Eni-Baleine.pdf" },
+  { date: "2026-01", kind: "project", country: "Mozambique", basin: "rovuma_off", title: "Coral North's hull is launched", text: "The floating plant is due to start in 2028.", source: "Eni", url: "https://www.eni.com/en-IT/media/press-release/2026/01/eni-announces-hull-launch-coral-north-flng.html" }
+];
+
+export const DATA = [
+  { date: "2026-12-28", kind: "data", title: "New stage: Production", text: "31 basins that sell oil or gas today now say so, each with a dated source. Most were marked Development before." },
+  { date: "2026-12-28", kind: "data", country: "South Africa", basin: "outeniqua", title: "Outeniqua moved back to Appraisal", text: "Its gas plant at Mossel Bay has been idle since 2020, and the newer finds are not being built." },
+  { date: "2026-12-28", kind: "data", country: "Angola", basin: "kwanza", title: "Kwanza-Benguela moved up to Development", text: "The Kaminho project is more than half built." },
+  { date: "2026-12-28", kind: "data", country: "Botswana", basin: "kalahari_cbm", title: "Kalahari coal-bed gas moved up to Development", text: "The Lesedi project made its first, very small, sales of gas power in 2026." },
+  { date: "2026-12-28", kind: "data", country: "Zimbabwe", basin: "cabora_bassa", title: "Cabora Bassa moved up to Appraisal", text: "Based on the Mukuyu gas discovery and the June 2026 production sharing agreement." },
+  { date: "2026-12-28", kind: "data", title: "Six areas added", text: "Bongor (Chad), Bioko-Rio del Rey (Equatorial Guinea), Tanzania's coastal gas fields, Pande-Temane (Mozambique), Gharb and Tendrara (Morocco)." },
+  { date: "2026-12-28", kind: "data", title: "Placeholder spending removed", text: "OFS Metrics showed invented spending figures, labelled as such. They are replaced by sourced project costs." }
+];
+
+const pad = (d) => (d.length === 7 ? d + "-00" : d); // an item with only a month sorts below that month's dated items
+const ymd = (now) => { const d = now || new Date(), z = (n) => String(n).padStart(2, "0"); return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()); };
+
+// Everything that has happened in the last `days`, newest first.
+export function log(now, days = 370) {
+  const rounds = ROUNDS.flatMap((r) => {
+    const base = { kind: "licensing", country: r.countries[0], countries: r.countries, basin: r.basins[0], source: r.sources[0].label, url: r.sources[0].url };
+    return r.steps.map((s) => ({ ...base, date: s.date, title: r.name + ": " + s.label.charAt(0).toLowerCase() + s.label.slice(1), text: "" }))
+      .concat(r.changes.map((c) => ({ ...base, date: c.date, title: r.name + ": timetable changed", text: c.text })));
+  });
+  const t = ymd(now);
+  return EVENTS.concat(DATA, rounds).filter((x) => x.date <= t.slice(0, x.date.length) && daysTo(x.date, now) > -days)
+    .sort((a, b) => (pad(a.date) < pad(b.date) ? 1 : pad(a.date) > pad(b.date) ? -1 : 0));
+}
+
+// Dates still ahead, soonest first. Project dates are the companies' or governments' own targets.
+export const TARGETS = [{ date: "2027-06", kind: "project", country: "Uganda", basin: "albertine_ug", title: "First commercial oil from Lake Albert (target)", source: "allAfrica", url: "https://allafrica.com/stories/202609140165.html" }];
+export function ahead(now, days = 370) {
+  return ROUNDS.flatMap((r) => r.steps.map((s) => ({ date: s.date, time: s.time, bid: !!s.bid, kind: "licensing", country: r.countries[0], countries: r.countries, basin: r.basins[0], title: r.name + ": " + s.label.charAt(0).toLowerCase() + s.label.slice(1), source: r.sources[0].label, url: r.sources[0].url })))
+    .concat(TARGETS).filter((x) => { const d = daysTo(x.date, now); return d >= 0 && d <= days; }).sort((a, b) => daysTo(a.date, now) - daysTo(b.date, now));
+}

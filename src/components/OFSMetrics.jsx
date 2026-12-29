@@ -5,7 +5,7 @@ import WellResults from "./WellResults";
 import TanzaniaBlock2 from "./TanzaniaBlock2";
 import RovumaDiscoveries from "./RovumaDiscoveries";
 
-var STAGE_CLR = { "Being built": "#34d399", "Not approved": "#fbbf24" };
+var STAGE_CLR = { "Being built": "#34d399", Approved: "#60a5fa", "Not approved": "#fbbf24" };
 
 function uniqSorted(list) {
   var seen = {};
@@ -83,7 +83,7 @@ export default function OFSMetrics() {
       <div className="g-kpis" style={ST.kpis}>
         <div style={ST.kpi}><div style={ST.kpiLabel}>Wells</div><div style={ST.kpiVal}>{wells.length}</div></div>
         <div style={ST.kpi}><div style={ST.kpiLabel}>Operators</div><div style={ST.kpiVal}>{operators}</div></div>
-        <div style={ST.kpi}><div style={ST.kpiLabel}>Cost, being built</div><div style={ST.kpiVal}>{money(total("Being built"))}</div></div>
+        <div style={ST.kpi}><div style={ST.kpiLabel}>Cost, approved</div><div style={ST.kpiVal}>{money(total("Being built") + total("Approved"))}</div></div>
         <div style={ST.kpi}><div style={ST.kpiLabel}>Cost, not approved</div><div style={ST.kpiVal}>{money(total("Not approved"))}</div></div>
       </div>
 
