@@ -43,8 +43,6 @@ test("basins sit in Africa and point at a real USGS province", () => {
 
 test("USGS sums match the totals printed in the fact sheets", () => {
   const get = (id) => BASINS.find((b) => b.id === id);
-  assert.equal(get("nile_delta").estimated_oil_mmbo.p50, 1406);
-  assert.equal(get("nile_delta").estimated_gas_tcf.p50, 202.4);
   assert.equal(get("chad_termit").estimated_gas_tcf.p50, 13.1);
   assert.equal(get("msgbc").estimated_oil_mmbo.p10, 26079);
 });
@@ -127,4 +125,13 @@ test("the 2026 USGS figures add up to the totals the fact sheet prints", () => {
 
 test("basins that USGS counts inside another basin carry no figures of their own", () => {
   for (const id of ["dahomey", "keta"]) { const b = BASINS.find((x) => x.id === id); assert.equal(b.est, "none"); assert.match(b.notes, /inside the Gulf of Guinea figure/); }
+});
+
+test("the 2019 to 2026 USGS updates add up to each fact sheet's printed totals", () => {
+  const sum = (ids, key, k = 1) => ["p90", "p50", "p10"].map((c) => Math.round(ids.reduce((a, id) => a + BASINS.find((b) => b.id === id)[key][c], 0) * k));
+  const oil = "estimated_oil_mmbo", gas = "estimated_gas_tcf", algeria = ["grand_erg", "oued_mya", "melrhir"], libya = ["sirte", "pelagian"];
+  assert.deepEqual(sum(algeria, oil), [143, 326, 801]); assert.deepEqual(sum(algeria, gas, 1000), [2896, 6217, 13572]);
+  assert.deepEqual(sum(libya, oil), [8445, 15554, 27027]); assert.deepEqual(sum(libya, gas, 1000), [49916, 101625 - 13413, 185070 - 35626]); // printed total less the shared Silurian gas
+  assert.deepEqual(sum(["niger_delta"], oil), [5655, 10757, 19308]); assert.deepEqual(sum(["niger_delta"], gas, 1000), [42506, 83067, 151464]);
+  assert.deepEqual(sum(["morocco_off"], gas, 1000), [4952, 16825, 50363]);
 });

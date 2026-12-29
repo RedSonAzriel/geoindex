@@ -22,7 +22,7 @@ export const EVENTS = [
 ];
 
 export const DATA = [
-  { date: "2026-12-29", kind: "data", country: "Algeria", basin: "ghadames", title: "Five North African basins moved to USGS's 2026 figures", text: "Ghadames-Berkine, Illizi and Hamra fall sharply: their combined mid case goes from 4,754 to 123 million barrels of undiscovered oil. About 1,291 of that moved to two basins now listed on their own, Oued Mya and Chott Melrhir. Murzuq and Kufra get their first estimates." },
+  { date: "2026-12-29", kind: "data", title: "Every USGS figure checked against its newest study", text: "All 35 African assessments since 2010 were reviewed. Eleven basins moved to newer ones and five got their first estimate. Undiscovered oil, mid case: Sirte rises from 2,925 to 13,640 million barrels and Pelagian from 399 to 1,914. Ghadames-Berkine, Illizi, Hamra, Oued Mya, Morocco's Atlantic margin and the Niger Delta fall." },
   { date: "2026-12-29", kind: "data", title: "Eight basins added", text: "Dahomey (Benin), Accra-Keta, Oued Mya, Chott Melrhir, Northern Algeria, Kom Ombo, Cyrenaica and Tarfaya. The library now has 86." },
   { date: "2026-12-28", kind: "data", title: "New stage: Production", text: "31 basins that sell oil or gas today now say so, each with a dated source. Most were marked Development before." },
   { date: "2026-12-28", kind: "data", country: "South Africa", basin: "outeniqua", title: "Outeniqua moved back to Appraisal", text: "Its gas plant at Mossel Bay has been idle since 2020, and the newer finds are not being built." },

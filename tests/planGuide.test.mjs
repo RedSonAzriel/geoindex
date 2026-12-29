@@ -86,7 +86,7 @@ test("known values are read from the basin, and missing ones stay blank", () => 
   assert.match(value("offsetWells", "lokichar"), /^42 wells/);
   assert.match(value("logs", "lokichar"), /Ekales-2/);
   assert.equal(value("gas", "lokichar"), null);
-  assert.equal(value("oil", "reggane"), null);
+  assert.equal(value("oil", "doba"), null);
   assert.equal(value("waterDepth", "lokichar"), null);
   assert.match(value("waterDepth", "tz_deep"), /2,500 m/);
   for (const b of BASINS) for (const f of Object.keys(G.FIELDS)) {

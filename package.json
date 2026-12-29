@@ -8,6 +8,7 @@
     "start": "node server.js",
     "dev:api": "node server.js",
     "test": "node --test tests/*.test.mjs",
+    "check:usgs": "node tools/usgs-check.mjs",
     "db:setup": "node db/setup.mjs",
     "heroku-postbuild": "npm run build"
   },
