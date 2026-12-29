@@ -55,3 +55,7 @@ export function neighbours(wells, at, tvd, reach = 1500) {
   return wells.map((w) => ({ ...w, gap: Math.hypot(w.at - at, w.tvd - tvd) })).filter((w) => w.gap <= reach).sort((a, b) => a.gap - b.gap);
 }
 export const monthLabel = (m) => String(2010 + Math.floor(m / 12)) + "-" + String((m % 12 + 12) % 12 + 1).padStart(2, "0");
+// The state's well number, and the address of that well's scanned logs. Leading zeros matter: Andrews County is 003.
+const api8 = (n) => String(n).padStart(8, "0");
+export const apiLabel = (n) => "42-" + api8(n).slice(0, 3) + "-" + api8(n).slice(3);
+export const logUrl = (n) => "https://rrcsearch3.neubus.com/search-profile?profileId=15&search_fields-api_ft=" + api8(n);

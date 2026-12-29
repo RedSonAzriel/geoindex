@@ -33,3 +33,6 @@ test("zones, months and empty places", () => {
   assert.equal(S.monthLabel(0), "2010-01"); assert.equal(S.monthLabel(-1), "2009-12"); assert.equal(S.monthLabel(-12), "2009-01");
   const r = S.slice(d, { lat: 0, lon: 0 }); assert.equal(r.wells.length, 0); assert.equal(r.line[0].tops.Wolfcamp, null);
 });
+test("well numbers keep their leading zeros in labels and log links", () => {
+  assert.equal(S.apiLabel(348682), "42-003-48682"); assert.ok(S.logUrl(348682).endsWith("=00348682")); assert.ok(S.logUrl(31737349).endsWith("=31737349"));
+});

@@ -21,3 +21,14 @@ Run `build.py`, then `run1.py` to `run4.py`. `run4.py` writes `midland.json`. `s
 `zones.py` names the zone of a well from its depth against the layers: right for 84% of 972 wells on unseen 6-mile blocks, against 65% from depth alone. `run6.py` tests whether that helps the oil forecast: a typical miss of 18.5% instead of 19.6% on new land, no clear gain on future years, so the live forecast is unchanged.
 
 `logshare.py` counts which logs were run, from the state's daily completion files (form L-1). Of 1,524 Midland Basin horizontals with that form, 94% ran a log, 70% ran only a gamma ray while drilling, and 69% asked for the log to be held back. No scanned images are in those files.
+
+## Scanned logs, checked by hand
+
+26 wells looked up on the Railroad Commission log site, 28 December 2026. Labels are the site's own.
+
+| Group | Wells | Something on file | Porosity or neutron |
+|---|---|---|---|
+| Horizontals, 2008 to 2024, picked at random (5 per period) | 20 | 14 | 3 |
+| Vertical wells, 2007 to 2014, with 8 or more layer tops | 6 | 5 | 4 |
+
+The 14 horizontals: 4 gamma ray or while-drilling, 3 resistivity, 3 cased hole or cement, 2 neutron/density porosity, 1 neutron, 1 unlabelled. One (42-227-39476) also has a digital LAS file. No scan does not prove no log was run: it may be held back or filed elsewhere.
