@@ -8,13 +8,13 @@ var LINK = { background: "none", border: "none", padding: 0, color: "#34d399", c
 var SMALL = { background: "#131c30", border: "1px solid #1e293b", color: "#cbd5e1", borderRadius: 8, cursor: "pointer", font: "600 11px Inter,sans-serif", minHeight: 32, minWidth: 34, padding: "0 9px" };
 
 export function CitySelect(props) {
-  var countries = Array.from(new Set(CITIES.map(function (c) { return c.country; })));
+  var groups = Array.from(new Set(CITIES.map(function (c) { return c.group; })));
   return (
     <select aria-label="Go to a city" value={props.value || ""} onChange={function (e) { if (e.target.value) props.onChange(e.target.value); }}
       style={{ background: "#0f172a", color: props.value ? "#34d399" : "#94a3b8", border: "1px solid #1e293b", borderRadius: 8, height: 30, padding: "0 8px", fontSize: 11, fontFamily: "inherit", cursor: "pointer" }}>
       <option value="">Go to a city</option>
-      {countries.map(function (n) {
-        return <optgroup key={n} label={n}>{CITIES.filter(function (c) { return c.country === n; }).map(function (c) { return <option key={c.id} value={c.id}>{c.name}</option>; })}</optgroup>;
+      {groups.map(function (n) {
+        return <optgroup key={n} label={n}>{CITIES.filter(function (c) { return c.group === n; }).map(function (c) { return <option key={c.id} value={c.id}>{c.name}</option>; })}</optgroup>;
       })}
     </select>
   );
@@ -51,7 +51,7 @@ export default function CityCard(props) {
   var e = energyLinks(c, props.basins);
   function km(n) { return n.dist < 10 ? "within 10 km" : "about " + num(Math.round(n.dist / 10) * 10) + " km"; }
   function named(n) { return n.name + (n.status === "Operating" ? "" : " (" + n.status.toLowerCase() + ")"); }
-  var air = !planes ? "Aircraft: checking" : planes.failed ? "Aircraft feed not answering" : planes.data.length ? planes.data.length + " aircraft within 55 km" : "No aircraft heard within 55 km";
+  var air = !planes ? "Aircraft: checking" : planes.failed ? "Aircraft feed not answering" : planes.data.length ? planes.data.length + " aircraft within 55 km" : "No aircraft picked up (few receivers here)";
   return (
     <div data-city={c.id} style={{ position: "absolute", left: 12, top: 12, width: mobile ? 210 : 262, background: "rgba(12,19,34,.92)", border: "1px solid #1a2338", borderRadius: 12, padding: "11px 13px", color: "#e2e8f0", fontSize: 12, lineHeight: 1.55, zIndex: 2, maxHeight: "calc(100% - 60px)", overflowY: "auto", boxSizing: "border-box" }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
@@ -64,13 +64,13 @@ export default function CityCard(props) {
       {open && <div>
         <div style={{ color: "#cbd5e1" }}>{air}</div>
         <div style={{ borderTop: "1px solid #1a2338", margin: "8px 0", paddingTop: 8 }}>
-          <div>{c.area} County, {c.country}</div>
-          <div>{c.pop ? "Population " + num(c.pop) + " (" + c.census + " census)" : "Not listed separately in the " + c.census + " census"}</div>
+          <div>{c.area}, {c.country}</div>
+          <div>{c.pop ? "Population " + (c.about ? "about " : "") + num(c.pop) + (c.of ? " in " + c.of : "") + " (" + c.census + " census" + (c.note ? ", " + c.note : "") + ")" : "Not listed separately in the " + c.census + " census"}</div>
         </div>
         <div style={{ borderTop: "1px solid #1a2338", margin: "8px 0", paddingTop: 8 }}>
-          {e.basin && <div>Basin: <button style={LINK} onClick={function () { props.onBasin(e.basin.basin); }}>{e.basin.basin.name}</button>, centre {km(e.basin)}</div>}
-          <div>Port: {named(e.port)}, {km(e.port)}</div>
-          <div>Pipeline: {named(e.pipeline)}, {km(e.pipeline)}</div>
+          {e.basin && <div>Nearest basin: <button style={LINK} onClick={function () { props.onBasin(e.basin.basin); }}>{e.basin.basin.name}</button>, centre {km(e.basin)}</div>}
+          <div>Nearest port: {named(e.port)}, {km(e.port)}</div>
+          <div>Nearest pipeline: {named(e.pipeline)}, {km(e.pipeline)}</div>
         </div>
         <div style={{ color: "#94a3b8", fontSize: 10.5, lineHeight: 1.45 }}>
           Real: streets, building outlines, ground, weather, aircraft and the sun. Estimated: heights where none is recorded, which is most buildings. Drawn for effect: the cars. Weather: MET Norway. Aircraft: adsb.lol (ODbL), shown on the ground below them.

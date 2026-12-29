@@ -408,7 +408,7 @@ export default function MapPanel(props) {
     // The globe has no sky at the horizon. This close the two projections look the same, so the flat one is used.
     map.setProjection({ type: "mercator" });
     map.setTerrain({ source: "ground", exaggeration: 1 });
-    var stop = calm() ? null : startCars(map, mobileRef.current ? 120 : 320, function () { return phaseRef.current !== "day"; });
+    var stop = calm() ? null : startCars(map, mobileRef.current ? 120 : 320, function () { return phaseRef.current !== "day"; }, function () { var c = map.getCenter(), n = cityNear(c.lat, c.lng, 20000); return Boolean(n && n.left); });
     return function () { if (!mapRef.current) return; if (stop) stop(); map.setTerrain(null); map.setProjection({ type: globeRef.current ? "globe" : "mercator" }); };
   }, [ready, band]);
 

@@ -6,6 +6,7 @@
 import { addProtocol } from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import { sun } from "./sun.js";
+import { along, roadPaths } from "./traffic.js";
 import { CITIES } from "./data/cities.js";
 
 addProtocol("pmtiles", new Protocol().tile);
@@ -81,7 +82,7 @@ export function addCityLayers(map, before) {
     text("c-roadname", "transportation_name", 14.5, land, { "symbol-placement": "line", "text-size": 11 }),
     text("c-waterway", "water_name", 10, true, { "text-size": 12, "text-max-width": 7 }),
     // Names of cities not in our own list, shown on the satellite picture so there is something to steer by.
-    v("c-far", "place", { type: "symbol", minzoom: 5.2, maxzoom: FADE[0], filter: ["all", cls("city"), ["!", ["in", ["get", "name"], ["literal", CITIES.map((x) => x.name)]]]], layout: { "text-field": NAME, "text-font": ["Open Sans Semibold"], "text-size": 11 }, paint: { "text-color": "#e2e8f0", "text-halo-color": "#0b1120", "text-halo-width": 1.5 } }),
+    v("c-far", "place", { type: "symbol", minzoom: 5.2, maxzoom: FADE[0], filter: ["all", cls("city"), ["!", ["in", NAME, ["literal", CITIES.map((x) => x.name)]]]], layout: { "text-field": NAME, "text-font": ["Open Sans Semibold"], "text-size": 11 }, paint: { "text-color": "#e2e8f0", "text-halo-color": "#0b1120", "text-halo-width": 1.5 } }),
     text("c-place", "place", min, cls("city", "town", "suburb", "neighbourhood", "village"), { "text-size": ["match", ["get", "class"], "city", 17, "town", 14, 11.5], "text-padding": 14 })
   ].forEach((l) => map.addLayer(l, before));
   paint(map, "day");
@@ -106,30 +107,8 @@ export function showCity(map, on) {
 }
 
 // ---- Moving cars. Drawn for life, not measured: they follow the real roads at made-up times.
-const M = 111320;
-// Road pieces as [[x, y, metres so far]...] in degrees, long enough to drive along.
-export function roadPaths(features, lat) {
-  const k = Math.cos(lat * Math.PI / 180), out = [];
-  for (const f of features) {
-    const g = f.geometry, lines = g.type === "LineString" ? [g.coordinates] : g.type === "MultiLineString" ? g.coordinates : [];
-    for (const l of lines) {
-      let d = 0; const p = l.map((q, i) => { if (i) d += Math.hypot((q[0] - l[i - 1][0]) * k, q[1] - l[i - 1][1]) * M; return [q[0], q[1], d]; });
-      if (d > 60) out.push({ p, len: d, k, main: ["motorway", "trunk", "primary", "secondary"].includes(f.properties.class) });
-    }
-  }
-  return out;
-}
-
-// Where a car is after s metres, kept to the left of the road as in Kenya.
-export function along(path, s, back) {
-  const at = back ? path.len - s : s, p = path.p;
-  let i = 1; while (i < p.length - 1 && p[i][2] < at) i++;
-  const a = p[i - 1], b = p[i], t = (at - a[2]) / (b[2] - a[2] || 1), dx = (b[0] - a[0]) * path.k, dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1, off = (path.main ? 3.2 : 1.6) / M * (back ? -1 : 1);
-  return [a[0] + (b[0] - a[0]) * t - dy / n * off / path.k, a[1] + (b[1] - a[1]) * t + dx / n * off];
-}
-
 // Starts the traffic and returns a function that stops it.
-export function startCars(map, count, isNight) {
+export function startCars(map, count, isNight, isLeft) {
   let paths = [], cars = [], last = 0, frame = 0, dirty = true, stopped = false;
   const mark = () => { dirty = true; };
   const load = () => {
@@ -146,8 +125,8 @@ export function startCars(map, count, isNight) {
     const dt = Math.min(0.2, (t - last) / 1000); last = t;
     if (dirty && !map.isMoving() && map.isSourceLoaded(OFM)) { dirty = false; load(); }
     const src = map.getSource("cars"); if (!src) return;
-    const dark = isNight();
-    src.setData({ type: "FeatureCollection", features: cars.map((o) => { o.s = (o.s + o.v * dt) % o.p.len; return { type: "Feature", geometry: { type: "Point", coordinates: along(o.p, o.s, o.back) }, properties: { c: dark ? (o.back ? "#ff6b5e" : "#fff3cf") : ["#c2410c", "#334155", "#f8fafc", "#0f766e", "#eab308"][Math.floor(o.c * 5)] } }; }) });
+    const dark = isNight(), left = isLeft();
+    src.setData({ type: "FeatureCollection", features: cars.map((o) => { o.s = (o.s + o.v * dt) % o.p.len; return { type: "Feature", geometry: { type: "Point", coordinates: along(o.p, o.s, o.back, left) }, properties: { c: dark ? (o.back ? "#ff6b5e" : "#fff3cf") : ["#c2410c", "#334155", "#f8fafc", "#0f766e", "#eab308"][Math.floor(o.c * 5)] } }; }) });
   };
   map.on("moveend", mark);
   frame = requestAnimationFrame(tick);
