@@ -9,3 +9,13 @@ Inputs, all free and not stored here:
 RRC internal district numbers: 08 is 10, 7C is 09, 8A is 11.
 
 Run `build.py`, then `run1.py` to `run4.py`. `run4.py` writes `midland.json`. `scenario.py` writes `midland-wells.json`, and `run5.py` runs the scenario planner look-back test.
+
+## Cross-section (`public/midland-section.json`)
+
+1. `dl.py` downloads the state well database (`well.ebc.gz`; the ASCII copy is cut short, do not use it).
+2. `tops2.py` reads formation tops and locations, `depths.py` reads depth and date for every well.
+3. `layers.py` cleans the tops and maps each layer; it also holds back 3-mile blocks to measure the miss.
+4. `all.py` joins the 18,969 wells with fracturing disclosures to 7,264 drilled wells that have only a state record. State depth is within 200 ft of the disclosed depth for 91% of wells that have both.
+5. `section.py` writes the page's data file.
+
+`zones.py` names the zone of a well from its depth against the layers: right for 84% of 972 wells on unseen 6-mile blocks, against 65% from depth alone. `run6.py` tests whether that helps the oil forecast: a typical miss of 18.5% instead of 19.6% on new land, no clear gain on future years, so the live forecast is unchanged.
