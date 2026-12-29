@@ -88,6 +88,9 @@ test("3D scene: paths, rock columns, ground and sun", async () => {
   const [la, lo] = T.toLatLon(d, x, y); assert.ok(Math.abs(la - 32.05) < 1e-9 && Math.abs(lo + 101.95) < 1e-9);
   const b = readFileSync(new URL("../public/midland-ground.bin", import.meta.url)), g = new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); assert.equal(g.length, T.GROUND.w * T.GROUND.h);
   const h = T.groundAt(g, 31.9425, -102.2019); assert.ok(h > 2820 && h < 2920, "Midland airport is 2,871 ft up, got " + h); assert.equal(T.groundAt(g, 40, -100), null);
+  const u = new URL(T.photoUrl(d, x, y, 5, 2048)), [w0, s0, e0, n0] = u.searchParams.get("bbox").split(",").map(Number), [pw, ph] = u.searchParams.get("size").split(",").map(Number);
+  assert.ok(Math.abs((e0 - w0) / pw - (n0 - s0) / ph) < 1e-7, "photo pixels must be square in degrees, or the server widens the box");
+  assert.ok(c[5][3], "nothing is mapped below the Strawn");
   const noon = T.sun(new Date("2026-06-21T18:50:00Z"), 32, -102); assert.ok(Math.abs(noon.up - 81.4) < 1 && Math.abs(noon.az - 180) < 12, JSON.stringify(noon));
   const night = T.sun(new Date("2026-12-21T07:00:00Z"), 32, -102); assert.ok(night.up < -60);
   const rise = T.sun(new Date("2026-03-20T13:00:00Z"), 32, -102); assert.ok(Math.abs(rise.up) < 4 && Math.abs(rise.az - 90) < 4, JSON.stringify(rise));

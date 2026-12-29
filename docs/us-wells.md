@@ -49,8 +49,8 @@ Bulk density = pores x fluid + kerogen x its density + minerals x theirs. Keroge
 
 ## Midland in 3D (`src/components/Midland3D.jsx`, `src/forecast/scene3d.js`)
 
-- **Wells and layers:** the same file as the Midland cross-section. The state gives the surface spot, the bottom spot and one depth, so the turn between vertical and level is drawn, not measured. Wells are cut near the edge of the block.
-- **Walls:** each layer runs from its mapped top to the next mapped top. A layer is darker where the one under it is not mapped. Grey means nothing is mapped.
+- **Wells and layers:** the same file as the Midland cross-section. The state gives the surface spot, the bottom spot and one depth, so the path between them is drawn, not measured. Wells are cut near the edge of the block.
+- **Walls:** each layer runs from its mapped top to the next mapped top. A layer is darker where its base is not mapped, always so for the Strawn. Grey means nothing is mapped. Everything hangs from flat ground, so walls show depth below the surface, not structure.
 - **Ground:** `public/midland-ground.bin`, 600 by 533 heights in tenths of a metre from the U.S. Geological Survey 3DEP service. The aerial photo is fetched live from The National Map; if it fails, the ground is plain.
 - **Live:** latest observation at Midland airport from the National Weather Service, and the sun's position from the clock (good to about a degree).
 - **Decoration:** pumpjacks, one per pad, and dots rising in the wells. Neither shows measured activity.

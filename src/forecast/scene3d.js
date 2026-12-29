@@ -39,9 +39,16 @@ export function column(d, x, y, floor) {
   const t = LAYERS.map((n) => layerDepth(d, n, x, y)), out = []; let top = 0, name = null, open = false;
   LAYERS.forEach((n, i) => {
     if (t[i] === null || t[i] <= top) return;
-    out.push([name, top, t[i], open]); name = n; top = t[i]; open = i + 1 < LAYERS.length && t[i + 1] === null;
+    out.push([name, top, t[i], open]); name = n; top = t[i]; open = i + 1 === LAYERS.length || t[i + 1] === null; // nothing is mapped below the last layer
   });
   out.push([name, top, floor, open]); return out;
+}
+
+// Address of the aerial photo for a block. The picture must have the shape of the box in degrees: the map server widens
+// the box to fit a different shape, and the photo would no longer line up with the wells.
+export function photoUrl(d, cx, cy, half, px) {
+  const [s, w] = toLatLon(d, cx - half, cy - half), [n, e] = toLatLon(d, cx + half, cy + half);
+  return "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" + [w, s, e, n].map((v) => v.toFixed(6)).join(",") + "&bboxSR=4326&imageSR=4326&size=" + px + "," + Math.round(px * (n - s) / (e - w)) + "&format=jpg&f=image";
 }
 
 // Ground height in feet from the packed file, or null outside it.
