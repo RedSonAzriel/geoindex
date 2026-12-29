@@ -61,6 +61,7 @@ test("layer wording never claims more than the map knows", () => {
   assert.equal(S.zoneText({ A: 5000, C: 7000 }, 6000, d), "A or a layer under it");
   assert.equal(S.zoneText({ A: 5000, B: 6000 }, 9000, d), "B or a layer under it");
   assert.equal(S.zoneText({ A: 5000, B: 5060, C: 5110 }, 5080, d), "A, B or C (within map error)");
+  const wv = read("section-marcellus"), h = S.slice(wv, { lat: 39.19, lon: -80.5 }); assert.match(S.zoneText(h.line[12].tops, 5970, wv), /Marcellus.*within map error/);
   const e = read("section-southtexas"), r = S.slice(e, { lat: 28.35, lon: -99.1 }); assert.equal(S.zoneText(r.line[12].tops, 10030, e), "No layer map here");
 });
 test("a well that changed hands mid-year keeps all its months", () => {

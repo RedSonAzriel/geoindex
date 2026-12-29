@@ -30,5 +30,5 @@ prev=0*hw.astype(int)
 for nm in Z: Z[nm]=np.where(Z[nm]>prev,Z[nm],0); prev=np.maximum(prev,Z[nm])
 W=[]
 for r in h.itertuples(): W+=[z((r.slon*CX-X0)*100),z((r.slat*69-Y0)*100),z((r.blon*CX-X0)*100),z((r.blat*69-Y0)*100),z(r.ss,10),(r.dt.year-2010)*12+r.dt.month-1,0,int(r.api[2:]),0 if not r.c12>1e4 or not r.LL>1500 else round(r.c12/r.LL*10)]
-json.dump(dict(per=9,origin=[X0,Y0],cx=CX,sea=1,left=n0-len(h),step=step,x0=0,y0=0,nx=nx,ny=ny,order=list(Z),miss={k:ac[k][1:] for k in ac},tops=sum(v[0] for v in ac.values()),layers={k:v.tolist() for k,v in Z.items()},wells=W),open(OUT+'section-marcellus.json','w'),separators=(',',':'))
+json.dump(dict(per=9,origin=[X0,Y0],cx=CX,sea=1,left=n0-len(h),blank=0,step=step,x0=0,y0=0,nx=nx,ny=ny,order=list(Z),miss={k:ac[k][1:] for k in ac},tops=sum(v[0] for v in ac.values()),layers={k:v.tolist() for k,v in Z.items()},wells=W),open(OUT+'section-marcellus.json','w'),separators=(',',':'))
 s=sc.drop_duplicates('API Number'); q=np.c_[np.round((pd.to_numeric(s['Surface Longitude (decimal degrees)'])*CX-X0)*100),np.round((pd.to_numeric(s['Surface Latitude (decimal degrees)'])*69-Y0)*100),s['API Number'].str[2:].astype(int)].astype(int); json.dump(dict(origin=[X0,Y0],cx=CX,wells=q.ravel().tolist()),open(OUT+'logs-marcellus.json','w'),separators=(',',':')); print('scanned wells',len(q)); print(len(W)//9)

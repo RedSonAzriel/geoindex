@@ -30,7 +30,7 @@ function Section(props) {
     var pts = line.filter(function (p) { return p.tops[n]; }); if (pts.length < 2) return null;
     var under = function (p) { for (var j = i + 1; j < names.length; j++) if (p.tops[names[j]]) return p.tops[names[j]]; return d1; };
     var mid = pts[1], y1 = Y(clamp(mid.tops[n])), y2 = Y(clamp(under(mid)));
-    return { n: n, c: FILL[i % FILL.length], d: "M" + pts.map(function (p) { return X(p.at) + " " + Y(clamp(p.tops[n])); }).join("L") + "L" + pts.slice().reverse().map(function (p) { return X(p.at) + " " + Y(clamp(under(p))); }).join("L") + "Z", y: Math.min(y1 + 15, y2 - 3), show: y2 - y1 > 14, gap: i + 1 < names.length && !mid.tops[names[i + 1]] };
+    return { n: n, c: FILL[i % FILL.length], d: "M" + pts.map(function (p) { return X(p.at) + " " + Y(clamp(p.tops[n])); }).join("L") + "L" + pts.slice().reverse().map(function (p) { return X(p.at) + " " + Y(clamp(under(p))); }).join("L") + "Z", y: Math.min(y1 + 15, y2 - 3), show: y2 - y1 > 14, gap: i + 1 < names.length && pts.some(function (p) { return !p.tops[names[i + 1]]; }) };
   }).filter(Boolean);
   var exag = ((H - t - b) / (d1 - d0)) / ((W - l - 6) / (2 * half));
   return (
@@ -103,12 +103,12 @@ export default function CrossSection() {
       <section style={ST.card}>
         <h2 style={ST.h}>Neighbours of the planned well</h2>
         <Row k="Layer at this depth" c="#34d399">{zone}</Row>
-        {d.left > 0 && <p style={Object.assign({}, ST.p, { color: "#fbbf24", margin: "8px 0" })}>{n0(d.left)} horizontal wells in this area have no usable depth or date and are not counted below. {n0(d.wells.length / d.per)} are.</p>}
-        <Row k="Wells within 1,500 ft">{near.length}</Row>
-        <Row k="Wells closer than 330 ft" c={close ? "#fbbf24" : null}>{close}</Row>
-        {near.slice(0, 6).map(function (q, i) { var side = Math.round(q.at - w.at), up = Math.round(w.depth - q.tvd); return <Row key={i} k={<><a href={S.logUrl(q.api, a.st)} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{S.apiLabel(q.api, a.st)}</a>{", completed " + S.monthLabel(q.month) + (first(q) ? ", " + first(q) : "") + (has[q.api] ? ", scanned log on file" : "")}</>}>{n0(q.gap)} ft away{" (" + n0(Math.abs(side)) + " ft " + (side >= 0 ? "east" : "west") + ", " + n0(Math.abs(up)) + " ft " + (up >= 0 ? "above" : "below") + ")"}</Row>; })}
+        <p style={Object.assign({}, ST.p, { color: "#fbbf24", margin: "8px 0" })}>{n0(d.left)} more {a.st === "WV" ? "" : "completed "}horizontal wells in this area could not be placed and are missing here, against {n0(d.wells.length / (d.per || 8))} that could.{d.blank ? " Another " + n0(d.blank) + " lines on the state map have no completion on record. Most are probably permits that were never drilled." : ""}</p>
+        <Row k="Wells crossing this line within 1,500 ft">{near.length}</Row>
+        <Row k="Crossing closer than 330 ft" c={close ? "#fbbf24" : null}>{close}</Row>
+        {near.slice(0, 6).map(function (q, i) { var side = Math.round((q.at - w.at) / 10) * 10, up = Math.round((w.depth - q.tvd) / 10) * 10; return <Row key={i} k={<><a href={S.logUrl(q.api, a.st)} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{S.apiLabel(q.api, a.st)}</a>{", completed " + S.monthLabel(q.month) + (first(q) ? ", " + first(q) : "") + (has[q.api] ? ", scanned log on file" : "")}</>}>about {n0(Math.round(q.gap / 10) * 10)} ft away{" (" + n0(Math.abs(side)) + " ft " + (side >= 0 ? "east" : "west") + ", " + n0(Math.abs(up)) + " ft " + (up >= 0 ? "above" : "below") + ")"}</Row>; })}
         {near.length > 6 && <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>Closest six shown.</p>}
-        <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>The number starting {a.st === "WV" ? 47 : 42} is the state's well number. Select it to open that well's {a.st === "WV" ? "record at the state geological survey" : "scanned logs on the Railroad Commission site"}. First-year figures show only where the state reports the well on its own. {a.id === "midland" ? "" : a.st === "WV" ? "They are divided by the horizontal length." : "They are divided by the straight distance from the surface spot to the bottom of the hole, usually a little longer than the horizontal part."}</p>
+        <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>The number starting {a.st === "WV" ? 47 : 42} is the state's well number. Select it to open that well's {a.st === "WV" ? "record at the state geological survey" : "scanned logs on the Railroad Commission site"}. A well that ends just short of the line is not counted. Move the line to check. First-year figures show only where the state reports the well on its own. {a.id === "midland" ? "" : a.st === "WV" ? "They are divided by the horizontal length." : "They are divided by the straight distance from the surface spot to the bottom of the hole, usually a little longer than the horizontal part."}</p>
       </section>
 
       <section style={ST.card}>
@@ -138,12 +138,12 @@ export default function CrossSection() {
         <h2 style={ST.h}>How far to trust the layers</h2>
         {a.id === "midland" ? <>
           <Row k="Upper Spraberry, Dean, Strawn">within 34 to 39 ft</Row><Row k="Wolfcamp, Lower Spraberry">within 46 to 50 ft</Row>
-          <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Typical miss on 3-mile blocks held back from the map. Layer tops come from 107,008 wells. The page shows 26,233 horizontal wells; about 640 more are left out because the state lists no depth or date for them.</p>
+          <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Typical miss on 3-mile blocks held back from the map. Layer tops come from 107,008 wells. The page shows 26,233 horizontal wells.</p>
         </> : <>
           {names.map(function (n) { return <Row key={n} k={n}>half within {d.miss[n][0]} ft, 9 in 10 within {d.miss[n][1]} ft</Row>; })}
           <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>{a.st === "WV" ? "Miss at each known point when it and everything within 3 miles is hidden." : "Miss on 3-mile blocks held back from the map."} The page shows {n0(d.wells.length / d.per)} horizontal wells here. {a.st === "WV" ? "The middle half of the Marcellus wells plot between 10 ft above and 170 ft below the mapped top; the known points are sparse." : "Wells are left out when the state lists no depth or date, or a depth far from that of the wells around them. Some operators give the length of the hole instead of its depth, so a well that plots oddly deep may be wrong."}</p>
         </>}
-        <p style={ST.dim}>{SRC[a.st]} Operators do not all pick a top in the same place. Well positions join the surface and bottom points with a straight line, so the true path can be off by a few hundred feet. Permits not yet drilled are not shown. Do not use this for anti-collision or spacing decisions.</p>
+        <p style={ST.dim}>{SRC[a.st]} Operators do not all pick a top in the same place. Well positions join the surface and bottom points with a straight line, so the true path can be off by a few hundred feet. Do not use this for anti-collision or spacing decisions.</p>
       </section>
     </div>
   );

@@ -10,7 +10,7 @@ const latLon = (d, x, y) => (d.cx ? [y / 69, x / d.cx] : toLatLon(x, y));
 export const AREAS = [
   { id: "midland", name: "Midland Basin", file: "midland-section", st: "TX", top: "Wolfcamp", range: [5000, 12000], places: [["Midland County, north", 32.05, -101.95], ["Midland County, south", 31.9, -102.1], ["Upton and Reagan", 31.5, -101.6]] },
   { id: "delaware", name: "Delaware Basin", file: "section-delaware", st: "TX", top: "Wolfcamp", range: [3000, 14000], places: [["Loving County", 31.85, -103.55], ["Reeves County", 31.3, -103.6], ["Ward County", 31.5, -103.2]] },
-  { id: "platform", name: "Rest of the Permian", file: "section-platform", st: "TX", top: "San Andres", range: [1500, 13000], places: [["Yoakum County", 33.15, -102.85], ["Andrews County", 32.18, -102.53], ["Crockett and Irion", 31.1, -101.1]] },
+  { id: "platform", name: "Rest of the Permian", file: "section-platform", st: "TX", top: "San Andres", range: [1500, 13000], places: [["Andrews County", 32.18, -102.53], ["Yoakum County", 33.15, -102.85], ["Crockett and Irion", 31.1, -101.1]] },
   { id: "southtexas", name: "South Texas and Austin Chalk", file: "section-southtexas", st: "TX", top: "Eagle Ford", range: [1500, 16000], places: [["Karnes County", 28.9, -97.95], ["La Salle County", 28.35, -99.1], ["Burleson County", 30.45, -96.6]] },
   { id: "fortworth", name: "Fort Worth Basin", file: "section-fortworth", st: "TX", top: "Barnett", range: [1500, 10000], places: [["Tarrant County", 32.75, -97.4], ["Johnson County", 32.35, -97.4], ["Wise County", 33.15, -97.55]] },
   { id: "easttexas", name: "East Texas", file: "section-easttexas", st: "TX", top: "Cotton Valley", range: [1500, 18000], places: [["Panola County", 32.21, -94.16], ["Harrison County", 32.42, -94.22], ["San Augustine County", 31.5, -94.15]] },
@@ -37,10 +37,11 @@ export function zoneAt(tops, depth, order = LAYERS) {
   return z;
 }
 
-// The same in words, honest about the map: every layer the depth could be in once the map's typical miss is allowed for,
+// The same in words, honest about the map: every layer the depth could be in once the map's miss is allowed for (the 9 in 10 miss in
+// West Virginia, where the Marcellus is thinner than the typical miss),
 // and "or deeper" where the next layer down is not mapped at this spot.
 export function zoneText(tops, depth, d) {
-  const order = layersOf(d), miss = (n) => (d.miss ? d.miss[n][0] : 50), known = order.filter((n) => tops[n]);
+  const order = layersOf(d), miss = (n) => (d.miss ? d.miss[n][d.sea ? 1 : 0] : 50), known = order.filter((n) => tops[n]);
   if (!known.length) return "No layer map here";
   const can = [];
   if (depth < tops[known[0]] + miss(known[0])) can.push("above the " + known[0]);

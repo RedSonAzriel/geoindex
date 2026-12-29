@@ -55,7 +55,7 @@ export default function MarcellusGas() {
           <Row k="Forecast gas in the first year" c="#34d399">{bcf(f.gas)} billion cubic feet</Row>
           <Row k="Likely range (8 wells in 10)">{bcf(f.low)} to {bcf(f.high)}</Row>
           <Row k="First five years, at the usual decline">about {bcf(f.gas * 2.6)}</Row>
-          <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>{foot ? "Based on gas per foot in the 20 nearest wells with a public horizontal length." : "Based on gas per well in the 20 nearest wells. Pennsylvania does not publish horizontal length in this file, so the length cannot be set here and the range is wider."} Newer wells have been getting better, so older neighbours are scaled up by {foot ? 3 : 8}% for each year of age, up to seven years. The forecast is a little cautious: in tests the middle well made about 12% more.{old > 7 ? " The wells here are old: half started more than " + Math.floor(old) + " years ago, so treat this one as weak." : ""}</p>
+          <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>{foot ? "Based on gas per foot in the 20 nearest wells with a public horizontal length." : "Based on gas per well in the 20 nearest wells. Pennsylvania does not publish horizontal length in this file, so the length cannot be set here and the range is wider."} Newer wells have been getting better, so older neighbours are scaled up by {foot ? 3 : 8}% for each year of age, up to seven years. The forecast is a little cautious: in tests the middle well made about 18% more.{old > 7 ? " The wells here are old: half started more than " + Math.floor(old) + " years ago, so treat this one as weak." : ""}</p>
         </>}
         {r && r.depth && <Row k="Depth of the Marcellus">{guess ? "roughly " : "about "}{n0(Math.round(r.depth.value / 50) * 50)} ft</Row>}
         {r && r.thick && <Row k="Gross thickness on the federal map">about {n0(Math.round(r.thick.value / 25) * 25)} ft</Row>}
@@ -74,7 +74,7 @@ export default function MarcellusGas() {
         <Row k="Where horizontal length is public">typically off by 21%</Row>
         <Row k="Where it is not">typically off by 33%</Row>
         <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Tested by standing at January of 2019, 2021 and 2023, using only wells with a full year on record by then, and forecasting the wells that started in the next two years: 1,314 wells with a length and 3,241 without. Forecasts added up to 14% to 16% less gas than the wells made, because newer wells beat the trend. The yearly scaling was chosen on the same years, so expect a little worse on new ones. Gas only: no price, cost or pipeline limits.</p>
-        <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>The five-year figure uses 7,997 older wells: their first five years made 2.6 times the first year in the middle case, and 2.1 to 3.5 times for eight in ten.</p>
+        <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>The five-year figure uses about 8,000 older wells: their first five years made 2.6 times the first year in the middle case, and 2.1 to 3.5 times for eight in ten.</p>
       </section>
 
       <section style={ST.card}>
