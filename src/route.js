@@ -1,5 +1,6 @@
 // The address bar holds the page, the open basin and the filters, so any view can be bookmarked or sent.
 //   /map?basin=niger_delta     map with that basin open
+//   /map?city=nairobi          map opened over that city in 3D
 //   /library?country=Kenya     filtered library
 //   /brief/niger_delta         one-page brief (rendered by Brief.jsx, not App)
 export const PATHS = { dash: "/", map: "/map", lib: "/library", rounds: "/rounds", news: "/changes", notes: "/notes", ofs: "/ofs", sources: "/sources", fore: "/forecasts", lab: "/lab" };
@@ -10,7 +11,8 @@ export function readUrl(loc) {
   const path = loc.pathname.replace(/\/+$/, "") || "/";
   const page = Object.keys(PATHS).find((k) => PATHS[k] === path) || "dash";
   const p = new URLSearchParams(loc.search);
-  return { page, basin: p.get("basin"), q: p.get("q") || "", country: p.get("country") || "All", status: p.get("status") || "All" };
+  const city = page === "map" && p.get("city");
+  return { page, basin: p.get("basin"), ...(city ? { city } : {}), q: p.get("q") || "", country: p.get("country") || "All", status: p.get("status") || "All" };
 }
 
 export function toUrl(s) {
@@ -21,6 +23,7 @@ export function toUrl(s) {
     if (s.status && s.status !== "All") p.set("status", s.status);
   }
   if (s.basin) p.set("basin", s.basin);
+  else if (s.page === "map" && s.city) p.set("city", s.city);
   const qs = p.toString();
   return PATHS[s.page] + (qs ? "?" + qs : "");
 }

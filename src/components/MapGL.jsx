@@ -6,6 +6,9 @@ import { INFRA, INFRA_LAYERS } from "../data/infrastructure";
 import { InfraSelect, InfraLegend } from "./InfraOverlay";
 import { estOf, num } from "../data/estimates";
 import { STATUS_CLR, STATUS_TEXT } from "../data/status";
+import { CITIES, cityById, cityNear } from "../data/cities";
+import { addCityLayers, daylight, showCity, startCars, FADE, TILT_IN, TILT_OUT } from "../cityLayers";
+import CityCard, { CitySelect, LIGHTS, useLive } from "./CityCard";
 
 // MapLibre 6 loads its worker from a separate file; point it at the bundled copy so GeoJSON layers work in dev and production.
 maplibregl.setWorkerUrl(workerUrl);
@@ -53,6 +56,26 @@ function basinFeatures(data, sel) {
       };
     })
   };
+}
+
+// The moment the light is drawn for: now, or mid-morning or evening by the sun at this longitude.
+function lightDate(mode, lng) {
+  var d = new Date();
+  if (mode !== "now") d.setTime(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) + ((mode === "day" ? 9.5 : 21) - lng / 15) * 3600e3);
+  return d;
+}
+function calm() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+
+function planeIcon() {
+  var c = document.createElement("canvas"), n = 48, g;
+  c.width = c.height = n;
+  g = c.getContext("2d");
+  g.translate(24, 24);
+  g.beginPath();
+  [[0, -21], [3, -14], [3, -5], [20, 6], [20, 10], [3, 5], [2.5, 14], [8, 18], [8, 21], [0, 19], [-8, 21], [-8, 18], [-2.5, 14], [-3, 5], [-20, 10], [-20, 6], [-3, -5], [-3, -14]].forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+  g.closePath();
+  g.fillStyle = "#ffffff"; g.strokeStyle = "#0b1120"; g.lineWidth = 2.5; g.stroke(); g.fill();
+  return g.getImageData(0, 0, n, n);
 }
 
 // Smaller dots when zoomed out, so the whole continent does not become one blob.
@@ -133,6 +156,22 @@ export default function MapPanel(props) {
   var note = noteState[0];
   var setNote = noteState[1];
 
+  // Close-up view. zoomBand: 0 globe, 1 model fading in, 2 standing in 3D.
+  var bandState = useState(0), band = bandState[0], setBand = bandState[1];
+  var lightState = useState("day"), light = lightState[0], setLight = lightState[1];
+  var satDownState = useState(false), satDown = satDownState[0], setSatDown = satDownState[1];
+  var city = cityById(props.city);
+  var hereRef = useRef(null);
+  var phaseRef = useRef("day");
+  var globeRef = useRef(globe);
+  globeRef.current = globe;
+  var onCityRef = useRef(null);
+  onCityRef.current = props.onCity || function () {};
+  var modelOn = base === "sat" || satDown;
+  var modelRef = useRef(modelOn);
+  modelRef.current = modelOn;
+  var planes = useLive(city && band ? city.id : null, "aircraft", 20000);
+
   onSelRef.current = props.onSel;
   dataRef.current = data;
 
@@ -145,10 +184,15 @@ export default function MapPanel(props) {
       center: HOME.center,
       zoom: homeZoom(props.mobile),
       minZoom: 1,
-      maxZoom: 12,
+      maxZoom: 17.5,
+      maxPitch: 72,
+      canvasContextAttributes: { antialias: !props.mobile },
       attributionControl: { compact: true }
     });
     mapRef.current = map;
+    if (import.meta.env.VITE_TEST_MAP) window.__map = map; // only in test builds
+    // On a phone the credits would cover the buttons, so they fold behind their (i) button after a few seconds.
+    if (props.mobile) setTimeout(function () { var a = box.current && box.current.querySelector(".maplibregl-ctrl-attrib"); if (a) { a.classList.remove("maplibregl-compact-show"); a.removeAttribute("open"); } }, 6000);
 
     var satErrors = 0;
     map.on("error", function (e) {
@@ -157,7 +201,7 @@ export default function MapPanel(props) {
         if (satErrors === 4) {
           map.setLayoutProperty("sat", "visibility", "none");
           map.setLayoutProperty("topo", "visibility", "visible");
-          setBase("topo");
+          setSatDown(true);
           setNote("Satellite imagery did not load, showing terrain instead.");
         }
       }
@@ -173,6 +217,25 @@ export default function MapPanel(props) {
     function stopSpin() {
       if (spinRef.current) { spinRef.current = false; setSpinning(false); }
     }
+    // Zooming in is what turns the globe into the 3D model: the camera leans over once it is close, and stands up again on the way out.
+    var leant = false;
+    function measure() { var z = map.getZoom(); setBand(!modelRef.current || z < FADE[0] ? 0 : z < TILT_OUT ? 1 : 2); }
+    map.on("zoom", measure);
+    function settle() {
+      var z = map.getZoom(), c = map.getCenter(), on = modelRef.current;
+      measure();
+      if (map.isMoving()) return;
+      if (on && z >= TILT_IN && !leant) {
+        if (map.getPitch() >= 50) leant = true;
+        else { map.easeTo({ pitch: 58, duration: 900 }); return; }
+      }
+      if (z < TILT_OUT && leant) { leant = false; map.easeTo({ pitch: 0, bearing: 0, duration: 700 }); return; }
+      var near = z >= 11 ? cityNear(c.lat, c.lng) : null, id = near ? near.id : null;
+      if (id !== hereRef.current) { hereRef.current = id; onCityRef.current(id); }
+    }
+    map.on("moveend", settle);
+    // A tilt by hand counts as the reader's choice, so it is left alone.
+    map.on("pitchend", function (e) { if (e.originalEvent && map.getZoom() >= TILT_IN) leant = true; });
     map.on("moveend", spin);
     map.on("mousedown", stopSpin);
     map.on("touchstart", stopSpin);
@@ -181,18 +244,18 @@ export default function MapPanel(props) {
     map.on("load", function () {
       // USGS geologic provinces: real outlines, but coarser than basins. Several basins can share one.
       map.addSource("provinces", { type: "geojson", data: "/provinces.geojson", promoteId: "code", attribution: "Provinces: USGS OFR 97-470A" });
-      map.addLayer({ id: "prov-fill", type: "fill", source: "provinces", paint: {
+      map.addLayer({ id: "prov-fill", type: "fill", source: "provinces", maxzoom: FADE[1], paint: {
         "fill-color": ["case", ["boolean", ["feature-state", "sel"], false], "#fbbf24", "#2dd4bf"],
         "fill-opacity": ["case", ["boolean", ["feature-state", "sel"], false], 0.28, [">", ["get", "basins"], 0], 0.12, 0]
       } });
-      map.addLayer({ id: "prov-line", type: "line", source: "provinces", paint: {
+      map.addLayer({ id: "prov-line", type: "line", source: "provinces", maxzoom: 12, paint: {
         "line-color": ["case", ["boolean", ["feature-state", "sel"], false], "#fbbf24", [">", ["get", "basins"], 0], "#5eead4", "#94a3b8"],
         "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 2.5, 1],
         "line-opacity": ["case", ["boolean", ["feature-state", "sel"], false], 1, [">", ["get", "basins"], 0], 0.75, 0.3]
       } });
       var provTip = new maplibregl.Popup({ closeButton: false, closeOnClick: true, className: "geo-popup", offset: 6, maxWidth: "260px" });
       map.on("click", "prov-fill", function (e) {
-        if (map.queryRenderedFeatures(e.point, { layers: ["basins-dot"] }).length) return;
+        if (map.queryRenderedFeatures(e.point, { layers: ["basins-dot", "city-dot"] }).length) return;
         var f = e.features && e.features[0];
         if (!f) return;
         var inside = dataRef.current.filter(function (b) { return b.prov === f.properties.code; });
@@ -201,13 +264,24 @@ export default function MapPanel(props) {
         lines.push(["USGS geologic province " + f.properties.code, "#94a3b8"]);
         provTip.setLngLat(e.lngLat).setDOMContent(popupNode(f.properties.name, lines)).addTo(map);
       });
+      map.addSource("cities", { type: "geojson", data: { type: "FeatureCollection", features: CITIES.map(function (c) { return { type: "Feature", geometry: { type: "Point", coordinates: [c.lng, c.lat] }, properties: { id: c.id, name: c.name, pop: c.pop || 0 } }; }) } });
+      map.addLayer({ id: "city-dot", type: "circle", source: "cities", minzoom: 4.8, maxzoom: 10, paint: { "circle-radius": 4, "circle-color": "#f8fafc", "circle-stroke-color": "#0b1120", "circle-stroke-width": 1.5 } });
+      map.addLayer({ id: "city-label", type: "symbol", source: "cities", minzoom: 5.2, maxzoom: FADE[0], layout: { "text-field": ["get", "name"], "text-font": ["Open Sans Semibold"], "text-size": 11, "text-offset": [0.7, 0], "text-anchor": "left", "symbol-sort-key": ["-", 0, ["get", "pop"]] }, paint: { "text-color": "#f8fafc", "text-halo-color": "#0b1120", "text-halo-width": 1.5 } });
+      map.addImage("plane", planeIcon(), { pixelRatio: 2 });
+      map.addSource("planes", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({ id: "planes", type: "symbol", source: "planes", minzoom: FADE[0], layout: { "icon-image": "plane", "icon-rotate": ["get", "track"], "icon-rotation-alignment": "map", "icon-allow-overlap": true, "text-field": ["get", "label"], "text-font": ["Open Sans Semibold"], "text-size": 10.5, "text-offset": [0, 1.5], "text-anchor": "top", "text-optional": true }, paint: { "text-color": "#f8fafc", "text-halo-color": "#0b1120", "text-halo-width": 1.5 } });
+      addCityLayers(map, "prov-fill");
+      map.on("click", "city-dot", function (e) {
+        var f = e.features && e.features[0];
+        if (f && !map.queryRenderedFeatures(e.point, { layers: ["basins-dot"] }).length) onCityRef.current(f.properties.id);
+      });
       map.addSource("basins", { type: "geojson", data: basinFeatures(dataRef.current, null) });
       map.addLayer({
-        id: "basins-halo", type: "circle", source: "basins", filter: ["==", ["get", "sel"], 1],
+        id: "basins-halo", type: "circle", source: "basins", maxzoom: 12, filter: ["==", ["get", "sel"], 1],
         paint: { "circle-radius": sized(["+", ["get", "r"], 10]), "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": ["get", "color"], "circle-stroke-width": 1.5, "circle-stroke-opacity": 0.5 }
       });
       map.addLayer({
-        id: "basins-dot", type: "circle", source: "basins",
+        id: "basins-dot", type: "circle", source: "basins", maxzoom: 12,
         paint: {
           "circle-radius": sized(["case", ["==", ["get", "sel"], 1], ["+", ["get", "r"], 4], ["get", "r"]]),
           "circle-color": ["get", "color"],
@@ -217,7 +291,7 @@ export default function MapPanel(props) {
         }
       });
       map.addLayer({
-        id: "basins-label", type: "symbol", source: "basins", minzoom: 4.5,
+        id: "basins-label", type: "symbol", source: "basins", minzoom: 4.5, maxzoom: 12,
         layout: { "text-field": ["get", "name"], "text-font": ["Open Sans Semibold"], "text-size": 11, "text-offset": [0, 1.6], "text-anchor": "top" },
         paint: { "text-color": "#e2e8f0", "text-halo-color": "#0b1120", "text-halo-width": 1.5 }
       });
@@ -293,8 +367,58 @@ export default function MapPanel(props) {
     }
     spinRef.current = false;
     setSpinning(false);
-    map.flyTo({ center: [sel.lng, sel.lat], zoom: 5.5, duration: 1400, padding: { top: 0, bottom: 0, left: 0, right: mobileRef.current ? 0 : 420 } });
+    map.flyTo({ center: [sel.lng, sel.lat], zoom: 5.5, pitch: 0, bearing: 0, duration: 1400, padding: { top: 0, bottom: 0, left: 0, right: mobileRef.current ? 0 : 420 } });
   }, [ready, sel]);
+
+  // Fly to a city picked from the list, a dot or the address bar. A city reached by panning is already in view.
+  useEffect(function () {
+    var map = mapRef.current;
+    if (!ready || !map || !city || hereRef.current === city.id) return;
+    hereRef.current = city.id;
+    spinRef.current = false;
+    setSpinning(false);
+    if (dataRef.current && sel) onSelRef.current(null);
+    map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+    var far = map.getZoom() < 9;
+    map.flyTo({ center: [city.lng, city.lat], zoom: 15.3, pitch: 60, bearing: -20, duration: far ? 5500 : 4000 });
+    map.once("moveend", function () { if (hereRef.current === city.id && map.getZoom() > 15 && !calm()) orbit(map); });
+  }, [ready, city]);
+
+  useEffect(function () {
+    var map = mapRef.current;
+    if (!ready || !map) return;
+    showCity(map, modelOn);
+    map.fire("moveend");
+  }, [ready, modelOn]);
+
+  // Light from the real position of the sun, checked again each minute.
+  useEffect(function () {
+    var map = mapRef.current;
+    if (!ready || !map || !band) return undefined;
+    function set() { var c = map.getCenter(); phaseRef.current = daylight(map, lightDate(light, c.lng), c.lat, c.lng, band === 2); }
+    set();
+    var t = setInterval(set, 60000);
+    return function () { clearInterval(t); if (mapRef.current) map.setSky({ "atmosphere-blend": 0 }); };
+  }, [ready, band, light]);
+
+  // Hills and traffic only once standing in the scene.
+  useEffect(function () {
+    var map = mapRef.current;
+    if (!ready || !map || band !== 2) return undefined;
+    // The globe has no sky at the horizon. This close the two projections look the same, so the flat one is used.
+    map.setProjection({ type: "mercator" });
+    map.setTerrain({ source: "ground", exaggeration: 1 });
+    var stop = calm() ? null : startCars(map, mobileRef.current ? 120 : 320, function () { return phaseRef.current !== "day"; });
+    return function () { if (!mapRef.current) return; if (stop) stop(); map.setTerrain(null); map.setProjection({ type: globeRef.current ? "globe" : "mercator" }); };
+  }, [ready, band]);
+
+  useEffect(function () {
+    var map = mapRef.current, src = ready && map && map.getSource("planes");
+    if (!src) return;
+    src.setData({ type: "FeatureCollection", features: (planes && planes.data || []).map(function (a) {
+      return { type: "Feature", geometry: { type: "Point", coordinates: [a.lng, a.lat] }, properties: { track: a.track || 0, label: [a.flight || a.type, a.ft === 0 ? "on the ground" : a.ft ? num(a.ft) + " ft" : ""].filter(Boolean).join(" · ") } };
+    }) });
+  }, [ready, planes]);
 
   // Infrastructure overlay.
   useEffect(function () {
@@ -311,9 +435,9 @@ export default function MapPanel(props) {
       if (!known) return undefined;
     }
     map.addSource("infra", { type: "geojson", data: infraFeatures(infraLayer) });
-    map.addLayer({ id: "infra-solid", type: "line", source: "infra", filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "planned"], 0]], paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.8, 3, 1.5, 5, 2.5], "line-opacity": 0.9 } }, "basins-halo");
-    map.addLayer({ id: "infra-dash", type: "line", source: "infra", filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "planned"], 1]], paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.8, 3, 1.5, 5, 2.5], "line-opacity": 0.9, "line-dasharray": [2, 2] } }, "basins-halo");
-    map.addLayer({ id: "infra-pts", type: "circle", source: "infra", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 1.5, 1.5, 3, 3, 5, 5], "circle-color": ["get", "color"], "circle-stroke-color": "#0b1120", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.5, 5, 1.5] } }, "basins-halo");
+    map.addLayer({ id: "infra-solid", type: "line", source: "infra", maxzoom: 12, filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "planned"], 0]], paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.8, 3, 1.5, 5, 2.5], "line-opacity": 0.9 } }, "basins-halo");
+    map.addLayer({ id: "infra-dash", type: "line", source: "infra", maxzoom: 12, filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "planned"], 1]], paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.8, 3, 1.5, 5, 2.5], "line-opacity": 0.9, "line-dasharray": [2, 2] } }, "basins-halo");
+    map.addLayer({ id: "infra-pts", type: "circle", source: "infra", maxzoom: 12, filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 1.5, 1.5, 3, 3, 5, 5], "circle-color": ["get", "color"], "circle-stroke-color": "#0b1120", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.5, 5, 1.5] } }, "basins-halo");
     var tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: "geo-popup", offset: 8 });
     function over(e) {
       var f = e.features && e.features[0];
@@ -332,7 +456,10 @@ export default function MapPanel(props) {
     };
   }, [ready, infraLayer]);
 
+  // Half a slow turn. Any touch or drag stops it, because it is one ordinary camera move.
+  function orbit(map) { map.rotateTo(map.getBearing() + 170, { duration: 140000, easing: function (n) { return n; } }); }
   function toggleSpin() {
+    if (band) { var m = mapRef.current; if (m.isMoving()) m.stop(); else orbit(m); return; }
     var next = !spinRef.current;
     spinRef.current = next;
     setSpinning(next);
@@ -341,7 +468,7 @@ export default function MapPanel(props) {
   }
   function goHome() {
     var map = mapRef.current;
-    if (map) map.flyTo({ center: HOME.center, zoom: homeZoom(mobileRef.current), duration: 1400, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+    if (map) map.flyTo({ center: HOME.center, zoom: homeZoom(mobileRef.current), pitch: 0, bearing: 0, duration: 1400, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
   }
   function switchBase() {
     var map = mapRef.current;
@@ -350,6 +477,7 @@ export default function MapPanel(props) {
     map.setLayoutProperty("sat", "visibility", next === "sat" ? "visible" : "none");
     map.setLayoutProperty("topo", "visibility", next === "topo" ? "visible" : "none");
     setBase(next);
+    setSatDown(false);
     setNote("");
   }
   function switchProjection() {
@@ -365,6 +493,8 @@ export default function MapPanel(props) {
     <div style={card}>
       <style>{`
         .geo-popup .maplibregl-popup-content{background:rgba(15,23,42,.94);border:1px solid rgba(51,65,85,.6);border-radius:8px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.4);color:#e2e8f0}
+        .geo-lens{position:absolute;left:0;right:0;pointer-events:none;z-index:1;backdrop-filter:blur(3px)}
+        .geo-lens{top:0;height:22%;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
         .geo-popup .maplibregl-popup-tip{display:none}
         .maplibregl-ctrl-attrib{background:rgba(15,23,42,.7)!important;color:#94a3b8!important;font-size:9px}
         .maplibregl-ctrl-attrib a{color:#94a3b8!important}
@@ -373,6 +503,7 @@ export default function MapPanel(props) {
         <span className="g-hide" style={{ fontSize: 14, fontWeight: 600, color: "#e2e8f0" }}>Basin Map</span>
         <div className="g-mapbar" style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <button aria-pressed={showProv} onClick={function () { setShowProv(!showProv); }} style={Object.assign({}, BTN, { width: "auto", padding: "0 10px", height: 30, fontSize: 11 }, showProv ? { color: "#5eead4", borderColor: "#5eead450" } : {})}>Provinces</button>
+          <CitySelect value={city ? city.id : ""} onChange={onCityRef.current} />
           <InfraSelect value={infraLayer} onChange={setInfraLayer} />
           <span className="g-hide" style={{ fontSize: 10, whiteSpace: "nowrap", fontWeight: 600, color: "#34d399", background: "#34d39912", padding: "3px 9px", borderRadius: 6, border: "1px solid #34d39920" }}>{data.length} results</span>
         </div>
@@ -382,12 +513,15 @@ export default function MapPanel(props) {
         <div className="g-mapbtns" style={{ position: "absolute", right: 12, bottom: 44, display: "flex", flexDirection: "column", gap: 6, zIndex: 1 }}>
           <button style={BTN} title="Zoom in" onClick={function () { if (mapRef.current) mapRef.current.zoomIn(); }}>+</button>
           <button style={BTN} title="Zoom out" onClick={function () { if (mapRef.current) mapRef.current.zoomOut(); }}>{"−"}</button>
-          <button style={Object.assign({}, BTN, spinning ? { color: "#34d399", borderColor: "#34d39950" } : {})} title={spinning ? "Stop rotation" : "Rotate globe"} onClick={toggleSpin}>{"↻"}</button>
+          <button style={Object.assign({}, BTN, spinning ? { color: "#34d399", borderColor: "#34d39950" } : {})} title={band ? "Turn slowly, or stop" : spinning ? "Stop rotation" : "Rotate globe"} onClick={toggleSpin}>{"↻"}</button>
           <button style={BTN} title="Reset view" onClick={goHome}>{"⌂"}</button>
-          <button style={BTN} title={globe ? "Switch to flat map" : "Switch to globe"} onClick={switchProjection}>{globe ? "□" : "○"}</button>
+          {band > 0 && <button style={Object.assign({}, BTN, { fontSize: 9, fontWeight: 600 })} title={"Light: " + LIGHTS[light] + ". Tap to change"} onClick={function () { setLight(light === "day" ? "now" : light === "now" ? "night" : "day"); }}>{light === "now" ? "LIVE" : light.toUpperCase()}</button>}
+          {!band && <button style={BTN} title={globe ? "Switch to flat map" : "Switch to globe"} onClick={switchProjection}>{globe ? "□" : "○"}</button>}
           <button style={Object.assign({}, BTN, { fontSize: 10, fontWeight: 600 })} title="Switch basemap" onClick={switchBase}>{base === "sat" ? "TOPO" : "SAT"}</button>
         </div>
-        {note && <div style={{ position: "absolute", left: 12, top: 12, background: "rgba(15,23,42,.9)", border: "1px solid #1e293b", color: "#fbbf24", fontSize: 11, padding: "6px 10px", borderRadius: 8, zIndex: 1 }}>{note}</div>}
+        {band === 2 && !props.mobile && <div aria-hidden="true" className="geo-lens" />}
+        {city && band > 0 && <CityCard key={city.id} city={city} mobile={props.mobile} basins={props.all || data} planes={planes} onCity={onCityRef.current} onBasin={props.onSel} />}
+        {note && <div style={{ position: "absolute", left: 12, bottom: 12, background: "rgba(15,23,42,.9)", border: "1px solid #1e293b", color: "#fbbf24", fontSize: 11, padding: "6px 10px", borderRadius: 8, zIndex: 1 }}>{note}</div>}
       </div>
       <div style={{ display: "flex", gap: 16, padding: "10px 18px", borderTop: "1px solid #1a2338", flexWrap: "wrap" }}>
         {Object.keys(STATUS_CLR).map(function (s) {

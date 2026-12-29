@@ -19,6 +19,7 @@ app.get('/api/field-intel', fieldIntel.handleFieldIntel);
 app.get('/api/health', fieldIntel.handleHealth);
 
 app.use('/api', api);
+app.use('/api', require('./server/live').router);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 // Files in /assets have a content hash in their name, so they can be cached for good. A missing one must be a

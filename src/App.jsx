@@ -263,19 +263,20 @@ export default function App() {
   const [selId,setSelId]=useState(first.basin);
   const sel=useMemo(()=>BASINS.find(b=>b.id===selId)||null,[BASINS,selId]);
   const setSel=b=>setSelId(b?b.id:null);
+  const [city,setCity]=useState(first.city||null);
   const last=useRef(null);
   useEffect(()=>{
-    const url=toUrl({page,basin:sel&&sel.id,q,country:ctry,status:stat});
+    const url=toUrl({page,basin:sel&&sel.id,city,q,country:ctry,status:stat});
     const place=page+"|"+(sel?sel.id:"");
     // A new page or basin gets its own Back step. Typing in the search box does not.
     if(url!==window.location.pathname+window.location.search) window.history[last.current===null||last.current===place?"replaceState":"pushState"](null,"",url);
     last.current=place;
     document.title=sel?sel.name+" - GeoIndex":page==="dash"?"GeoIndex: Africa Basin Explorer":PAGE_META[page].title+" - GeoIndex";
-  },[page,sel,q,ctry,stat]);
+  },[page,sel,city,q,ctry,stat]);
   useEffect(()=>{
     const back=()=>{
       const u=readUrl(window.location);
-      setPage(u.page);setSelId(u.basin);
+      setPage(u.page);setSelId(u.basin);setCity(u.city||null);
       if(FILTERED.includes(u.page)){setQ(u.q);setCtry(known(COUNTRIES,u.country));setStat(known(STATUSES,u.status));}
     };
     window.addEventListener("popstate",back);
@@ -283,7 +284,7 @@ export default function App() {
   },[COUNTRIES]);
   const sig=useFieldSignals();
   const mobile=useIsMobile();
-  const go=(id)=>{setPage(id);setSel(null);window.scrollTo(0,0);};
+  const go=(id)=>{setPage(id);setSel(null);setCity(null);window.scrollTo(0,0);};
   const wl=useWatchlist();
   const [onlyWatch,setOnlyWatch]=useState(false);
 
@@ -331,7 +332,7 @@ export default function App() {
         <div className="g-body" style={S.body}>
           {page==="dash"&&<KPIs data={filtered}/>}
           {page==="dash"&&<Dashboard data={filtered} all={BASINS} sig={sig} wl={wl} onSel={setSel} onRounds={()=>go("rounds")}/>}
-          {page==="map"&&<Suspense fallback={<Loading/>}><MapPanel data={filtered} sel={sel} onSel={setSel} mobile={mobile} height={mobile?"max(300px, calc(100dvh - 318px))":"calc(100vh - 220px)"}/></Suspense>}
+          {page==="map"&&<Suspense fallback={<Loading/>}><MapPanel data={filtered} all={BASINS} city={city} onCity={setCity} sel={sel} onSel={setSel} mobile={mobile} height={mobile?"max(300px, calc(100dvh - 318px))":"calc(100vh - 220px)"}/></Suspense>}
           {page==="lib"&&<Library data={filtered} sel={sel} onSel={setSel} sig={sig} wl={wl} mobile={mobile}/>}
         </div>
         )}
