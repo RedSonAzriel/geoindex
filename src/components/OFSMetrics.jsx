@@ -1,10 +1,11 @@
 import { useState, useMemo } from "react";
-import { OFS_WELLS, OFS_SPENDING, OFS_CATEGORIES } from "../data/ofsMetrics";
+import { OFS_WELLS } from "../data/ofsMetrics";
+import { PROJECTS } from "../data/projects";
 import WellResults from "./WellResults";
 import TanzaniaBlock2 from "./TanzaniaBlock2";
 import RovumaDiscoveries from "./RovumaDiscoveries";
 
-var CAT_CLR = { Drilling: "#34d399", Seismic: "#60a5fa", Development: "#fbbf24", Facilities: "#a78bfa" };
+var STAGE_CLR = { "Being built": "#34d399", "Not approved": "#fbbf24" };
 
 function uniqSorted(list) {
   var seen = {};
@@ -13,11 +14,6 @@ function uniqSorted(list) {
     if (!seen[list[i]]) { seen[list[i]] = true; out.push(list[i]); }
   }
   return out.sort();
-}
-
-function fmtMoney(n) {
-  if (n >= 1000) return "$" + (n / 1000).toFixed(1) + "B";
-  return "$" + Math.round(n) + "M";
 }
 
 var ST = {
@@ -29,64 +25,13 @@ var ST = {
   kpi: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: "14px 16px" },
   kpiLabel: { fontSize: 11, color: "#475569", fontWeight: 600, letterSpacing: ".04em", textTransform: "uppercase" },
   kpiVal: { fontSize: 24, fontWeight: 700, color: "#e2e8f0", marginTop: 4 },
-  row2: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 16 },
   card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: "14px 16px" },
   cardTitle: { fontSize: 13, fontWeight: 600, color: "#e2e8f0", marginBottom: 12 },
   empty: { padding: 20, textAlign: "center", color: "#475569", fontSize: 12 },
   th: { textAlign: "left", fontSize: 10, color: "#475569", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", padding: "8px 10px", borderBottom: "1px solid #1a2338", whiteSpace: "nowrap" },
   td: { padding: "9px 10px", borderBottom: "1px solid #111a2c", fontSize: 12, color: "#cbd5e1", whiteSpace: "nowrap" },
-  legendRow: { display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: "#94a3b8", marginBottom: 6 },
   dot: { width: 9, height: 9, borderRadius: 3, display: "inline-block" }
 };
-
-function Donut(props) {
-  var parts = props.parts;
-  var total = 0;
-  var i;
-  for (i = 0; i < parts.length; i++) total += parts[i].value;
-  var R = 50;
-  var C = 2 * Math.PI * R;
-  var offset = 0;
-  var arcs = [];
-  for (i = 0; i < parts.length; i++) {
-    var len = total > 0 ? (parts[i].value / total) * C : 0;
-    arcs.push(
-      <circle
-        key={parts[i].label}
-        cx="70" cy="70" r={R}
-        fill="none"
-        stroke={parts[i].color}
-        strokeWidth="18"
-        strokeDasharray={len + " " + (C - len)}
-        strokeDashoffset={-offset}
-      />
-    );
-    offset += len;
-  }
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
-      <svg width="140" height="140" viewBox="0 0 140 140">
-        <g transform="rotate(-90 70 70)">
-          <circle cx="70" cy="70" r={R} fill="none" stroke="#1a2338" strokeWidth="18" />
-          {arcs}
-        </g>
-        <text x="70" y="66" textAnchor="middle" fill="#e2e8f0" fontSize="16" fontWeight="700">{fmtMoney(total)}</text>
-        <text x="70" y="82" textAnchor="middle" fill="#475569" fontSize="9">total spend</text>
-      </svg>
-      <div>
-        {parts.map(function (p) {
-          return (
-            <div key={p.label} style={ST.legendRow}>
-              <span style={{ width: 9, height: 9, borderRadius: 3, display: "inline-block", background: p.color }}></span>
-              <span>{p.label}</span>
-              <span style={{ color: "#e2e8f0", fontWeight: 600, marginLeft: 6 }}>{fmtMoney(p.value)}</span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 export default function OFSMetrics() {
   var cS = useState("All");
@@ -97,10 +42,10 @@ export default function OFSMetrics() {
   var setYear = yS[1];
 
   var countries = useMemo(function () {
-    return uniqSorted(OFS_WELLS.map(function (w) { return w.country; }).concat(OFS_SPENDING.map(function (s) { return s.country; })));
+    return uniqSorted(OFS_WELLS.map(function (w) { return w.country; }).concat(PROJECTS.map(function (p) { return p.country; })));
   }, []);
   var years = useMemo(function () {
-    return uniqSorted(OFS_WELLS.map(function (w) { return w.year; }).concat(OFS_SPENDING.map(function (s) { return s.year; })));
+    return uniqSorted(OFS_WELLS.map(function (w) { return w.year; }));
   }, []);
 
   var wells = useMemo(function () {
@@ -109,43 +54,19 @@ export default function OFSMetrics() {
     }).sort(function (a, b) { return b.year - a.year; });
   }, [country, year]);
 
-  var spend = useMemo(function () {
-    return OFS_SPENDING.filter(function (s) {
-      return (country === "All" || s.country === country) && (year === "All" || String(s.year) === year);
-    });
-  }, [country, year]);
-
-  var totals = useMemo(function () {
-    var byCat = {};
-    var byParent = {};
-    var total = 0;
-    var i;
-    for (i = 0; i < spend.length; i++) {
-      var s = spend[i];
-      total += s.usd_m;
-      byCat[s.category] = (byCat[s.category] || 0) + s.usd_m;
-      if (!byParent[s.parent]) byParent[s.parent] = { total: 0, cats: {} };
-      byParent[s.parent].total += s.usd_m;
-      byParent[s.parent].cats[s.category] = (byParent[s.parent].cats[s.category] || 0) + s.usd_m;
-    }
-    var parents = Object.keys(byParent).sort(function (a, b) { return byParent[b].total - byParent[a].total; });
-    return { total: total, byCat: byCat, byParent: byParent, parents: parents };
-  }, [spend]);
-
   var operators = uniqSorted(wells.map(function (w) { return w.operator; })).length;
-  var maxParent = totals.parents.length ? totals.byParent[totals.parents[0]].total : 0;
-
-  var parts = [];
-  for (var i = 0; i < OFS_CATEGORIES.length; i++) {
-    var c = OFS_CATEGORIES[i];
-    if (totals.byCat[c]) parts.push({ label: c, value: totals.byCat[c], color: CAT_CLR[c] });
-  }
+  var projects = PROJECTS.filter(function (p) { return country === "All" || p.country === country; });
+  var priced = projects.filter(function (p) { return p.capex; }).sort(function (a, b) { return b.capex - a.capex; });
+  var unpriced = projects.filter(function (p) { return !p.capex; });
+  var most = priced.length ? priced[0].capex : 1;
+  var total = function (stage) { return priced.reduce(function (t, p) { return t + (p.stage === stage ? p.capex : 0); }, 0); };
+  var money = function (v) { return v ? "$" + v.toFixed(1) + "bn" : "–"; };
 
   return (
     <div style={ST.wrap}>
       <div style={ST.banner}>
         Well names, operators and years come from widely reported discoveries (verify before relying on them).
-        Spending figures are placeholders for layout and testing and are not actual spend records.
+        Project costs are announced or reported figures, each with its source.
       </div>
 
       <div style={ST.filters}>
@@ -162,37 +83,25 @@ export default function OFSMetrics() {
       <div className="g-kpis" style={ST.kpis}>
         <div style={ST.kpi}><div style={ST.kpiLabel}>Wells</div><div style={ST.kpiVal}>{wells.length}</div></div>
         <div style={ST.kpi}><div style={ST.kpiLabel}>Operators</div><div style={ST.kpiVal}>{operators}</div></div>
-        <div style={ST.kpi}><div style={ST.kpiLabel}>Total spend</div><div style={ST.kpiVal}>{fmtMoney(totals.total)}</div></div>
-        <div style={ST.kpi}><div style={ST.kpiLabel}>Spend records</div><div style={ST.kpiVal}>{spend.length}</div></div>
+        <div style={ST.kpi}><div style={ST.kpiLabel}>Cost, being built</div><div style={ST.kpiVal}>{money(total("Being built"))}</div></div>
+        <div style={ST.kpi}><div style={ST.kpiLabel}>Cost, not approved</div><div style={ST.kpiVal}>{money(total("Not approved"))}</div></div>
       </div>
 
-      <div className="g-cards" style={ST.row2}>
-        <div style={ST.card}>
-          <div style={ST.cardTitle}>Spend by category</div>
-          {parts.length === 0 ? <div style={ST.empty}>No spend records for this filter.</div> : <Donut parts={parts} />}
-        </div>
-        <div style={ST.card}>
-          <div style={ST.cardTitle}>Spend by parent company</div>
-          {totals.parents.length === 0 && <div style={ST.empty}>No spend records for this filter.</div>}
-          {totals.parents.map(function (p) {
-            var rec = totals.byParent[p];
-            return (
-              <div key={p} style={{ marginBottom: 12 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
-                  <span style={{ color: "#cbd5e1" }}>{p}</span>
-                  <span style={{ color: "#e2e8f0", fontWeight: 600 }}>{fmtMoney(rec.total)}</span>
-                </div>
-                <div style={{ display: "flex", height: 10, background: "#1a2338", borderRadius: 5, overflow: "hidden", width: (maxParent ? (rec.total / maxParent) * 100 : 0) + "%" }}>
-                  {OFS_CATEGORIES.map(function (c) {
-                    var v = rec.cats[c] || 0;
-                    if (!v) return null;
-                    return <div key={c} title={c + ": " + fmtMoney(v)} style={{ width: (v / rec.total) * 100 + "%", background: CAT_CLR[c] }}></div>;
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+      <div style={ST.card}>
+        <div style={ST.cardTitle}>What the large projects cost to build</div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", marginBottom: 12 }}>{Object.keys(STAGE_CLR).map(function (k) { return <span key={k} style={{ fontSize: 12, color: "#94a3b8" }}><i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 2, background: STAGE_CLR[k], marginRight: 6 }} />{k}</span>; })}</div>
+        {projects.length === 0 && <div style={ST.empty}>No large projects tracked in {country}. The Lab's Development plans tab covers Kenya's Lokichar project.</div>}
+        {priced.map(function (p) {
+          return (
+            <div key={p.id} style={{ marginBottom: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 13, marginBottom: 4 }}><span style={{ color: "#cbd5e1" }}>{p.name}, {p.country}</span><b style={{ color: "#e2e8f0", whiteSpace: "nowrap" }}>${p.capex}bn</b></div>
+              <div style={{ height: 10, borderRadius: 5, width: (p.capex / most) * 100 + "%", background: STAGE_CLR[p.stage] }}></div>
+              <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 5, lineHeight: 1.5 }}>{p.note} <a href={(p.sources.find(function (q) { return /cost/i.test(q[0]); }) || p.sources[0])[1]} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>Cost source</a></div>
+            </div>
+          );
+        })}
+        {unpriced.length > 0 && <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5 }}>No published cost: {unpriced.map(function (p) { return p.name; }).join("; ")}.</div>}
+        <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5, marginTop: 8 }}>These are totals to build, not money already spent. The year filter applies to wells only. Yearly spending by company is not published for these countries in a form we can check, so none is shown.</div>
       </div>
 
       <div style={ST.card}>

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { BASINS } from "../src/data/basins.js";
 import { FIELD_NOTES } from "../src/data/fieldNotes.js";
-import { OFS_WELLS, OFS_SPENDING } from "../src/data/ofsMetrics.js";
+import { OFS_WELLS } from "../src/data/ofsMetrics.js";
 import { wellRecords } from "./wells.mjs";
 
 const db = createRequire(import.meta.url)("../server/db.js");
@@ -56,15 +56,12 @@ try {
     for (const w of OFS_WELLS) {
       await upsert(c, "ofs_wells", ["id"], { id: w.id, name: w.name, country: w.country, basin_id: basinId(w.basin), basin_label: w.basin, operator: w.operator, year: w.year, well_type: w.type, result: w.result });
     }
-    for (const s of OFS_SPENDING) {
-      await upsert(c, "ofs_spending", ["id"], { id: s.id, country: s.country, year: s.year, category: s.category, parent_company: s.parent, usd_m: s.usd_m, is_placeholder: true });
-    }
     await c.query("DELETE FROM well_records");
     for (const w of wellRecords()) await upsert(c, "well_records", ["dataset", "name"], { ...w, data: JSON.stringify(w.data) });
     await prune(c, "basins", BASINS.map((b) => b.id));
     await prune(c, "field_notes", FIELD_NOTES.map((n) => n.id), "NOT is_live");
     await prune(c, "ofs_wells", OFS_WELLS.map((w) => w.id));
-    await prune(c, "ofs_spending", OFS_SPENDING.map((s) => s.id));
+    await c.query("DELETE FROM ofs_spending WHERE is_placeholder"); // invented figures from an early version
   });
   console.log(`[db] ready: ${BASINS.length} basins, ${wellRecords().length} well records, ${FIELD_NOTES.length} notes`);
 } catch (e) {

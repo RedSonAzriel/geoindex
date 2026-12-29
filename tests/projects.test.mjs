@@ -53,3 +53,9 @@ test("a delay moves output without changing it, and a pipeline tariff raises the
   near(sum(a), sum(b), 0.001); assert.ok(a[2] > 0 && b[4] === 0 && b[5] > 0);
   const u = get("albert"); near(P.assess(u, v).breakEven - P.assess({ ...u, transport: 0 }, v).breakEven, 12.77, 0.1);
 });
+
+test("invented spending figures are gone from the page, the data and the database setup", async () => {
+  const { readFileSync } = await import("node:fs"), read = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
+  for (const f of ["src/data/ofsMetrics.js", "src/components/OFSMetrics.jsx"]) assert.ok(!/OFS_SPENDING|usd_m/.test(read(f)), f);
+  assert.match(read("db/setup.mjs"), /DELETE FROM ofs_spending WHERE is_placeholder/);
+});

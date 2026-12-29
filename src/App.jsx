@@ -53,7 +53,7 @@ const PAGE_META = {
   lib:{title:"Data Library",crumb:"Reference data \u00B7 All Africa"},
   rounds:{title:"Licensing Rounds",crumb:"Bid deadlines \u00B7 All Africa"},
   notes:{title:"Field Notes",crumb:"Curated E&P news \u00B7 All Africa"},
-  ofs:{title:"OFS Metrics",crumb:"Wells and spending \u00B7 All Africa"},
+  ofs:{title:"OFS Metrics",crumb:"Wells and project costs \u00B7 All Africa"},
   sources:{title:"Data & Sources",crumb:"Provenance and limits \u00B7 every dataset in GeoIndex"},
   fore:{title:"Forecasts",crumb:"Monte Carlo volumetrics"},
   lab:{title:"Lab",crumb:"Work in progress"}

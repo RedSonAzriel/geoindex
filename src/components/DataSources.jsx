@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { BASINS } from "../data/basins";
 import { INFRA } from "../data/infrastructure";
 import { ROUNDS } from "../data/rounds";
+import { PROJECTS } from "../data/projects";
 
 // Counts are computed, so this page cannot drift from the data.
 function nEst(k) { return BASINS.filter(function (b) { return b.est === k; }).length; }
@@ -106,12 +107,12 @@ var DATASETS = [
     caveat: "Not measured data. Outputs are screening ranges, not reserves. Inputs should be replaced with analog and well data as it is collected."
   },
   {
-    name: "OFS spending",
-    status: "Placeholder",
-    records: "18 records",
-    where: "OFS Metrics",
-    origin: "Illustrative figures to demonstrate the charts.",
-    caveat: "Not real data. Do not use for any decision."
+    name: "Large project costs",
+    status: "Reference",
+    records: PROJECTS.length + " projects, " + PROJECTS.filter(function (p) { return p.capex; }).length + " with a published cost",
+    where: "OFS Metrics, Lab (Development plans)",
+    origin: "Operator and government announcements and trade press, linked on each project.",
+    caveat: "Announced building costs, not money spent. African projects often end up costing more. Costs nobody has published are left blank."
   },
   {
     name: "Infrastructure layers",
