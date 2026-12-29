@@ -7,6 +7,7 @@ import { lokichar } from "../forecast/scenarios";
 import { yearly } from "../forecast/devplan";
 import { LOKICHAR as L } from "../data/lokicharPlan";
 import { basinPath } from "../route";
+import GovernmentShare from "./GovernmentShare";
 
 var FIRST = 2026, LAST = 2045, YEARS = Array.from({ length: LAST - FIRST + 1 }, function (_, i) { return FIRST + i; });
 var OIL_CLR = { lokichar: "#34d399", albert: "#60a5fa", kaminho: "#fbbf24", bonga_north: "#f472b6", venus: "#a78bfa" };
@@ -63,8 +64,9 @@ export default function AfricaProjects() {
             <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>{p.sources.map(function (q, i) { return <span key={q[1] + i}>{i > 0 ? " · " : "Sources: "}<a href={q[1]} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{q[0]}</a></span>; })} · <a href={basinPath(p.basin)} style={{ color: "#60a5fa" }}>Open the basin</a></p>
           </div>;
         })()}
-        <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Select a project for its details and sources. "Price needed" is the price that just earns the discount rate, before royalties, profit shares and taxes, so a company needs more. "Most it could cost" is the largest building bill that still earns it at your price. Green means your price is enough.</p>
+        <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Select a project for its details and sources. "Price needed" is the price that just earns the discount rate, before royalties, profit shares and taxes, so a company needs more (see the next section). "Most it could cost" is the largest building bill that still earns it at your price. Green means your price is enough.</p>
       </section>
+      <GovernmentShare rows={rows} v={v} />
       <section style={ST.card}>
         <h2 style={ST.h}>Your assumptions</h2>
         <Slide label="Oil price" show={"$" + v.oilPrice + " a barrel"} min={30} max={120} step={1} value={v.oilPrice} set={set("oilPrice")} />

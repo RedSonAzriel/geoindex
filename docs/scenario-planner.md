@@ -62,8 +62,26 @@ Code: `src/data/projects.js` (announced figures with a source each), `src/foreca
 - **Published:** output, barrels, cost, start date and the Uganda pipeline tariff. Where nothing was found the value is null, the page says "not published", and nothing is worked out from it.
 - **Our assumptions, adjustable:** oil $60 and LNG $9 per MMBtu, running costs of $12 a barrel and $2.5 per MMBtu, 10% discount rate, 12% yearly fall after the peak.
 - **Our assumptions, fixed:** four years of building with equal spending, 40% then 80% of full output in the first two years, 25 years of LNG at full output, 52 MMBtu a tonne.
-- **Before tax:** results are before royalties, profit shares and taxes, because terms differ by contract and most are not public. A company needs a higher price than the one shown.
+- **Before tax:** the comparison table is before royalties, profit shares and taxes. "Who gets the money" adds them for the six projects with a published cost and usable terms.
 - **Not used:** Bonga South West cost (reports run from $8 billion to $20 billion).
+
+## Who gets the money
+
+Code: `src/data/terms.js` (terms and sources), `src/forecast/terms.js` (maths), `src/components/GovernmentShare.jsx`.
+
+Each year: royalty comes off first; costs are repaid up to the contract's limit and the rest wait; what is left is profit oil or gas, shared by the contract's rule; companies then pay income tax.
+
+| Project | Terms | Profit shared by | How close |
+|---|---|---|---|
+| Lake Albert | Area 1 contract, 2012 | daily output | signed, but all output is run through one contract |
+| Kaminho | Block 20/11 contract, 2012 | companies' return so far | later changes unknown |
+| Bonga North | terms for the 2025 licensing round | output so far | stand-in; the real contract is secret |
+| Mozambique LNG | Area 1 contract, 2006 | income so far over spending so far | signed |
+| Coral North, Rovuma LNG | Area 4 contract, 2006 | income so far over spending so far | signed |
+
+**Check.** The Centre for Democracy and Development (August 2026) publishes totals for Coral South at $12: revenue $39.97 billion, royalty $0.80 billion, profit gas $1.88 billion, tax $1.35 billion. Our method on its inputs, with 2022 to 2025 output estimated and running costs rising 3% a year, gives $0.77, $1.84 and $1.48 billion, and the first step up in the state's share in the same year, 2034. The 3% is our reading of why the study's tax falls away; it does not state it. With flat running costs our total is 48% higher than the study's, so late tax depends heavily on costs.
+
+Uganda and Angola tax the companies' share of profit oil. Mozambique and Nigeria tax income less costs, with building costs deducted over four years and one year. Losses carry forward without a time limit (Mozambique allows six or seven years), which favours the companies. Nigeria's 4% development levy and other small levies are left out.
 
 # Basin stages
 
