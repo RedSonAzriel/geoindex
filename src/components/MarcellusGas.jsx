@@ -33,11 +33,11 @@ export default function MarcellusGas() {
   var ok = !isNaN(p.lat) && !isNaN(p.lon);
   var r = useMemo(function () {
     if (!wells || !ok) return null; var q = M.toXY(d, p.lat, p.lon);
-    return { near: M.nearest(wells, q[0], q[1], 8), f: M.forecast(wells, q[0], q[1], { length: len }), depth: M.local(wells, q[0], q[1], "depth"), thick: M.local(wells, q[0], q[1], "thick") };
+    return { near: M.nearest(wells, q[0], q[1], 8).filter(function (w) { return w.miles <= 25; }), f: M.forecast(wells, q[0], q[1], { length: len }), depth: M.local(wells, q[0], q[1], "depth"), thick: M.local(wells, q[0], q[1], "thick") };
   }, [wells, p, len]);
   if (es[0]) return <p style={ST.p}>The Marcellus well data could not be loaded. Reload the page to try again.</p>;
   if (!wells) return <p style={ST.p}>Loading 16,961 Marcellus wells.</p>;
-  var f = r && r.f, foot = f && f.way === "foot", guess = r && r.depth && r.depth.states.indexOf("PA") >= 0;
+  var f = r && r.f, ages = f ? f.near.map(function (w) { return (M.NOW - w.first) / 12; }).sort(function (a, b) { return a - b; }) : [], old = f ? ages[10] : 0, foot = f && f.way === "foot", guess = r && r.depth && r.depth.states.indexOf("PA") >= 0;
   return (
     <div style={{ display: "grid", gridTemplateColumns: COLS, gap: 16, alignItems: "start" }}>
       <section style={Object.assign({}, ST.card, { gridColumn: "1 / -1" })}>
@@ -52,10 +52,10 @@ export default function MarcellusGas() {
         <Grid><Num label="Latitude" value={p.lat} set={function (x) { ps[1]({ lat: x, lon: p.lon }); }} /><Num label="Longitude" value={p.lon} set={function (x) { ps[1]({ lat: p.lat, lon: x }); }} /></Grid>
         {foot && <Slide label="Horizontal length" show={n0(len) + " ft"} min={4000} max={20000} step={500} value={len} set={ls[1]} />}
         {!ok ? <p style={ST.p}>Enter a latitude and a longitude.</p> : !f ? <p style={Object.assign({}, ST.p, { color: "#fbbf24" })}>Too few Marcellus wells with a full year of gas near this point for a forecast.</p> : <>
-          <Row k="Expected gas in the first year" c="#34d399">{bcf(f.gas)} billion cubic feet</Row>
+          <Row k="Forecast gas in the first year" c="#34d399">{bcf(f.gas)} billion cubic feet</Row>
           <Row k="Likely range (8 wells in 10)">{bcf(f.low)} to {bcf(f.high)}</Row>
           <Row k="First five years, at the usual decline">about {bcf(f.gas * 2.6)}</Row>
-          <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>{foot ? "Based on gas per foot in the 20 nearest wells with a public horizontal length." : "Based on gas per well in the 20 nearest wells. Pennsylvania does not publish horizontal length in this file, so the length cannot be set here and the range is wider."} Newer wells have been getting better, so older neighbours are scaled up by {foot ? 3 : 8}% for each year of age.</p>
+          <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>{foot ? "Based on gas per foot in the 20 nearest wells with a public horizontal length." : "Based on gas per well in the 20 nearest wells. Pennsylvania does not publish horizontal length in this file, so the length cannot be set here and the range is wider."} Newer wells have been getting better, so older neighbours are scaled up by {foot ? 3 : 8}% for each year of age, up to seven years. The forecast is a little cautious: in tests the middle well made about 12% more.{old > 7 ? " The wells here are old: half started more than " + Math.floor(old) + " years ago, so treat this one as weak." : ""}</p>
         </>}
         {r && r.depth && <Row k="Depth of the Marcellus">{guess ? "roughly " : "about "}{n0(Math.round(r.depth.value / 50) * 50)} ft</Row>}
         {r && r.thick && <Row k="Gross thickness on the federal map">about {n0(Math.round(r.thick.value / 25) * 25)} ft</Row>}
@@ -64,16 +64,17 @@ export default function MarcellusGas() {
 
       <section style={ST.card}>
         <h2 style={ST.h}>Nearest wells</h2>
+        {r && !r.near.length && <p style={ST.p}>No Marcellus wells within 25 miles.</p>}
         {r && r.near.map(function (w) { var u = M.wellUrl(w), t = M.apiLabel(w); return <Row key={t} k={<>{u ? <a href={u} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{t}</a> : t}{", " + (w.op || "operator not listed")}<br /><span style={ST.dim}>{w.first === null ? "No dates in the public file" : "On since " + monthLabel(w.first) + (w.st === "PA" && w.first < 60 ? " or a little later" : "")}{w.len ? ", " + n0(w.len) + " ft horizontal" : ""}</span></>}>{w.miles.toFixed(1)} mi<br /><span style={ST.dim}>{w.gas ? bcf(w.gas) + " bcf year one" : "no first-year figure"}</span></Row>; })}
         <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>Distances are between surface locations; a horizontal can run three miles or more from there. West Virginia well numbers open the state survey's record, with any scanned logs.</p>
       </section>
 
       <section style={ST.card}>
         <h2 style={ST.h}>How far to trust the forecast</h2>
-        <Row k="Where horizontal length is public">typically off by 20%</Row>
+        <Row k="Where horizontal length is public">typically off by 21%</Row>
         <Row k="Where it is not">typically off by 33%</Row>
-        <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Tested by standing at January of 2019, 2021 and 2023, using only wells with a full year on record by then, and forecasting the wells that started in the next two years: 1,311 wells with a length and 3,241 without. Forecasts added up to 12% to 16% less gas than the wells made, because newer wells beat the trend. The yearly scaling was chosen on the same years, so expect a little worse on new ones. Gas only: no price, cost or pipeline limits.</p>
-        <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>The five-year figure uses 7,995 older wells: their first five years made 2.6 times the first year in the middle case, and 2.1 to 3.5 times for eight in ten.</p>
+        <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Tested by standing at January of 2019, 2021 and 2023, using only wells with a full year on record by then, and forecasting the wells that started in the next two years: 1,314 wells with a length and 3,241 without. Forecasts added up to 14% to 16% less gas than the wells made, because newer wells beat the trend. The yearly scaling was chosen on the same years, so expect a little worse on new ones. Gas only: no price, cost or pipeline limits.</p>
+        <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>The five-year figure uses 7,997 older wells: their first five years made 2.6 times the first year in the middle case, and 2.1 to 3.5 times for eight in ten.</p>
       </section>
 
       <section style={ST.card}>

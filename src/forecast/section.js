@@ -37,6 +37,23 @@ export function zoneAt(tops, depth, order = LAYERS) {
   return z;
 }
 
+// The same in words, honest about the map: every layer the depth could be in once the map's typical miss is allowed for,
+// and "or deeper" where the next layer down is not mapped at this spot.
+export function zoneText(tops, depth, d) {
+  const order = layersOf(d), miss = (n) => (d.miss ? d.miss[n][0] : 50), known = order.filter((n) => tops[n]);
+  if (!known.length) return "No layer map here";
+  const can = [];
+  if (depth < tops[known[0]] + miss(known[0])) can.push("above the " + known[0]);
+  known.forEach((n, i) => {
+    const next = known[i + 1], from = tops[n] - miss(n), to = next ? tops[next] + miss(next) : Infinity;
+    if (depth < from || depth >= to) return;
+    const gap = order.indexOf(n) + 1 < order.length && order[order.indexOf(n) + 1] !== next;
+    can.push(n + (gap ? " or a layer under it" : ""));
+  });
+  const t = can.length > 1 ? can.slice(0, -1).join(", ") + " or " + can[can.length - 1] : can[0];
+  return t[0].toUpperCase() + t.slice(1) + (can.length > 1 ? " (within map error)" : "");
+}
+
 const wellAt = (d, i) => { const w = d.wells; return { x1: w[i] / 100, y1: w[i + 1] / 100, x2: w[i + 2] / 100, y2: w[i + 3] / 100, tvd: w[i + 4] * 10, month: w[i + 5], oil: w[i + 6] / 10, api: w[i + 7], gas: d.per > 8 ? w[i + 8] / 10 : 0 }; };
 const per = (d) => d.per || 8;
 

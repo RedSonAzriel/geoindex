@@ -30,16 +30,16 @@ function Section(props) {
     var pts = line.filter(function (p) { return p.tops[n]; }); if (pts.length < 2) return null;
     var under = function (p) { for (var j = i + 1; j < names.length; j++) if (p.tops[names[j]]) return p.tops[names[j]]; return d1; };
     var mid = pts[1], y1 = Y(clamp(mid.tops[n])), y2 = Y(clamp(under(mid)));
-    return { n: n, c: FILL[i % FILL.length], d: "M" + pts.map(function (p) { return X(p.at) + " " + Y(clamp(p.tops[n])); }).join("L") + "L" + pts.slice().reverse().map(function (p) { return X(p.at) + " " + Y(clamp(under(p))); }).join("L") + "Z", y: Math.min(y1 + 15, y2 - 3), show: y2 - y1 > 14 };
+    return { n: n, c: FILL[i % FILL.length], d: "M" + pts.map(function (p) { return X(p.at) + " " + Y(clamp(p.tops[n])); }).join("L") + "L" + pts.slice().reverse().map(function (p) { return X(p.at) + " " + Y(clamp(under(p))); }).join("L") + "Z", y: Math.min(y1 + 15, y2 - 3), show: y2 - y1 > 14, gap: i + 1 < names.length && !mid.tops[names[i + 1]] };
   }).filter(Boolean);
   var exag = ((H - t - b) / (d1 - d0)) / ((W - l - 6) / (2 * half));
   return (
     <div ref={box}>
       <svg viewBox={"0 0 " + W + " " + H} role="img" aria-label={"Cross-section with " + r.wells.length + " horizontal wells. Select a point to place the planned well."} style={{ width: "100%", height: "auto", display: "block", cursor: "crosshair" }}
         onClick={function (e) { var q = e.currentTarget.getBoundingClientRect(), z = W / q.width, x = (e.clientX - q.left) * z, y = (e.clientY - q.top) * z; if (x < l || y > H - b) return; props.place(Math.round(((x - l) / (W - l - 6) * 2 - 1) * half / 10) * 10, Math.round((d0 + (y - t) / (H - t - b) * (d1 - d0)) / 10) * 10); }}>
-        {bands.map(function (q) { return <path key={q.n} d={q.d} fill={q.c} stroke="#94a3b8" strokeOpacity=".35" />; })}
+        {bands.map(function (q) { return <path key={q.n} d={q.d} fill={q.c} fillOpacity={q.gap ? 0.4 : 1} stroke="#94a3b8" strokeOpacity=".35" />; })}
         {ticks.map(function (d) { return <g key={d}><line x1={l - 4} x2={l} y1={Y(d)} y2={Y(d)} stroke="#94a3b8" /><text x={l - 7} y={Y(d) + 4} textAnchor="end" fontSize="12" fill="#94a3b8">{n0(d)}</text></g>; })}
-        {bands.map(function (q) { return q.show ? <text key={q.n} x={l + 6} y={q.y} fontSize="12" fontWeight="600" fill="#e2e8f0">{q.n}</text> : null; })}
+        {bands.map(function (q) { return q.show ? <text key={q.n} x={l + 6} y={q.y} fontSize="12" fontWeight="600" fill="#e2e8f0">{q.n + (q.gap ? " or deeper" : "")}</text> : null; })}
         {r.wells.map(function (w, i) { return <circle key={i} cx={X(w.at)} cy={Y(w.tvd)} r={W < 500 ? 4 : 5} fill={ageOf(w.month)[1]} stroke="#080e1a" strokeWidth="1.5"><title>{S.monthLabel(w.month) + ", " + n0(w.tvd) + (props.sea ? " ft below sea level" : " ft deep") + (first(w) ? ", " + first(w) : "")}</title></circle>; })}
         <circle cx={X(props.at)} cy={Y(clamp(props.depth))} r="8" fill="none" stroke="#34d399" strokeWidth="3" /><circle cx={X(props.at)} cy={Y(clamp(props.depth))} r="2.5" fill="#34d399" />
         {[-half, 0, half].map(function (s, i) { return <text key={i} x={X(s)} y={H - 18} textAnchor={["start", "middle", "end"][i]} fontSize="12" fill="#94a3b8">{i === 1 ? "middle" : n0(Math.abs(s)) + " ft " + (i ? "east" : "west")}</text>; })}
@@ -74,7 +74,7 @@ export default function CrossSection() {
   if (!d) return <section style={ST.card}>{pick}<p style={ST.p}>Loading the wells.</p></section>;
   var names = S.layersOf(d), sea = !!d.sea, below = sea ? "below sea level" : "deep", mids = r || { line: [], wells: [], direction: 0 };
   var mid = mids.line.reduce(function (x, q) { return Math.abs(q.at - w.at) < Math.abs(x.at - w.at) ? q : x; }, mids.line[0] || { at: 0, tops: {} }), layers = mids.line.some(function (q) { return names.some(function (n) { return q.tops[n]; }); });
-  var near = S.neighbours(mids.wells, w.at, w.depth), close = near.filter(function (q) { return q.gap < 330; }).length, zone = S.zoneAt(mid.tops, w.depth, names), has = {};
+  var near = S.neighbours(mids.wells, w.at, w.depth), close = near.filter(function (q) { return q.gap < 330; }).length, zone = S.zoneText(mid.tops, w.depth, d), has = {};
   if (g && !g.failed) { var want = {}; near.slice(0, 6).forEach(function (q) { want[q.api] = 1; }); for (var i = 2; i < g.wells.length; i += 3) if (want[g.wells[i]]) has[g.wells[i]] = 1; }
   function go(lat, lon) {
     ps[1]({ lat: lat, lon: lon }); if (isNaN(lat) || isNaN(lon)) return;
@@ -97,17 +97,18 @@ export default function CrossSection() {
         <Slide label="Miles each side" show={half + (half === 1 ? " mile" : " miles")} min={0.5} max={3} step={0.5} value={half} set={function (x) { hs[1](x); ws[1]({ at: Math.max(-x * 5280, Math.min(x * 5280, w.at)), depth: w.depth }); }} />
         <Slide label="Planned well, feet east or west of the middle" show={w.at === 0 ? "middle" : n0(Math.abs(w.at)) + (w.at > 0 ? " east" : " west")} min={-half * 5280} max={half * 5280} step={10} value={w.at} set={function (x) { ws[1]({ at: x, depth: w.depth }); }} />
         <Slide label={"Planned well, feet " + below} show={n0(w.depth) + " ft"} min={Math.min(a.range[0], w.depth)} max={Math.max(a.range[1], w.depth)} step={10} value={w.depth} set={function (x) { ws[1]({ at: w.at, depth: x }); }} />
-        <p style={ST.dim}>The cut runs at right angles to most wells nearby, which point {Math.round(mids.direction)}° from north.</p>
+        <p style={ST.dim}>{mids.wells.length ? "The cut runs at right angles to most wells nearby, which point " + Math.round(mids.direction) + "° from north." : "The cut runs roughly east to west."}</p>
       </section>
 
       <section style={ST.card}>
         <h2 style={ST.h}>Neighbours of the planned well</h2>
-        <Row k="Layer at this depth" c="#34d399">{zone || "Above the mapped layers"}</Row>
+        <Row k="Layer at this depth" c="#34d399">{zone}</Row>
+        {d.left > 0 && <p style={Object.assign({}, ST.p, { color: "#fbbf24", margin: "8px 0" })}>{n0(d.left)} horizontal wells in this area have no usable depth or date and are not counted below. {n0(d.wells.length / d.per)} are.</p>}
         <Row k="Wells within 1,500 ft">{near.length}</Row>
         <Row k="Wells closer than 330 ft" c={close ? "#fbbf24" : null}>{close}</Row>
         {near.slice(0, 6).map(function (q, i) { var side = Math.round(q.at - w.at), up = Math.round(w.depth - q.tvd); return <Row key={i} k={<><a href={S.logUrl(q.api, a.st)} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{S.apiLabel(q.api, a.st)}</a>{", completed " + S.monthLabel(q.month) + (first(q) ? ", " + first(q) : "") + (has[q.api] ? ", scanned log on file" : "")}</>}>{n0(q.gap)} ft away{" (" + n0(Math.abs(side)) + " ft " + (side >= 0 ? "east" : "west") + ", " + n0(Math.abs(up)) + " ft " + (up >= 0 ? "above" : "below") + ")"}</Row>; })}
         {near.length > 6 && <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>Closest six shown.</p>}
-        <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>The number starting {a.st === "WV" ? 47 : 42} is the state's well number. Select it to open that well's {a.st === "WV" ? "record at the state geological survey" : "scanned logs on the Railroad Commission site"}. First-year figures show only where the state reports the well on its own.</p>
+        <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>The number starting {a.st === "WV" ? 47 : 42} is the state's well number. Select it to open that well's {a.st === "WV" ? "record at the state geological survey" : "scanned logs on the Railroad Commission site"}. First-year figures show only where the state reports the well on its own. {a.id === "midland" ? "" : a.st === "WV" ? "They are divided by the horizontal length." : "They are divided by the straight distance from the surface spot to the bottom of the hole, usually a little longer than the horizontal part."}</p>
       </section>
 
       <section style={ST.card}>
@@ -139,7 +140,7 @@ export default function CrossSection() {
           <Row k="Upper Spraberry, Dean, Strawn">within 34 to 39 ft</Row><Row k="Wolfcamp, Lower Spraberry">within 46 to 50 ft</Row>
           <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Typical miss on 3-mile blocks held back from the map. Layer tops come from 107,008 wells. The page shows 26,233 horizontal wells; about 640 more are left out because the state lists no depth or date for them.</p>
         </> : <>
-          {names.map(function (n) { return <Row key={n} k={n}>within {d.miss[n][0]} ft, 9 in 10 within {d.miss[n][1]} ft</Row>; })}
+          {names.map(function (n) { return <Row key={n} k={n}>half within {d.miss[n][0]} ft, 9 in 10 within {d.miss[n][1]} ft</Row>; })}
           <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>{a.st === "WV" ? "Miss at each known point when it and everything within 3 miles is hidden." : "Miss on 3-mile blocks held back from the map."} The page shows {n0(d.wells.length / d.per)} horizontal wells here. {a.st === "WV" ? "The middle half of the Marcellus wells plot between 10 ft above and 170 ft below the mapped top; the known points are sparse." : "Wells are left out when the state lists no depth or date, or a depth far from that of the wells around them. Some operators give the length of the hole instead of its depth, so a well that plots oddly deep may be wrong."}</p>
         </>}
         <p style={ST.dim}>{SRC[a.st]} Operators do not all pick a top in the same place. Well positions join the surface and bottom points with a straight line, so the true path can be off by a few hundred feet. Permits not yet drilled are not shown. Do not use this for anti-collision or spacing decisions.</p>

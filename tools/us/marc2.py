@@ -16,7 +16,8 @@ print(p.groupby(p.t0.dt.year).GAS_QUANTITY.sum()/1e9)
 r=xl.read('wvg/WVGES Marcellus Wells.xlsx'); w=r['xl/worksheets/sheet3.xml']; W=pd.DataFrame(w[2:],columns=w[1]); q=r['xl/worksheets/sheet7.xml']; Q=pd.DataFrame(q[2:],columns=q[1]); r=xl.read('wvg/WVGES Horizontal Wells.xlsx'); H=r['xl/worksheets/sheet3.xml']; H=pd.DataFrame(H[2:],columns=H[1])
 W.to_pickle('wv_marc.pkl'); H.to_pickle('wv_hz.pkl'); print(W['Well Type'].value_counts().head(3),len(W),W['API Number'].nunique()); print(Q['WELL ORIENTATION'].value_counts(),Q.YEAR.max())
 M=[]; mo='JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split()
-Q=Q.drop_duplicates(['API','YEAR'])
+# A well that changed hands has one row per operator. Take each month from whoever reported it; where both did, the figures are near copies.
+gc=[c for c in Q if c.startswith('G_')]; Q[gc]=Q[gc].apply(pd.to_numeric,errors='coerce').fillna(0); Q=Q.groupby(['API','YEAR'],as_index=False).agg({**{c:'max' for c in gc},'WELL ORIENTATION':'first'})
 for k,x in enumerate(mo): M.append(pd.DataFrame(dict(id=Q.API,t=(pd.to_numeric(Q.YEAR)-2010)*12+k,gas=pd.to_numeric(Q['G_'+x],errors='coerce').fillna(0))))
 M=pd.concat(M); M=M[M.t<=191]
 x=pd.read_excel('wv/2026Q2_Horizontal_H6A_Production_Totals.xlsx',dtype={'API':str})

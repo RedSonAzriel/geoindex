@@ -53,3 +53,16 @@ test("porosity page claims match the data", () => {
   const t = d.marcellus.filter((w) => w.phie !== null); assert.equal(t.length, 10); assert.equal(P.mean(t.map((w) => w.toc)).toFixed(1), "3.1");
   const miss = (g) => Math.abs(P.mean(t.map((w) => P.porosity(w.rhob, { grain: g, toc: w.toc }) - w.phie))); assert.ok(miss(2.76) < miss(2.74) && miss(2.76) < miss(2.78));
 });
+test("layer wording never claims more than the map knows", () => {
+  const d = { order: ["A", "B", "C"], miss: { A: [50, 100], B: [50, 100], C: [50, 100] } };
+  assert.equal(S.zoneText({}, 9000, d), "No layer map here");
+  assert.equal(S.zoneText({ A: 5000, B: 6000, C: 7000 }, 5500, d), "A");
+  assert.equal(S.zoneText({ A: 5000, B: 6000, C: 7000 }, 4000, d), "Above the A");
+  assert.equal(S.zoneText({ A: 5000, C: 7000 }, 6000, d), "A or a layer under it");
+  assert.equal(S.zoneText({ A: 5000, B: 6000 }, 9000, d), "B or a layer under it");
+  assert.equal(S.zoneText({ A: 5000, B: 5060, C: 5110 }, 5080, d), "A, B or C (within map error)");
+  const e = read("section-southtexas"), r = S.slice(e, { lat: 28.35, lon: -99.1 }); assert.equal(S.zoneText(r.line[12].tops, 10030, e), "No layer map here");
+});
+test("a well that changed hands mid-year keeps all its months", () => {
+  const at = (n) => wells.find((w) => w.st === "WV" && w.api === n).gas; assert.equal(at(5102103), 2264); assert.equal(at(4105707), 7720);
+});

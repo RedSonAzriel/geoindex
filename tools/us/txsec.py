@@ -2,7 +2,7 @@ import sys,json,re,os,numpy as np,pandas as pd,pickle; sys.path.insert(0,'/home/
 from scipy.spatial import cKDTree; from reg import BOX,tops
 OUT='/home/claude/app/out/'; os.makedirs(OUT,exist_ok=True)
 p=pd.read_csv('prod.csv',header=None,names='k ym oil gas cond csgd'.split()); p['t']=(p.ym//100-2010)*12+p.ym%100-1; al=pd.read_pickle('alone.pkl'); last=p.t.max()-3
-p['o']=p.oil+p.cond; p['g']=p.gas+p.csgd; p=p[(p.t<=last)]; f=p[(p.o>0)|(p.g>0)].groupby('k').t.min(); p['a']=p.t-p.k.map(f); q=p[p.a.between(0,11)].groupby('k').agg(o=('o','sum'),g=('g','sum'),n=('a','count')); q['f']=f; q=q[(q.f+11<=last)]
+p['o']=p.oil+p.cond; p['g']=p.gas+p.csgd; p=p[(p.t<=last)]; f=p[(p.o>0)|(p.g>0)].groupby('k').t.min(); p['a']=p.t-p.k.map(f); q=p[p.a.between(0,11)].groupby('k').agg(o=('o','sum'),g=('g','sum'),n=('a','count')); q['f']=f; q=q[(q.f+11<=last)&(q.n==12)]
 al=al.join(q,on='k').dropna(subset=['f']).sort_values('f').drop_duplicates('api').set_index('api'); print('first years',len(al))
 h=pd.read_pickle('txh.pkl'); h=h[h.len_ft.between(1500,25000)].copy(); h['t']=(h.date.dt.year-2010)*12+h.date.dt.month-1; h=h.join(al[['o','g','f']],on='api'); bad=((h.f-h.t)<-4)|((h.f-h.t)>36)|(h.f<=-203); h.loc[bad,['o','g']]=np.nan; print('horizontals',len(h),'year one',h.o.notna().sum())
 T=tops(); T=T[~T.api.isin(h.api)&(T.depth>500)]
@@ -40,7 +40,7 @@ for n,(a,b,c,d) in BOX.items():
     for r in w.itertuples(): 
         o=0 if r.o!=r.o else round(r.o/r.len_ft*10); g=0 if r.g!=r.g else round(r.g/r.len_ft*10); W+=[round(r.x1*100),round(r.y1*100),round(r.x2*100),round(r.y2*100),round(r.tvd/10),int(r.t),o,int(r.api),g]
     seen|=set(w.api); L=LG[LG.lon.between(a,b)&LG.lat.between(c,d)]; Q=np.c_[np.round((L.lon*C-X0)*100),np.round((L.lat*69-Y0)*100),L.api.astype(int)].astype(int); Q=Q[np.argsort(Q[:,2])]
-    json.dump(dict(per=9,origin=[X0,Y0],cx=round(C,4),step=step,x0=0,y0=0,nx=nx,ny=ny,tops=int(sum(ac[z][0] for z in ac)),order=[z for z,_ in Y[n]],miss={z:ac[z][1:3] for z in ac},layers={z:Z[z].tolist() for z in Z},wells=W),open(OUT+f'section-{n}.json','w'),separators=(',',':'))
+    json.dump(dict(per=9,origin=[X0,Y0],cx=round(C,4),left=tot-len(w),step=step,x0=0,y0=0,nx=nx,ny=ny,tops=int(sum(ac[z][0] for z in ac)),order=[z for z,_ in Y[n]],miss={z:ac[z][1:3] for z in ac},layers={z:Z[z].tolist() for z in Z},wells=W),open(OUT+f'section-{n}.json','w'),separators=(',',':'))
     json.dump(dict(origin=[X0,Y0],cx=round(C,4),wells=Q.ravel().tolist()),open(OUT+f'logs-{n}.json','w'),separators=(',',':'))
     stats[n]=dict(in_box=tot,used=len(w),odd_depth=miss,year1=int((np.array(W[6::9])+np.array(W[8::9])>0).sum()),logs=len(Q),depth=np.percentile(w.tvd,[5,50,95]).tolist(),layers=ac); print(n,stats[n],flush=True)
 print('all horizontals',len(h),'shown somewhere',len(seen|(mid&set(h.api)))); 

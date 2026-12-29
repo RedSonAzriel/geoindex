@@ -3,7 +3,7 @@
 // The method and its settings are tested by tools/us/lookback.mjs. No DOM, no dependencies.
 export const STATES = { 37: "PA", 47: "WV", 34: "OH" };
 export const NOW = 204; // January 2027, counted in months from January 2010
-const K = 20, REACH = 15, TREND = { foot: 0.03, well: 0.08 };
+const K = 20, REACH = 15, OLD = 7, TREND = { foot: 0.03, well: 0.08 };
 // How far actual first-year gas fell from the forecast in the look-back test: one well in ten came in below the
 // first number times the forecast, one in ten above the second.
 export const SPREAD = { foot: [0.8, 1.7], well: [0.55, 2.1] };
@@ -32,7 +32,7 @@ export function forecast(wells, x, y, { length = 10000, asOf = NOW } = {}) {
   const way = all.filter((w) => w.len >= 2000).length >= 15 ? "foot" : "well";
   const near = way === "foot" ? nearest(wells, x, y, K, (w) => ok(w) && w.len >= 2000) : all;
   let a = 0, b = 0;
-  near.forEach((w) => { const v = Math.log(way === "foot" ? w.gas / w.len : w.gas) + TREND[way] * (asOf - w.first) / 12, q = 1 / (w.miles + 1); a += q * v; b += q; });
+  near.forEach((w) => { const v = Math.log(way === "foot" ? w.gas / w.len : w.gas) + TREND[way] * Math.min(OLD, (asOf - w.first) / 12), q = 1 / (w.miles + 1); a += q * v; b += q; });
   const gas = Math.exp(a / b) * (way === "foot" ? length : 1);
   return { way, gas, low: gas * SPREAD[way][0], high: gas * SPREAD[way][1], near };
 }

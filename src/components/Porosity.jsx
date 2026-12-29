@@ -59,19 +59,20 @@ function Midland(props) {
       </table></div>
       <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>Middle value in each layer. The range moves the mineral density by 0.05 g/cc either way, which is about how well it is known without core.</p>
     </section>
-    <Settings s={s} set={ss[1]} why="Starting points. Organic carbon 2.4% is the published Midland Wolfcamp average (Smye and others, 2019). Mineral density 2.83 is halfway between the West Virginia match (2.76) and what the Cline core calls for (about 2.9). A lab measurement on core from this area would settle it." />
+    <Settings s={s} set={ss[1]} why="Starting points. Organic carbon 2.4% is the published Midland Wolfcamp average (Smye and others, 2019). Mineral density 2.83 is a compromise, not a measurement: halfway between the West Virginia match (2.76) and what the Cline core calls for (about 2.9). A lab measurement on core from this area would settle it." />
     <section style={ST.card}>
       <h2 style={ST.h}>Check against core</h2>
       <Row k="Lab porosity, Cline shale, 38 samples" c="#34d399">{pc(core)}</Row>
       <Row k="Organic carbon in the same samples">{toc.toFixed(1)}%</Row>
       {cline.map(function (c) { return <Row key={c.q.api} k={c.q.name + ", density log as printed"}>{pc(P.porosity(c.r))}</Row>; })}
+      {cline.map(function (c) { return <Row key={c.q.api + "e"} k={c.q.name + ", estimate at the core's organic carbon"}>{pc(P.porosity(c.r, Object.assign({}, s, { toc: toc })))}</Row>; })}
       {cline.map(function (c) { return <Row key={c.q.api + "g"} k={c.q.name + ", mineral density that would match the core"}>{P.grainFromCore(c.r, core, { toc: toc, kerogen: s.kerogen, fluid: s.fluid }).toFixed(2)} g/cc</Row>; })}
-      <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Both wells are read over the 407 ft above the Strawn, the interval the core covers. The core is from a different well, 42-173-37530, 11 miles from one and 17 from the other, so this checks the level, not foot by foot. The printed density log lands near the core because two errors cancel: organic matter makes it read high, and minerals heavier than limestone make it read low. That will not hold everywhere. Core data: M. Al Saif, Texas A&amp;M thesis, 2024.</p>
+      <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Both wells are read over the 407 ft above the Strawn, the interval the core covers. The core is from a different well, 42-173-37530, 11 miles from one and 17 from the other, so this checks the level, not foot by foot. At {s.grain.toFixed(2)} g/cc our estimate comes out {P.mean(cline.map(function (c) { return P.porosity(c.r, Object.assign({}, s, { toc: toc })); })) < core ? "below" : "above"} the core, so the method is not proven here. The printed density log lands near the core because two errors cancel: organic matter makes it read high, and minerals heavier than limestone make it read low. That will not hold everywhere. Core data: M. Al Saif, Texas A&amp;M thesis, 2024.</p>
     </section>
     <section style={ST.card}>
       <h2 style={ST.h}>What this says</h2>
       <p style={ST.p}>A neutron log on its own overstates Wolfcamp porosity two to four times, because it counts the water locked in clay. Do not use neutron-only scans for porosity.</p>
-      <p style={Object.assign({}, ST.p, { marginTop: 8 })}>A density log gets close, but only core can fix the mineral density, and each 0.05 g/cc moves the answer by about 3 points.</p>
+      <p style={Object.assign({}, ST.p, { marginTop: 8 })}>A density log gets close, but only core can fix the mineral density, and each 0.05 g/cc moves the answer by 2 to 3 points.</p>
       <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>Published Midland Wolfcamp porosity: 7.6% on average, give or take 3.0 (Smye and others, 2019); 2% to 12%, averaging 6% (U.S. Energy Information Administration, 2020).</p>
     </section>
   </>;
@@ -90,7 +91,7 @@ function Appalachia(props) {
       <Key items={[[EST, "Estimate"], [RAW, "Density log, limestone scale"], [REF, "Interpreted porosity in the state's file"]]} />
       <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>The estimate uses one organic carbon value for the whole Marcellus in this well, {mine(w).toc.toFixed(1)}%, so it is drawn only there.</p>
     </section>
-    <Settings s={s} set={ss[1]} own why="Mineral density 2.76 is the value that best matches the interpreted porosity in ten of these wells, with organic matter at 1.3 g/cc. One published Marcellus study used heavier minerals, 2.81 to 2.91 (Taylan and others, 2025), which would raise every estimate by 3 points or more. Organic carbon 3.1% is the average of the ten wells that have it." />
+    <Settings s={s} set={ss[1]} own why="Mineral density 2.76 is the value that best matches the interpreted porosity in ten of these wells, with organic matter at 1.3 g/cc. One published Marcellus study used heavier minerals, 2.81 to 2.91 (Taylan and others, 2025), which would raise the estimates by 2 to 7 points. Organic carbon 3.1% is the average of the ten wells that have it." />
     <section style={ST.card}>
       <h2 style={ST.h}>Check against the interpreted logs</h2>
       <Row k="Wells with an interpreted porosity">{checked.length}</Row>
@@ -100,12 +101,13 @@ function Appalachia(props) {
     </section>
     <section style={ST.card}>
       <h2 style={ST.h}>All 28 wells, Marcellus average</h2>
-      <Row k="Average of the estimates" c="#34d399">{pc(P.mean(all.map(est)))}</Row>
+      <Row k={"Average, " + checked.length + " wells with their own organic carbon"} c="#34d399">{pc(P.mean(checked.map(est)))}</Row>
+      <Row k={"Average, " + (all.length - checked.length) + " wells using the slider's value"}>{pc(P.mean(all.filter(function (q) { return q.toc === null; }).map(est)))}</Row>
       {neut.length > 0 && <Row k={"Neutron log, " + neut.length + " wells that have one"}>{pc(P.mean(neut.map(function (q) { return q.nphi; })))}</Row>}
       <details style={{ marginTop: 10 }}><summary style={{ cursor: "pointer", fontSize: 13, color: "#cbd5e1" }}>Well by well</summary>
-        {all.map(function (q) { return <Row key={q.api} k={<><a href={logUrl(q.api, "WV")} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{apiLabel(q.api, "WV")}</a>{", " + q.county + ", " + n0(q.top) + " to " + n0(q.base) + " ft"}</>}>{est(q) < 0 ? "below zero" : pc(est(q))}</Row>; })}
+        {all.map(function (q) { return <Row key={q.api} k={<><a href={logUrl(q.api, "WV")} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{apiLabel(q.api, "WV")}</a>{", " + q.county + ", " + n0(q.top) + " to " + n0(q.base) + " ft" + (q.toc === null ? ", no organic carbon log" : "")}</>}>{est(q) < 0 ? "below zero" : pc(est(q))}</Row>; })}
       </details>
-      <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Layer picks and logs: West Virginia Geological and Economic Survey. Included: every well with a pick, a density log over at least 90% of the layer, and 20 ft or more of Marcellus. Washed-out hole was not screened. An estimate below zero means these settings do not suit that well.</p>
+      <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Layer picks and logs: West Virginia Geological and Economic Survey. Included: every well with a pick, a density log over at least 90% of the layer, and 20 ft or more of Marcellus. Washed-out hole was not screened. Wells without their own organic carbon curve are much less certain, because one value cannot suit them all. An estimate below zero means these settings do not suit that well.</p>
     </section>
   </>;
 }
