@@ -6,7 +6,7 @@ import { PATHS } from "../src/route.js";
 const { chromium } = await import("playwright");
 const PORT = 5091, base = "http://localhost:" + PORT;
 const server = spawn(process.execPath, ["server.js"], { env: { ...process.env, PORT, DATABASE_URL: "" }, stdio: "ignore" });
-const LAB = ["Well planner", "Cross-section", "Marcellus gas wells", "Porosity from logs", "Development plans", "Plan outlines", "Log correlation"];
+const LAB = ["Well planner", "Cross-section", "Marcellus and Utica", "Porosity from logs", "Development plans", "Plan outlines", "Log correlation"];
 const pages = Object.values(PATHS).map((p) => [p]).concat([["/map?basin=rovuma_off"], ["/map?basin=niger_delta"], ["/brief/tz_deep"], ["/brief/lokichar"]], LAB.map((t) => ["/lab", t]));
 let bad = 0;
 try {
@@ -21,6 +21,7 @@ try {
     const r = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, text: document.body.innerText, }));
     if (r.wide > 0) errors.push("scrolls sideways by " + r.wide + " px");
     if (r.text.length < 200) errors.push("page is nearly empty");
+    if (/^Loading [^\n]*\.$/m.test(r.text)) errors.push("still loading");
     if (/something went wrong/i.test(r.text)) errors.push("error screen shown");
     if (errors.length) bad++;
     console.log((errors.length ? "FAIL " : "ok   ") + width + " " + path + (tab ? " > " + tab : "") + (errors.length ? ": " + errors.join("; ") : ""));

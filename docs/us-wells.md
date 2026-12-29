@@ -13,24 +13,30 @@ Status: experimental, at `/lab`. Not reviewed by an engineer. Built from public 
 - **West Virginia** uses the Geological Survey's horizontal well list and its picks from 478 logs. Depths are below sea level because the hills there vary by hundreds of feet. The miss is measured by hiding each point and everything within 3 miles.
 - **Midland positions moved.** The first version used the older map reference (NAD27) for well positions, about 130 ft east and 45 ft south of true. 25,802 of the 26,233 wells in the first version now use the current one, and 1,203 more wells were added from the state map, without first-year figures.
 
-## Marcellus gas wells (`public/marcellus.json`)
+## Marcellus and Utica gas wells (`public/marcellus.json`, `public/utica.json`)
 
-| State | Wells | Gas by month | Length | Depth |
-|---|---|---|---|---|
-| Pennsylvania | 12,887 | January 2015 to October 2026 | not in the bulk file | estimated from a contour map |
-| West Virginia | 4,013 | 2008 to June 2026 | yes | yes |
-| Ohio | 61 | no working download found | no | no |
+| State | Marcellus | with first year | Utica | with first year | Gas | Length | Depth |
+|---|---|---|---|---|---|---|---|
+| Pennsylvania | 12,174 | 6,254 | 478 | 366 | monthly, January 2015 to October 2026 | not in the bulk files | contour map |
+| West Virginia | 4,013 | 3,862 | 126 | 95 | monthly to June 2026 (Utica from 2018) | yes | yes |
+| Ohio | 61 | 17 | 3,641 | 868 | quarterly, 2020 to September 2026 | from map positions | contour map |
 
-**Forecast** (`src/forecast/marcellus.js`): distance-weighted average of the 20 nearest wells with a full first year, in logs, scaled up for each year of age: 3% on gas per foot, 8% on gas per well, for at most seven years. No forecast when fewer than five wells are within 15 miles.
+**Rock layer:** Pennsylvania's comes from the state's well formations report (producing layer). Of its 12,887 producing horizontals, 209 produce only from shallower shales and 26 list both the Marcellus and the Utica; both groups are left out. The first version of this page counted all 12,887 as Marcellus.
 
-**Look-back test** (`node tools/us/lookback.mjs`): stand at January 2019, 2021 and 2023 and forecast the next two years' wells.
+**Ohio's first year** is the first 365 days: whole quarters, plus a share by days of the last one.
+
+**Forecast** (`src/forecast/marcellus.js`): distance-weighted average of the 20 nearest wells with a full first year, in logs. Older wells are scaled up for each year of age, for at most seven years: Marcellus 5% on gas per foot and 8% on gas per well; Utica 0% per foot and 8% per well. No forecast when fewer than five wells are within 15 miles.
+
+**Look-back test** (`node tools/us/lookback.mjs`):
 
 | | Wells | Typical miss | Forecast total / actual total | Actual / forecast, 10% to 90% |
 |---|---|---|---|---|
-| Length known | 1,314 | 21% | 0.86 | 0.84 to 1.73 |
-| Length not known | 3,241 | 33% | 0.84 | 0.56 to 2.12 |
+| Marcellus, length known | 1,326 | 18% | 0.93 | 0.77 to 1.55 |
+| Marcellus, not known | 3,031 | 33% | 0.85 | 0.56 to 2.07 |
+| Utica, length known | 518 | 21% | 1.01 | 0.62 to 1.45 |
+| Utica, not known | 126 | 25% | 0.86 | 0.65 to 1.62 |
 
-The yearly scaling was chosen on these same years. Pennsylvania's file does not name the layer, so some Utica wells are mixed in.
+The yearly scaling was chosen on these same years.
 
 ## Porosity (`public/porosity.json`, `src/forecast/porosity.js`)
 

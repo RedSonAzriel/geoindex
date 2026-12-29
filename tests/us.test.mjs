@@ -26,8 +26,8 @@ test("West Virginia well numbers and links", () => { assert.equal(S.apiLabel(100
 
 const md = read("marcellus"), wells = M.read(md);
 test("Marcellus wells are complete", () => {
-  assert.equal(wells.length, 16961);
-  assert.deepEqual(["PA", "WV", "OH"].map((s) => wells.filter((w) => w.st === s).length), [12887, 4013, 61]);
+  assert.equal(wells.length, 16248);
+  assert.deepEqual(["PA", "WV", "OH"].map((s) => wells.filter((w) => w.st === s).length), [12174, 4013, 61]);
   assert.ok(wells.every((w) => w.op !== undefined && w.gas < 25000 && w.len < 30000));
 });
 test("forecast: length counts only where it is public, and it stops where there are no wells", () => {
@@ -39,7 +39,7 @@ test("forecast: length counts only where it is public, and it stops where there 
 });
 test("forecast is a weighted middle of like wells", () => {
   const w = Array.from({ length: 25 }, (_, i) => ({ x: i / 10, y: 0, st: "WV", api: i, first: 180, gas: 2000, len: 10000 }));
-  const f = M.forecast(w, 0, 0, { length: 10000, asOf: 204 }); assert.ok(Math.abs(f.gas - 2000 * Math.exp(0.06)) < 1e-6);
+  const f = M.forecast(w, 0, 0, { length: 10000, asOf: 204 }); assert.ok(Math.abs(f.gas - 2000 * Math.exp(0.1)) < 1e-6);
   assert.equal(M.forecast(w, 0, 0, { asOf: 185 }), null, "wells without a full year must not count");
 });
 test("porosity: a rock built from known parts gives its porosity back", () => {
@@ -66,4 +66,11 @@ test("layer wording never claims more than the map knows", () => {
 });
 test("a well that changed hands mid-year keeps all its months", () => {
   const at = (n) => wells.find((w) => w.st === "WV" && w.api === n).gas; assert.equal(at(5102103), 2264); assert.equal(at(4105707), 7720);
+});
+
+test("Utica: Ohio wells carry a length and a first year, and the forecast scales with length", () => {
+  const u = read("utica"), w = M.read(u), [x, y] = M.toXY(u, 40.02, -80.95), f = (length) => M.forecast(w, x, y, { length, play: "utica" });
+  assert.deepEqual(["OH", "PA", "WV"].map((s) => w.filter((q) => q.st === s).length), [3641, 478, 126]);
+  assert.equal(f(10000).way, "foot"); assert.ok(Math.abs(f(10000).gas / f(5000).gas - 2) < 1e-9); assert.ok(f(10000).gas > 1000 && f(10000).gas < 15000);
+  const mar = new Set(wells.map((q) => q.st + q.api)); assert.equal(w.filter((q) => mar.has(q.st + q.api)).length, 0, "a well must not be in both plays");
 });

@@ -11,7 +11,7 @@ o=pd.DataFrame(o).set_index('id'); D=pd.concat([a,b,o]); D=D[D.lat.between(37.1,
 ops=[x for x in D.op.fillna('').str.strip().str.title().value_counts().index]; I={x:i for i,x in enumerate(ops)}; ST={'PA':37,'WV':47,'OH':34}; W=[]
 z=lambda v,k=1:0 if v is None or v!=v else int(round(float(v)/k))
 for i,r in D.sort_values('f').iterrows(): W+=[z((r.lon*CX-X0)*100),z((r.lat*69-Y0)*100),ST[r.st],int(i[2:10]),0 if r.st=='OH' else int(r.f)+1000,z(r.c12,1e3) if r.c12>1e4 else 0,z(r.LL,10),z(r.dep,10),z(r.thk,5),I[(r.op or '').strip().title()]]
-json.dump(dict(origin=[X0,Y0],cx=CX,per=10,ops=ops,wells=W),open(OUT+'marcellus.json','w'),separators=(',',':')); print(len(W)//10,len(ops))
+print(len(W)//10,'rows; marcellus.json and utica.json are written by playout.py')
 # West Virginia cross-section, depths below sea level
 c=pd.read_pickle('ctrl.pkl'); H=pd.read_pickle('wv_hz.pkl'); num=lambda k:pd.to_numeric(H[k],errors='coerce')
 h=pd.DataFrame(dict(api=H['API Number'],slat=num('Surface Loc Latitude'),slon=num('Surface Loc Longitude'),blat=num('Btm Hole Loc Latitude'),blon=num('Btm Hole Loc Longitude'),el=num('Elevation (ft)'),tvd=num('TVD on Cmpl Rpt'),LL=num('Lateral Length'),dt=pd.to_datetime(H['Completion Date'],errors='coerce'),z=H['Completion Zone(s)'].fillna(''),dz=H['Deepest Fm Penetrated'].fillna(''))).sort_values('LL').drop_duplicates('api',keep='last')

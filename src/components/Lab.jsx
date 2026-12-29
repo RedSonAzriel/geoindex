@@ -8,7 +8,7 @@ var Porosity = lazy(function () { return import("./Porosity"); });
 var Correlation = lazy(function () { return import("./Correlation"); });
 
 // Work in progress, reachable at /lab but not in the menu. Move a tab into NAV_ITEMS once it has been reviewed.
-var TABS = [["well", "Well planner (Midland test)"], ["cut", "Cross-section (Texas, Marcellus)"], ["gas", "Marcellus gas wells"], ["por", "Porosity from logs"], ["dev", "Development plans"], ["plan", "Plan outlines"], ["corr", "Log correlation (Lokichar)"]];
+var TABS = [["well", "Well planner (Midland test)"], ["cut", "Cross-section (Texas, Marcellus)"], ["gas", "Marcellus and Utica gas wells"], ["por", "Porosity from logs"], ["dev", "Development plans"], ["plan", "Plan outlines"], ["corr", "Log correlation (Lokichar)"]];
 
 export default function Lab(props) {
   var st = useState("well"), tab = st[0];
