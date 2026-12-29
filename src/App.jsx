@@ -15,6 +15,8 @@ import { useWatchlist, Star } from "./components/Watchlist";
 import { Dashboard, Library } from "./components/Pages";
 import { useFieldSignals, SignalBadge, SignalPanel } from "./components/Signals";
 import { DevReadiness } from "./components/InfraOverlay";
+import { STATUS_CLR, STATUS_ORDER } from "./data/status";
+import { PRODUCTION } from "./data/production";
 
 // Heavy pages load on demand, so a phone does not download the globe and 3D engine to read the dashboard.
 const OFSMetrics = lazy(()=>import("./components/OFSMetrics"));
@@ -26,8 +28,7 @@ const BasinContourMap = lazy(()=>import("./components/BasinContourMap"));
 const WellLogViewer = lazy(()=>import("./components/WellLogViewer"));
 const Loading = () => <div style={{padding:40,textAlign:"center",color:"#64748b",fontSize:12}}>Loading...</div>;
 
-const STATUSES = ["All","Frontier","Exploration","Appraisal","Development"];
-const STATUS_CLR = { Frontier:"#a78bfa", Exploration:"#fbbf24", Appraisal:"#60a5fa", Development:"#34d399" };
+const STATUSES = ["All",...STATUS_ORDER];
 const ISO = {"Algeria": "DZ", "Angola": "AO", "Benin": "BJ", "Botswana": "BW", "Burkina Faso": "BF", "Burundi": "BI", "Cameroon": "CM", "Central African Republic": "CF", "Chad": "TD", "Côte d'Ivoire": "CI", "DR Congo": "CD", "Egypt": "EG", "Equatorial Guinea": "GQ", "Eritrea": "ER", "Ethiopia": "ET", "Gabon": "GA", "Gambia": "GM", "Ghana": "GH", "Guinea": "GN", "Guinea-Bissau": "GW", "Kenya": "KE", "Liberia": "LR", "Libya": "LY", "Madagascar": "MG", "Malawi": "MW", "Mali": "ML", "Mauritania": "MR", "Morocco": "MA", "Mozambique": "MZ", "Namibia": "NA", "Niger": "NE", "Nigeria": "NG", "Republic of the Congo": "CG", "Rwanda": "RW", "São Tomé and Príncipe": "ST", "Senegal": "SN", "Seychelles": "SC", "Sierra Leone": "SL", "Somalia": "SO", "South Africa": "ZA", "South Sudan": "SS", "Sudan": "SD", "Tanzania": "TZ", "Togo": "TG", "Tunisia": "TN", "Uganda": "UG", "Zambia": "ZM", "Zimbabwe": "ZW"};
 const flag = c => (ISO[c]||"").replace(/./g,ch=>String.fromCodePoint(127397+ch.charCodeAt(0)));
 
@@ -210,6 +211,11 @@ function Drawer({basin:b,onClose,sig,wl,onRounds}) {
             <div key={s.l} style={S.statBox}><div style={{fontSize:10,color:"#475569",textTransform:"uppercase",letterSpacing:".04em"}}>{s.l}</div><div style={{fontSize:16,fontWeight:700,color:"#e2e8f0",marginTop:2}}>{s.v}</div></div>
           ))}
         </div>
+        {b.status==="Production"&&PRODUCTION[b.id]&&<div style={{...S.section,marginBottom:18}}>
+          <div style={{...S.secTitle,marginBottom:6}}>Producing now: {PRODUCTION[b.id].kind.toLowerCase()}</div>
+          <p style={{margin:0,fontSize:13,color:"#cbd5e1",lineHeight:1.55}}>{PRODUCTION[b.id].text}</p>
+          <div style={{fontSize:11,color:"#94a3b8",marginTop:6}}>As of {PRODUCTION[b.id].asOf}. Source: <a href={PRODUCTION[b.id].url} target="_blank" rel="noopener noreferrer" style={{color:"#60a5fa"}}>{PRODUCTION[b.id].source}</a></div>
+        </div>}
         <div style={{...S.section,marginBottom:18}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8,gap:8}}><span style={{...S.secTitle,marginBottom:0}}>Resource Range</span><span style={{...S.pill,color:estOf(b).color,border:`1px solid ${estOf(b).color}40`}}>{estOf(b).label}</span></div>
           <div style={{fontSize:11,color:"#94a3b8",lineHeight:1.5,marginBottom:14}}>{estOf(b).text}</div>

@@ -52,7 +52,8 @@ export var CHANCE_BY_STATUS = {
   Frontier: { source: 0.55, reservoir: 0.70, trap: 0.50, seal: 0.70 },
   Exploration: { source: 0.70, reservoir: 0.75, trap: 0.60, seal: 0.75 },
   Appraisal: { source: 0.90, reservoir: 0.90, trap: 0.80, seal: 0.85 },
-  Development: { source: 0.95, reservoir: 0.95, trap: 0.90, seal: 0.90 }
+  Development: { source: 0.95, reservoir: 0.95, trap: 0.90, seal: 0.90 },
+  Production: { source: 0.95, reservoir: 0.95, trap: 0.90, seal: 0.90 }
 };
 
 export function chanceFor(status) {

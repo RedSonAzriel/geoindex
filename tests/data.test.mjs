@@ -5,6 +5,10 @@ import { createRequire } from "node:module";
 import { BASINS } from "../src/data/basins.js";
 import { EST, inCountry } from "../src/data/estimates.js";
 import { WELLS_KENYA } from "../src/data/wellsKenya.js";
+import { STATUS_ORDER, STATUS_CLR, STATUS_TEXT } from "../src/data/status.js";
+import { PRODUCTION } from "../src/data/production.js";
+import { CHANCE_BY_STATUS } from "../src/forecast/assumptions.js";
+import { FIELD_NOTES } from "../src/data/fieldNotes.js";
 import { INFRA, readinessScore } from "../src/data/infrastructure.js";
 
 const cfg = createRequire(import.meta.url)("../server/feeds.config.js");
@@ -70,7 +74,7 @@ test("Kenya basin well counts match the well table", () => {
 });
 
 test("planned routes earn no readiness points and unfinished ones earn half", () => {
-  const known = ["Operating", "Commissioning", "Partly operating", "Partly built", "Planned", "Proposed"];
+  const known = ["Operating", "Idle", "Commissioning", "Partly operating", "Partly built", "Planned", "Proposed"];
   for (const key of ["pipelines", "power", "roads"]) for (const it of INFRA[key]) assert.ok(known.includes(it.status), it.name + ": " + it.status);
   const lok = BASINS.find((b) => b.id === "lokichar");
   const parts = Object.fromEntries(readinessScore(lok.lat, lok.lng).parts.map((p) => [p.key, p]));
@@ -87,4 +91,23 @@ test("newer USGS sums match the printed totals", () => {
   const get = (id) => BASINS.find((b) => b.id === id);
   assert.equal(get("karoo").estimated_gas_tcf.p50, 23.6); // 8,977 + 14,617 Bcf
   assert.equal(get("moz_chan").estimated_gas_tcf.p50, 19.2); // 1,040 + 18,191 Bcf
+});
+
+test("every status is known everywhere, including the database rule", () => {
+  const sql = readFileSync(new URL("../db/schema.sql", import.meta.url), "utf8"), rules = [...sql.matchAll(/CHECK \(status IN \(([^)]*)\)\)/g)].map((m) => m[1].replace(/'/g, "").split(", "));
+  assert.equal(rules.length, 2);
+  for (const r of rules) assert.deepEqual(r, STATUS_ORDER);
+  for (const s of STATUS_ORDER) assert.ok(STATUS_CLR[s] && STATUS_TEXT[s] && CHANCE_BY_STATUS[s], s);
+  assert.equal(new Set(Object.values(STATUS_CLR)).size, STATUS_ORDER.length);
+  for (const b of BASINS) assert.ok(STATUS_ORDER.includes(b.status), b.id);
+});
+
+test("a basin counts as producing only with a dated source, and the other way round", () => {
+  assert.deepEqual(BASINS.filter((b) => b.status === "Production").map((b) => b.id).sort(), Object.keys(PRODUCTION).sort());
+  for (const [id, p] of Object.entries(PRODUCTION)) assert.ok(p.kind && p.text && p.source && /^https:/.test(p.url) && /^20\d\d(-\d\d)?$/.test(p.asOf), id);
+});
+
+test("field notes have unique ids and point at real basins where one is named", () => {
+  assert.equal(new Set(FIELD_NOTES.map((n) => n.id)).size, FIELD_NOTES.length);
+  assert.ok(FIELD_NOTES.some((n) => n.id === "fn-lokichar-first-oil" && BASINS.some((b) => b.name === n.basin)));
 });

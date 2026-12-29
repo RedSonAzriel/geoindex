@@ -5,11 +5,11 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { INFRA, INFRA_LAYERS } from "../data/infrastructure";
 import { InfraSelect, InfraLegend } from "./InfraOverlay";
 import { estOf, num } from "../data/estimates";
+import { STATUS_CLR, STATUS_TEXT } from "../data/status";
 
 // MapLibre 6 loads its worker from a separate file; point it at the bundled copy so GeoJSON layers work in dev and production.
 maplibregl.setWorkerUrl(workerUrl);
 
-var STATUS_CLR = { Frontier: "#a78bfa", Exploration: "#fbbf24", Appraisal: "#60a5fa", Development: "#34d399" };
 
 // Free imagery: NASA GIBS Blue Marble (public domain) and OpenTopoMap (OSM-based).
 var SAT_TILES = ["https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg"];
@@ -393,7 +393,7 @@ export default function MapPanel(props) {
         {Object.keys(STATUS_CLR).map(function (s) {
           var c = STATUS_CLR[s];
           return (
-            <div key={s} style={{ display: "flex", alignItems: "center", gap: 5 }}>
+            <div key={s} title={s + ": " + STATUS_TEXT[s]} style={{ display: "flex", alignItems: "center", gap: 5 }}>
               <div style={{ width: 7, height: 7, borderRadius: "50%", background: c, boxShadow: "0 0 6px " + c + "50" }} />
               <span style={{ fontSize: 10, color: "#94a3b8" }}>{s}</span>
             </div>

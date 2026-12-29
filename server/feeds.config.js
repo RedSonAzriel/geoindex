@@ -112,6 +112,16 @@ module.exports = {
 
   basinKeywords: [
     ['lokichar', 'Lokichar Basin'],
+    ['mnazi bay', 'Tanzania Coastal Gas Fields'],
+    ['songo songo', 'Tanzania Coastal Gas Fields'],
+    ['ntorya', 'Tanzania Coastal Gas Fields'],
+    ['temane', 'Mozambique Basin (Pande-Temane)'],
+    ['inhassoro', 'Mozambique Basin (Pande-Temane)'],
+    ['tendrara', 'Tendrara (High Plateaus)'],
+    ['gharb', 'Gharb Basin'],
+    ['bongor', 'Bongor Basin'],
+    ['zafiro', 'Bioko-Rio del Rey Basin'],
+    ['rio del rey', 'Bioko-Rio del Rey Basin'],
     ['turkana', 'Lokichar Basin'],
     ['lamu', 'Lamu Basin'],
     ['anza graben', 'Anza Graben'],

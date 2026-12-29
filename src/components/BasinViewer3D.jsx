@@ -8,8 +8,8 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { STATUS_CLR } from "../data/status";
 
-var STATUS_CLR = { Frontier: "#a78bfa", Exploration: "#fbbf24", Appraisal: "#60a5fa", Development: "#34d399" };
 
 // Formation colors — geological period color conventions
 var FORMATION_PALETTE = [

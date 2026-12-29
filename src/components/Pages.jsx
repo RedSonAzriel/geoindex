@@ -6,9 +6,8 @@ import { safeHref } from "./safeUrl";
 import { RoundList } from "./Rounds";
 import { sortedRounds } from "../data/rounds";
 import { estOf, num } from "../data/estimates";
+import { STATUS_CLR, STATUS_ORDER } from "../data/status";
 
-var STATUS_CLR = { Frontier: "#a78bfa", Exploration: "#fbbf24", Appraisal: "#60a5fa", Development: "#34d399" };
-var STATUS_ORDER = ["Frontier", "Exploration", "Appraisal", "Development"];
 
 var ST = {
   grid: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(360px,1fr))", gap: 18, alignItems: "start" },

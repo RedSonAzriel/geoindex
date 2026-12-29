@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS basins (
   name            text NOT NULL,
   country         text NOT NULL,
   type            text NOT NULL,                    -- Rift, Passive Margin, Intracratonic, ...
-  status          text NOT NULL CHECK (status IN ('Frontier', 'Exploration', 'Appraisal', 'Development')),
+  status          text NOT NULL CHECK (status IN ('Frontier', 'Exploration', 'Appraisal', 'Development', 'Production')),
   area_km2        integer CHECK (area_km2 > 0),
   depth_min_m     integer,
   depth_max_m     integer,
@@ -38,7 +38,9 @@ CREATE TABLE IF NOT EXISTS basins (
   CONSTRAINT basins_oil_order CHECK (oil_mmbo_p90 IS NULL OR (oil_mmbo_p90 <= oil_mmbo_p50 AND oil_mmbo_p50 <= oil_mmbo_p10)),
   CONSTRAINT basins_gas_order CHECK (gas_tcf_p90 IS NULL OR (gas_tcf_p90 <= gas_tcf_p50 AND gas_tcf_p50 <= gas_tcf_p10))
 );
--- Databases created before 'contingent' existed still have the shorter list, so refresh the rule every time.
+-- Databases created before 'contingent' or 'Production' existed still have shorter lists, so refresh both rules every time.
+ALTER TABLE basins DROP CONSTRAINT IF EXISTS basins_status_check;
+ALTER TABLE basins ADD CONSTRAINT basins_status_check CHECK (status IN ('Frontier', 'Exploration', 'Appraisal', 'Development', 'Production'));
 ALTER TABLE basins DROP CONSTRAINT IF EXISTS basins_est_check;
 ALTER TABLE basins ADD CONSTRAINT basins_est_check CHECK (est IN ('undiscovered', 'in_place', 'contingent', 'screening', 'none'));
 CREATE INDEX IF NOT EXISTS basins_country_idx ON basins (country);

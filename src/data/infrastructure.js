@@ -188,7 +188,7 @@ export var INFRA = {
     { name: "Lily gas pipeline (Durban to Gauteng)", status: "Operating", pts: [[-29.87, 31.03], [-28.6, 30.4], [-27.4, 29.6], [-26.3, 28.4]] },
     { name: "Durban to Gauteng products (NMPP)", status: "Operating", pts: [[-29.87, 31.03], [-29.0, 30.2], [-27.6, 29.3], [-26.2, 28.2]] },
     { name: "Beira to Feruka products", status: "Operating", pts: [[-19.83, 34.84], [-19.3, 33.6], [-18.97, 32.67]] },
-    { name: "Offshore gas to Mossel Bay GTL", status: "Operating", pts: [[-34.75, 22.15], [-34.45, 22.12], [-34.18, 22.14]] },
+    { name: "Offshore gas to Mossel Bay GTL", status: "Idle", pts: [[-34.75, 22.15], [-34.45, 22.12], [-34.18, 22.14]] },
     { name: "Kudu gas to power (Oranjemund)", status: "Proposed", pts: [[-28.55, 14.95], [-28.55, 16.43]] },
     { name: "Trans-Mediterranean gas (Hassi R'Mel to Sicily)", status: "Operating", pts: [[32.93, 3.27], [34.0, 7.0], [35.0, 8.5], [37.05, 11.05], [37.65, 12.6]] },
     { name: "Medgaz (Hassi R'Mel to Almeria)", status: "Operating", pts: [[32.93, 3.27], [35.3, -1.4], [36.84, -2.46]] },
@@ -341,7 +341,8 @@ function segDistKm(p, a, b) {
 
 // Share of the points a route can earn. Something that is only planned helps nobody today, so it earns none.
 // Statuses were last checked in December 2026.
-var CREDIT = { "Operating": 1, "Commissioning": 0.5, "Partly operating": 0.5, "Partly built": 0.5, "Planned": 0, "Proposed": 0 };
+// Idle means built but out of use, such as the line to Mossel Bay since late 2020.
+var CREDIT = { "Operating": 1, "Idle": 0.5, "Commissioning": 0.5, "Partly operating": 0.5, "Partly built": 0.5, "Planned": 0, "Proposed": 0 };
 
 // Every item in a layer with its distance and credit, nearest first. Points without a status (ports, airports) exist.
 export function nearby(lat, lng, key) {

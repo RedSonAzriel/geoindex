@@ -8,6 +8,7 @@ import { basinPath, briefPath } from "../route";
 import { safeHref } from "./safeUrl";
 import CopyLink from "./CopyLink";
 import "../brief.css";
+import { PRODUCTION } from "../data/production";
 
 // One printed page per basin. Lists are capped so the longest basin still fits A4 and US Letter; if you add a
 // section, print the longest briefs again before shipping.
@@ -100,6 +101,7 @@ export default function Brief(props) {
           <div>
             <dl className="b-facts">{facts.map(function (f) { return <div key={f[0]}><dt>{f[0]}</dt><dd>{f[1]}</dd></div>; })}</dl>
             <p className="b-notes">{b.notes}</p>
+            {b.status === "Production" && PRODUCTION[b.id] && <p className="b-notes"><b>Producing now ({PRODUCTION[b.id].kind.toLowerCase()}).</b> {PRODUCTION[b.id].text} <span className="b-dim">As of {PRODUCTION[b.id].asOf}. <a href={PRODUCTION[b.id].url}>{PRODUCTION[b.id].source}</a></span></p>}
           </div>
           <Locator basin={b} />
         </div>

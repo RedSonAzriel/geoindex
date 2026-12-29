@@ -8,7 +8,7 @@ Live at **[ulwazidata.com](https://ulwazidata.com)**
 
 ## What it does
 
-- **Basin library:** 72 sedimentary basins across 48 countries, with status, geology, linked sources and CSV export.
+- **Basin library:** 78 sedimentary basins across 48 countries, with status, geology, linked sources and CSV export.
 - **Labelled resource ranges:** every range says whether it is a USGS undiscovered estimate, gas in place or a GeoIndex screening range. Basins with no published assessment show no number.
 - **Map:** rotating globe with USGS geologic provinces, ports, airports, pipelines, power lines and road corridors.
 - **Licensing rounds:** open and planned bid rounds with countdowns, deadline changes, sources and calendar export. Edit `src/data/rounds.js` to update one.

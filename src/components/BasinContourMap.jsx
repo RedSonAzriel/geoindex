@@ -5,6 +5,7 @@
 // ══════════════════════════════════════════════════════════════════
 
 import { useEffect, useRef, useMemo } from "react";
+import { STATUS_CLR } from "../data/status";
 
 // ── Color ramp — geological isopach convention (thin→thick)
 var COLOR_STOPS = [
@@ -382,7 +383,6 @@ export default function BasinContourMap(props) {
     var wells = basin.wells_drilled || 0;
     var wellSeed = hashString(basin.id + "_wells");
     var wellCount = Math.min(wells, 15);
-    var STATUS_CLR = { Frontier: "#a78bfa", Exploration: "#fbbf24", Appraisal: "#60a5fa", Development: "#34d399" };
     var wellColor = STATUS_CLR[basin.status] || "#ffffff";
 
     for (var wi = 0; wi < wellCount; wi++) {

@@ -5,6 +5,17 @@ export var NOTE_CATEGORIES = ["All", "Discovery", "Development", "Corporate", "I
 
 export var FIELD_NOTES = [
   {
+    id: "fn-lokichar-first-oil",
+    date: "2026-12-02",
+    category: "Development",
+    country: "Kenya",
+    basin: "Lokichar Basin",
+    title: "Kenya starts commercial oil production at South Lokichar",
+    summary: "Gulf Energy began commercial output in Turkana on 2 December 2026, 14 years after the first discovery. The first trucks reached Mombasa on 5 December.",
+    detail: "Phase one targets 20,000 barrels a day from the Ngamia and Amosing fields, moved by road. The first export cargo is expected in early 2027. Phase two aims for 50,000 barrels a day from the early 2030s, moved by rail. Parliament ratified the field plan and new contract terms in February 2026.",
+    source: "Kenya Engineer, 8 December 2026; People Daily, 29 November 2026"
+  },
+  {
     id: "fn-somalia-turkiye",
     date: "2024-03",
     category: "Policy",

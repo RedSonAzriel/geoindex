@@ -54,3 +54,17 @@ Code: `src/forecast/economics.js`; inputs in `src/data/lokicharPlan.js` under `m
 **Windfall.** `contractor's profit barrels x 26% x (price - trigger)`, the formula in other published Kenyan contracts; the signed Lokichar text was not checked. Trigger: $50 x 336.0 / 210.2 = $80, using US consumer prices for November 2026 and November 2007.
 
 **Midland starting values.** Diamondback Energy, third quarter 2026: about $550 a foot to drill, complete and equip; running costs of $5.97 and $1.32 per barrel of oil equivalent, or $14.4 per barrel of oil; production taxes 6% of income; gas and liquids worth $13 per barrel of oil. The 25% royalty is an example. Only new wells count, and nothing after 2036.
+
+## Africa's projects
+
+Code: `src/data/projects.js` (announced figures with a source each), `src/forecast/projects.js` (maths), `src/components/AfricaProjects.jsx`. Ten projects outside Kenya, checked 28 December 2026.
+
+- **Published:** output, barrels, cost, start date and the Uganda pipeline tariff. Where nothing was found the value is null, the page says "not published", and nothing is worked out from it.
+- **Our assumptions, adjustable:** oil $60 and LNG $9 per MMBtu, running costs of $12 a barrel and $2.5 per MMBtu, 10% discount rate, 12% yearly fall after the peak.
+- **Our assumptions, fixed:** four years of building with equal spending, 40% then 80% of full output in the first two years, 25 years of LNG at full output, 52 MMBtu a tonne.
+- **Before tax:** results are before royalties, profit shares and taxes, because terms differ by contract and most are not public. A company needs a higher price than the one shown.
+- **Not used:** Bonga South West cost (reports run from $8 billion to $20 billion).
+
+# Basin stages
+
+`src/data/status.js` holds the five stages. "Production" means oil or gas is being produced and used or sold now. Each producing basin needs a dated source in `src/data/production.js`, and a test enforces it. Many figures are for a country, field or company, not the whole basin, and say so. Bongor's figure is from 2023, the newest found. The database rule in `db/schema.sql` must list the same stages.
