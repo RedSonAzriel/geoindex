@@ -7,7 +7,7 @@ const { chromium } = await import("playwright");
 const PORT = 5091, base = "http://localhost:" + PORT;
 const server = spawn(process.execPath, ["server.js"], { env: { ...process.env, PORT, DATABASE_URL: "" }, stdio: "ignore" });
 const LAB = ["Well planner", "Cross-section", "Midland in 3D", "Marcellus and Utica", "Porosity from logs", "Development plans", "Plan outlines", "Log correlation"];
-const pages = Object.values(PATHS).map((p) => [p]).concat([["/map?basin=rovuma_off"], ["/map?city=nairobi"], ["/map?city=lagos"], ["/map?basin=niger_delta"], ["/brief/tz_deep"], ["/brief/lokichar"]], LAB.map((t) => ["/lab", t]));
+const pages = Object.values(PATHS).map((p) => [p]).concat([["/map?basin=rovuma_off"], ["/map?city=nairobi"], ["/map?city=lagos"], ["/map?city=cape_town"], ["/map?basin=niger_delta"], ["/brief/tz_deep"], ["/brief/lokichar"]], LAB.map((t) => ["/lab", t]));
 let bad = 0;
 try {
   for (let i = 0; i < 50; i++) { try { await fetch(base); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }

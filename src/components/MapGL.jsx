@@ -380,8 +380,8 @@ export default function MapPanel(props) {
     if (dataRef.current && sel) onSelRef.current(null);
     map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
     var far = map.getZoom() < 9;
-    map.flyTo({ center: [city.lng, city.lat], zoom: 15.3, pitch: 60, bearing: -20, duration: far ? 5500 : 4000 });
-    map.once("moveend", function () { if (hereRef.current === city.id && map.getZoom() > 15 && !calm()) orbit(map); });
+    map.flyTo(Object.assign({ center: [city.lng, city.lat], zoom: 15.3, pitch: 60, bearing: -20, duration: far ? 5500 : 4000 }, city.view));
+    map.once("moveend", function () { if (hereRef.current === city.id && map.getZoom() > 14 && !calm()) orbit(map); });
   }, [ready, city]);
 
   useEffect(function () {

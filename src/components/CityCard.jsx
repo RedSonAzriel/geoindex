@@ -11,10 +11,10 @@ export function CitySelect(props) {
   var groups = Array.from(new Set(CITIES.map(function (c) { return c.group; })));
   return (
     <select aria-label="Go to a city" value={props.value || ""} onChange={function (e) { if (e.target.value) props.onChange(e.target.value); }}
-      style={{ background: "#0f172a", color: props.value ? "#34d399" : "#94a3b8", border: "1px solid #1e293b", borderRadius: 8, height: 30, padding: "0 8px", fontSize: 11, fontFamily: "inherit", cursor: "pointer" }}>
+      style={{ background: "#0f172a", color: props.value ? "#34d399" : "#94a3b8", border: "1px solid #1e293b", borderRadius: 8, height: 30, maxWidth: 170, padding: "0 8px", fontSize: 11, fontFamily: "inherit", cursor: "pointer" }}>
       <option value="">Go to a city</option>
       {groups.map(function (n) {
-        return <optgroup key={n} label={n}>{CITIES.filter(function (c) { return c.group === n; }).map(function (c) { return <option key={c.id} value={c.id}>{c.name}</option>; })}</optgroup>;
+        return <optgroup key={n} label={n}>{CITIES.filter(function (c) { return c.group === n; }).map(function (c) { return <option key={c.id} value={c.id}>{c.group === c.country ? c.name : c.name + ", " + c.country}</option>; })}</optgroup>;
       })}
     </select>
   );
