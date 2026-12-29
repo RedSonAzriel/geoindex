@@ -328,7 +328,7 @@ export default function BasinViewer3D(props) {
       depthCanvas.height = 24;
       var dctx = depthCanvas.getContext("2d");
       dctx.font = "bold 12px Inter, monospace";
-      dctx.fillStyle = "#64748b";
+      dctx.fillStyle = "#94a3b8";
       dctx.textAlign = "left";
       dctx.textBaseline = "middle";
       dctx.fillText(depthVal + "m", 2, 12);
@@ -507,11 +507,11 @@ var VS = {
   },
   stat: {
     fontSize: 11,
-    color: "#64748b",
+    color: "#94a3b8",
     fontWeight: 500,
   },
   statDivider: {
-    color: "#334155",
+    color: "#94a3b8",
     fontSize: 10,
   },
   canvas: {
@@ -542,7 +542,7 @@ var VS = {
   },
   loadingText: {
     fontSize: 12,
-    color: "#475569",
+    color: "#94a3b8",
   },
   controls: {
     display: "flex",
@@ -555,11 +555,11 @@ var VS = {
   },
   controlHint: {
     fontSize: 10,
-    color: "#475569",
+    color: "#94a3b8",
     fontWeight: 500,
   },
   controlDot: {
-    color: "#293548",
+    color: "#94a3b8",
     fontSize: 10,
   },
   legend: {
@@ -570,7 +570,7 @@ var VS = {
   legendTitle: {
     fontSize: 10,
     fontWeight: 600,
-    color: "#3d4f6a",
+    color: "#94a3b8",
     textTransform: "uppercase",
     letterSpacing: "0.06em",
     marginBottom: 8,

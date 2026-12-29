@@ -127,7 +127,7 @@ function Midland() {
     three = sum(old.slice(1, 4)) + sum(add.slice(1, 4));
     var wellsIn = {}; r.perYear.forEach(function (q) { wellsIn[q[0]] = q[1]; });
     chart = <div>
-      <Bars years={years} label="Yearly oil output in the area, past and forecast" parts={[{ name: "Reported", color: "#64748b", values: hist }, { name: "Existing wells, forecast", color: "#60a5fa", values: ex }, { name: "New wells", color: "#34d399", values: nw }]} />
+      <Bars years={years} label="Yearly oil output in the area, past and forecast" parts={[{ name: "Reported", color: "#94a3b8", values: hist }, { name: "Existing wells, forecast", color: "#60a5fa", values: ex }, { name: "New wells", color: "#34d399", values: nw }]} />
       <Table head={["Year", "New wells", "Existing, bbl a day", "New, bbl a day"]} rows={years.filter(function (y) { return y >= 2027; }).map(function (y) { var i = y - 2017; return [y, n0(wellsIn[y] || 0), n0(ex[i]), n0(nw[i])]; })} />
     </div>;
   }

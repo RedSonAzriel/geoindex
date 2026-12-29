@@ -14,12 +14,12 @@ var ST = {
   card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, overflow: "hidden" },
   head: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "13px 18px", borderBottom: "1px solid #1a2338" },
   title: { fontSize: 14, fontWeight: 600, color: "#e2e8f0" },
-  sub: { fontSize: 10, color: "#475569" },
+  sub: { fontSize: 10, color: "#94a3b8" },
   body: { padding: "6px 18px 14px" },
   row: { display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid #111a2c", cursor: "pointer" },
-  empty: { padding: "18px 0", fontSize: 12, color: "#475569" },
+  empty: { padding: "18px 0", fontSize: 12, color: "#94a3b8" },
   pill: { fontSize: 10, fontWeight: 600, padding: "2px 8px", borderRadius: 6, display: "inline-block" },
-  th: { textAlign: "left", padding: "10px 14px", fontSize: 10, fontWeight: 600, color: "#3d4f6a", textTransform: "uppercase", letterSpacing: ".06em", borderBottom: "1px solid #1a2338", background: "#091019", position: "sticky", top: 0, zIndex: 2, cursor: "pointer", whiteSpace: "nowrap", userSelect: "none" },
+  th: { textAlign: "left", padding: "10px 14px", fontSize: 10, fontWeight: 600, color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".06em", borderBottom: "1px solid #1a2338", background: "#091019", position: "sticky", top: 0, zIndex: 2, cursor: "pointer", whiteSpace: "nowrap", userSelect: "none" },
   td: { padding: "10px 14px", color: "#94a3b8", whiteSpace: "nowrap", fontSize: 12 },
   btn: { background: "#111b2e", border: "1px solid #1e2d45", color: "#94a3b8", padding: "6px 12px", borderRadius: 8, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }
 };
@@ -161,7 +161,7 @@ export function Dashboard(props) {
           return (
             <div key={n.id} style={Object.assign({}, ST.row, { cursor: "default", alignItems: "flex-start", flexDirection: "column", gap: 2 })}>
               <a href={safeHref(n.url)} target="_blank" rel="noopener noreferrer" style={{ color: "#e2e8f0", fontSize: 12, textDecoration: "none", lineHeight: 1.4 }}>{n.title}</a>
-              <span style={{ fontSize: 10, color: "#475569" }}>{fmtDate(n.date)} {"·"} {n.source}{n.country ? " · " + n.country : ""}{n.sourceCount > 1 ? " · " + n.sourceCount + " outlets" : ""}</span>
+              <span style={{ fontSize: 10, color: "#94a3b8" }}>{fmtDate(n.date)} {"·"} {n.source}{n.country ? " · " + n.country : ""}{n.sourceCount > 1 ? " · " + n.sourceCount + " outlets" : ""}</span>
             </div>
           );
         })}
@@ -254,7 +254,7 @@ export function Library(props) {
           <button aria-label="Reverse sort order" style={Object.assign({}, ST.btn, { minWidth: 44 })} onClick={function () { clickHead(sort.key); }}>{sort.dir === 1 ? "▲" : "▼"}</button>
           <button style={ST.btn} onClick={function () { downloadCsv(rows); }}>CSV</button>
         </div>
-        <div style={Object.assign({}, ST.sub, { marginBottom: 8, color: "#64748b" })}>{rows.length} basins</div>
+        <div style={Object.assign({}, ST.sub, { marginBottom: 8, color: "#94a3b8" })}>{rows.length} basins</div>
         {rows.map(function (b) {
           var col = COLS.filter(function (c) { return c.key === sort.key; })[0];
           var extra = ["area", "depth", "wells", "year", "ready"].indexOf(sort.key) >= 0;

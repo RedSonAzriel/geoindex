@@ -419,7 +419,7 @@ export default function BasinContourMap(props) {
     // Formation label
     var formLabel = basin.formations && basin.formations[0] ? basin.formations[0] : "Primary Formation";
     ctx.font = "10px Inter, system-ui, sans-serif";
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = "#94a3b8";
     ctx.fillText("Formation: " + formLabel + "  |  Isopach CI: " + Math.round(thicknessMax / numContours) + "m", margin.left, 22);
 
     // ── Color bar legend (right side)
@@ -467,7 +467,7 @@ export default function BasinContourMap(props) {
     ctx.translate(barX - 4, barY + barH / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.font = "bold 9px Inter, system-ui, sans-serif";
-    ctx.fillStyle = "#64748b";
+    ctx.fillStyle = "#94a3b8";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("THICKNESS", 0, 0);
@@ -475,7 +475,7 @@ export default function BasinContourMap(props) {
 
     // ── Footer info
     ctx.font = "9px Inter, system-ui, sans-serif";
-    ctx.fillStyle = "#334155";
+    ctx.fillStyle = "#94a3b8";
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
     ctx.fillText(
@@ -517,13 +517,13 @@ export default function BasinContourMap(props) {
           <span style={{ fontSize: 12, fontWeight: 600, color: "#e2e8f0" }}>Isopach Contour Map</span>
         </div>
         <div style={{ display: "flex", gap: 16 }}>
-          <span style={{ fontSize: 11, color: "#64748b" }}>
+          <span style={{ fontSize: 11, color: "#94a3b8" }}>
             <strong style={{ color: "#e2e8f0" }}>{formations.length}</strong> formations
           </span>
-          <span style={{ fontSize: 11, color: "#64748b" }}>
+          <span style={{ fontSize: 11, color: "#94a3b8" }}>
             <strong style={{ color: "#e2e8f0" }}>{basin.depth_m[0]}–{basin.depth_m[1]}m</strong> depth
           </span>
-          <span style={{ fontSize: 11, color: "#64748b" }}>
+          <span style={{ fontSize: 11, color: "#94a3b8" }}>
             <strong style={{ color: "#e2e8f0" }}>{basin.wells_drilled == null ? "\u2014" : basin.wells_drilled}</strong> wells
           </span>
         </div>
@@ -547,7 +547,7 @@ export default function BasinContourMap(props) {
         borderTop: "1px solid #1a2338",
         background: "#091019",
       }}>
-        <div style={{ fontSize: 10, fontWeight: 600, color: "#3d4f6a", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
+        <div style={{ fontSize: 10, fontWeight: 600, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
           Formations
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>

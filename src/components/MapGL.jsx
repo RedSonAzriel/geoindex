@@ -198,7 +198,7 @@ export default function MapPanel(props) {
         var inside = dataRef.current.filter(function (b) { return b.prov === f.properties.code; });
         var lines = inside.slice(0, 8).map(function (b) { return [b.name, STATUS_CLR[b.status] || "#94a3b8"]; });
         if (!inside.length) lines.push(["No basin in the current view", "#94a3b8"]);
-        lines.push(["USGS geologic province " + f.properties.code, "#64748b"]);
+        lines.push(["USGS geologic province " + f.properties.code, "#94a3b8"]);
         provTip.setLngLat(e.lngLat).setDOMContent(popupNode(f.properties.name, lines)).addTo(map);
       });
       map.addSource("basins", { type: "geojson", data: basinFeatures(dataRef.current, null) });
@@ -366,8 +366,8 @@ export default function MapPanel(props) {
       <style>{`
         .geo-popup .maplibregl-popup-content{background:rgba(15,23,42,.94);border:1px solid rgba(51,65,85,.6);border-radius:8px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.4);color:#e2e8f0}
         .geo-popup .maplibregl-popup-tip{display:none}
-        .maplibregl-ctrl-attrib{background:rgba(15,23,42,.7)!important;color:#64748b!important;font-size:9px}
-        .maplibregl-ctrl-attrib a{color:#64748b!important}
+        .maplibregl-ctrl-attrib{background:rgba(15,23,42,.7)!important;color:#94a3b8!important;font-size:9px}
+        .maplibregl-ctrl-attrib a{color:#94a3b8!important}
       `}</style>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "13px 18px", borderBottom: "1px solid #1a2338" }}>
         <span className="g-hide" style={{ fontSize: 14, fontWeight: 600, color: "#e2e8f0" }}>Basin Map</span>
@@ -400,7 +400,7 @@ export default function MapPanel(props) {
           );
         })}
       </div>
-      {showProv && <div style={{ padding: "0 18px 10px", fontSize: 10, color: "#64748b", lineHeight: 1.5 }}>Outlines are USGS geologic provinces, not exact basin limits. Dots mark approximate basin centres.</div>}
+      {showProv && <div style={{ padding: "0 18px 10px", fontSize: 10, color: "#94a3b8", lineHeight: 1.5 }}>Outlines are USGS geologic provinces, not exact basin limits. Dots mark approximate basin centres.</div>}
       <InfraLegend activeLayer={infraLayer} />
     </div>
   );

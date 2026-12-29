@@ -2,7 +2,7 @@ import { WELLS_TZ_BLOCK2 } from "../data/wellsTanzania";
 
 var ST = {
   card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: "14px 16px" },
-  th: { textAlign: "left", fontSize: 10, color: "#475569", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", padding: "8px 10px", borderBottom: "1px solid #1a2338", whiteSpace: "nowrap" },
+  th: { textAlign: "left", fontSize: 10, color: "#94a3b8", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", padding: "8px 10px", borderBottom: "1px solid #1a2338", whiteSpace: "nowrap" },
   td: { padding: "8px 10px", borderBottom: "1px solid #111a2c", fontSize: 12, color: "#cbd5e1", whiteSpace: "nowrap" }
 };
 
@@ -10,7 +10,7 @@ export default function TanzaniaBlock2() {
   return (
     <div style={ST.card}>
       <div style={{ fontSize: 13, fontWeight: 600, color: "#e2e8f0", marginBottom: 4 }}>Tanzania Block 2 discoveries</div>
-      <div style={{ fontSize: 11, color: "#64748b", marginBottom: 12, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 12, lineHeight: 1.5 }}>
         Offshore gas wells operated by Statoil (now Equinor) for TPDC, from Equinor and trade-press announcements. Volumes are gas in place as announced, not reserves. Blank means the source did not state it.
         Block 1/4 and other Tanzanian wells are not yet included. Dates are announcement dates.
       </div>

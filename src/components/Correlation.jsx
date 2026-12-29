@@ -39,7 +39,7 @@ function WellMap(props) {
     <div style={{ maxWidth: 380 }}>
       <svg viewBox={"0 0 " + MAP.w + " " + MAP.h} onClick={pick} role="img" aria-label="Map of South Lokichar wells. Click to choose a location, or type it in the form." style={{ width: "100%", height: "auto", display: "block", background: "#080e1a", border: "1px solid #1a2338", borderRadius: 8, cursor: "crosshair" }}>
         {placed.filter(function (w) { return w.kind === "Appraisal"; }).map(function (w) {
-          return <circle key={w.name} cx={mapX(w.lng)} cy={mapY(w.lat)} r="2.5" fill="#64748b"><title>{w.name + ", appraisal: " + w.result}</title></circle>;
+          return <circle key={w.name} cx={mapX(w.lng)} cy={mapY(w.lat)} r="2.5" fill="#94a3b8"><title>{w.name + ", appraisal: " + w.result}</title></circle>;
         })}
         {placed.filter(function (w) { return w.kind === "Exploration"; }).map(function (w) {
           var x = mapX(w.lng), y = mapY(w.lat), left = ["Etiir-1", "Emong-1", "Etuko-1"].indexOf(w.name) >= 0;

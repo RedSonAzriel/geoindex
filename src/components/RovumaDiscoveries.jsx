@@ -4,7 +4,7 @@ import { WELLS_ROVUMA } from "../data/wellsRovuma";
 var ST = {
   card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: "14px 16px" },
   sel: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 8, padding: "7px 12px", color: "#e2e8f0", fontSize: 12, outline: "none", fontFamily: "inherit" },
-  th: { textAlign: "left", fontSize: 10, color: "#475569", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", padding: "8px 10px", borderBottom: "1px solid #1a2338", whiteSpace: "nowrap" },
+  th: { textAlign: "left", fontSize: 10, color: "#94a3b8", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", padding: "8px 10px", borderBottom: "1px solid #1a2338", whiteSpace: "nowrap" },
   td: { padding: "8px 10px", borderBottom: "1px solid #111a2c", fontSize: 12, color: "#cbd5e1", verticalAlign: "top" }
 };
 
@@ -16,7 +16,7 @@ export default function RovumaDiscoveries() {
   return (
     <div style={ST.card}>
       <div style={{ fontSize: 13, fontWeight: 600, color: "#e2e8f0", marginBottom: 4 }}>Rovuma Basin gas discoveries</div>
-      <div style={{ fontSize: 11, color: "#64748b", marginBottom: 12, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 12, lineHeight: 1.5 }}>
         Mozambique Areas 1 and 4 and Tanzania Blocks 1 and 4, from operator releases and trade press, linked on each row. Volumes are as announced and use different bases
         (gas in place versus gross recoverable), so do not add them together. Blank means the source did not state it. Several wells (Windjammer, Lagosta, Golfinho, Coral and others) are not yet included.
       </div>

@@ -130,7 +130,7 @@ var ST = {
   card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: "14px 16px" },
   head: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 },
   name: { fontSize: 14, fontWeight: 600, color: "#e2e8f0" },
-  label: { fontSize: 10, color: "#475569", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", marginTop: 8 },
+  label: { fontSize: 10, color: "#94a3b8", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", marginTop: 8 },
   text: { fontSize: 12, color: "#94a3b8", marginTop: 2, lineHeight: 1.5 }
 };
 
@@ -174,7 +174,7 @@ export default function DataSources() {
               <span style={ST.name}>{d.name}</span>
               <Pill status={d.status} />
             </div>
-            <div style={{ fontSize: 11, color: "#64748b" }}>{records} {"·"} {updated}</div>
+            <div style={{ fontSize: 11, color: "#94a3b8" }}>{records} {"·"} {updated}</div>
             <div style={ST.label}>Origin</div>
             <div style={ST.text}>{d.origin}</div>
             <div style={ST.label}>Limits</div>

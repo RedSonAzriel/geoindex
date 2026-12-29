@@ -145,7 +145,7 @@ export const STATUS = {
   prequalified: { label: "Prequalified bidders only", color: "#60a5fa" },
   upcoming: { label: "Opens soon", color: "#60a5fa" },
   closed: { label: "Closed, awaiting results", color: "#94a3b8" },
-  past: { label: "Finished", color: "#64748b" },
+  past: { label: "Finished", color: "#94a3b8" },
   planned: { label: "Planned", color: "#fbbf24" },
   unclear: { label: "Unconfirmed", color: "#f87171" }
 };

@@ -27,7 +27,7 @@ A positive miss means the forecast was too high. In 3-mile circles the 36-month 
 
 An earlier version of the test put every new well at the centre of the circle and mixed depths; it did worse (typical 36-month miss 11.9%). Both changes match how the page works, but they were made after seeing that first result.
 
-Left out: spacing effects (no clear loss found down to about 330 ft) and the short dip in older wells while a neighbour is fractured.
+Left out: spacing effects (on the full list of 26,233 wells, about 3% less first-year oil closer than 330 ft, none further apart) and the short dip in older wells while a neighbour is fractured.
 
 ## South Lokichar
 

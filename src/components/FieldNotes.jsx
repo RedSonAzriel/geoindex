@@ -38,14 +38,14 @@ var ST = {
   search: { marginLeft: "auto", background: "#0c1322", border: "1px solid #1a2338", borderRadius: 8, padding: "7px 12px", color: "#e2e8f0", fontSize: 12, width: 230, outline: "none", fontFamily: "inherit" },
   card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: "14px 16px", cursor: "pointer" },
   top: { display: "flex", alignItems: "center", gap: 8, marginBottom: 6, flexWrap: "wrap" },
-  date: { fontSize: 11, color: "#475569", marginLeft: "auto" },
+  date: { fontSize: 11, color: "#94a3b8", marginLeft: "auto" },
   badge: { fontSize: 10, fontWeight: 600, color: "#34d399", background: "#34d3991f", padding: "2px 8px", borderRadius: 4 },
   title: { fontSize: 14, fontWeight: 600, color: "#e2e8f0", lineHeight: 1.35 },
   summary: { fontSize: 12.5, color: "#94a3b8", marginTop: 5, lineHeight: 1.5 },
   detail: { fontSize: 12.5, color: "#cbd5e1", marginTop: 10, paddingTop: 10, borderTop: "1px solid #1a2338", lineHeight: 1.55 },
-  meta: { fontSize: 11, color: "#475569", marginTop: 8 },
+  meta: { fontSize: 11, color: "#94a3b8", marginTop: 8 },
   link: { color: "#34d399", fontWeight: 600, textDecoration: "none" },
-  empty: { padding: 30, textAlign: "center", color: "#475569", fontSize: 12 }
+  empty: { padding: 30, textAlign: "center", color: "#94a3b8", fontSize: 12 }
 };
 
 function tabStyle(active) {

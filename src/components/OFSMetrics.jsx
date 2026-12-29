@@ -23,12 +23,12 @@ var ST = {
   sel: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 8, padding: "7px 12px", color: "#e2e8f0", fontSize: 12, outline: "none", fontFamily: "inherit" },
   kpis: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 },
   kpi: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: "14px 16px" },
-  kpiLabel: { fontSize: 11, color: "#475569", fontWeight: 600, letterSpacing: ".04em", textTransform: "uppercase" },
+  kpiLabel: { fontSize: 11, color: "#94a3b8", fontWeight: 600, letterSpacing: ".04em", textTransform: "uppercase" },
   kpiVal: { fontSize: 24, fontWeight: 700, color: "#e2e8f0", marginTop: 4 },
   card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: "14px 16px" },
   cardTitle: { fontSize: 13, fontWeight: 600, color: "#e2e8f0", marginBottom: 12 },
-  empty: { padding: 20, textAlign: "center", color: "#475569", fontSize: 12 },
-  th: { textAlign: "left", fontSize: 10, color: "#475569", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", padding: "8px 10px", borderBottom: "1px solid #1a2338", whiteSpace: "nowrap" },
+  empty: { padding: 20, textAlign: "center", color: "#94a3b8", fontSize: 12 },
+  th: { textAlign: "left", fontSize: 10, color: "#94a3b8", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", padding: "8px 10px", borderBottom: "1px solid #1a2338", whiteSpace: "nowrap" },
   td: { padding: "9px 10px", borderBottom: "1px solid #111a2c", fontSize: 12, color: "#cbd5e1", whiteSpace: "nowrap" },
   dot: { width: 9, height: 9, borderRadius: 3, display: "inline-block" }
 };

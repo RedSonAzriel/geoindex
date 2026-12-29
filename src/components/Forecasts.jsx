@@ -4,7 +4,7 @@ import { useIsMobile } from "../components/useIsMobile";
 import { defaultsFor, chanceFor, MODEL_NOTE } from "../forecast/assumptions";
 
 var card = { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 10, padding: 16 };
-var lbl = { fontSize: 11, color: "#64748b", marginBottom: 4, display: "block" };
+var lbl = { fontSize: 11, color: "#94a3b8", marginBottom: 4, display: "block" };
 var inp = { width: 70, background: "#080e1a", border: "1px solid #1a2338", color: "#e2e8f0", borderRadius: 5, padding: "4px 6px", fontSize: 12 };
 
 function fmt(v, unit) {
@@ -16,9 +16,9 @@ function fmt(v, unit) {
 function Kpi(props) {
   return (
     <div style={Object.assign({}, card, { padding: 12, flex: 1, minWidth: 110 })}>
-      <div style={{ fontSize: 10, color: "#64748b", textTransform: "uppercase", letterSpacing: 0.5 }}>{props.label}</div>
+      <div style={{ fontSize: 10, color: "#94a3b8", textTransform: "uppercase", letterSpacing: 0.5 }}>{props.label}</div>
       <div style={{ fontSize: 22, fontWeight: 600, color: props.color || "#e2e8f0", marginTop: 4 }}>{props.value}</div>
-      <div style={{ fontSize: 10, color: "#475569", marginTop: 2 }}>{props.sub}</div>
+      <div style={{ fontSize: 10, color: "#94a3b8", marginTop: 2 }}>{props.sub}</div>
     </div>
   );
 }
@@ -41,9 +41,9 @@ function TriRow(props) {
         {s.kind === "logn" ? (
           <>
             <input style={inp} type="number" value={s.p90} onChange={function (e) { set("p90", e.target.value); }} />
-            <span style={{ fontSize: 10, color: "#475569" }}>P90 low</span>
+            <span style={{ fontSize: 10, color: "#94a3b8" }}>P90 low</span>
             <input style={inp} type="number" value={s.p10} onChange={function (e) { set("p10", e.target.value); }} />
-            <span style={{ fontSize: 10, color: "#475569" }}>P10 high</span>
+            <span style={{ fontSize: 10, color: "#94a3b8" }}>P10 high</span>
           </>
         ) : (
           <>
@@ -51,7 +51,7 @@ function TriRow(props) {
               return (
                 <React.Fragment key={k}>
                   <input style={inp} type="number" step="any" value={shown(s[k])} onChange={function (e) { set(k, back(parseFloat(e.target.value))); }} />
-                  <span style={{ fontSize: 10, color: "#475569" }}>{k}</span>
+                  <span style={{ fontSize: 10, color: "#94a3b8" }}>{k}</span>
                 </React.Fragment>
               );
             })}
@@ -87,8 +87,8 @@ function Histogram(props) {
           </g>
         );
       })}
-      <text x={pad} y={H - 12} fontSize="10" fill="#64748b">{fmt(h.min, r.unit)}</text>
-      <text x={W - pad} y={H - 12} fontSize="10" fill="#64748b" textAnchor="end">{fmt(h.max, r.unit)} {r.unit} recoverable</text>
+      <text x={pad} y={H - 12} fontSize="10" fill="#94a3b8">{fmt(h.min, r.unit)}</text>
+      <text x={W - pad} y={H - 12} fontSize="10" fill="#94a3b8" textAnchor="end">{fmt(h.max, r.unit)} {r.unit} recoverable</text>
     </svg>
   );
 }
@@ -104,7 +104,7 @@ function Tornado(props) {
             <div style={{ flex: 1, background: "#080e1a", height: 10, borderRadius: 3 }}>
               <div style={{ width: w + "%", height: 10, borderRadius: 3, background: s.r >= 0 ? "#34d399" : "#f87171" }} />
             </div>
-            <div style={{ width: 44, textAlign: "right", color: "#64748b" }}>{(s.r >= 0 ? "+" : "") + s.r.toFixed(2)}</div>
+            <div style={{ width: 44, textAlign: "right", color: "#94a3b8" }}>{(s.r >= 0 ? "+" : "") + s.r.toFixed(2)}</div>
           </div>
         );
       })}
@@ -179,7 +179,7 @@ export default function Forecasts(props) {
           <select value={basin.id} onChange={function (e) { pick(e.target.value); }} style={Object.assign({}, inp, { width: "100%", marginBottom: 10 })}>
             {basins.map(function (b) { return <option key={b.id} value={b.id}>{b.name} ({b.country})</option>; })}
           </select>
-          <div style={{ fontSize: 11, color: "#64748b", marginBottom: 12 }}>
+          <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 12 }}>
             {basin.type} · {basin.status} · {basin.area_km2.toLocaleString()} km² · {basin.wells_drilled == null ? "well count n/a" : basin.wells_drilled + " wells drilled"}
           </div>
 
@@ -201,7 +201,7 @@ export default function Forecasts(props) {
           <span style={lbl}>Reservoir-quality correlation: {rho.toFixed(2)}</span>
           <input type="range" min="0" max="0.8" step="0.05" value={rho} onChange={function (e) { setRho(parseFloat(e.target.value)); }} style={{ width: "100%", marginBottom: 10 }} />
 
-          <label style={{ fontSize: 12, color: lib && lib.p50 ? "#cbd5e1" : "#475569", display: "flex", gap: 8, alignItems: "center", marginBottom: 10 }}>
+          <label style={{ fontSize: 12, color: lib && lib.p50 ? "#cbd5e1" : "#94a3b8", display: "flex", gap: 8, alignItems: "center", marginBottom: 10 }}>
             <input type="checkbox" checked={calibrate} disabled={!(lib && lib.p50)} onChange={function (e) { setCalibrate(e.target.checked); }} />
             Calibrate to library P50
           </label>
@@ -242,18 +242,18 @@ export default function Forecasts(props) {
               {lib && lib.p50 ? (
                 <table style={{ width: "100%", fontSize: 12, color: "#cbd5e1", borderCollapse: "collapse" }}>
                   <tbody>
-                    <tr><td style={{ color: "#64748b" }}></td><td>P90</td><td>P50</td><td>P10</td></tr>
-                    <tr><td style={{ color: "#64748b" }}>Library</td><td>{fmt(lib.p90, u)}</td><td>{fmt(lib.p50, u)}</td><td>{fmt(lib.p10, u)}</td></tr>
-                    <tr><td style={{ color: "#64748b" }}>Model</td><td>{fmt(run.p90, u)}</td><td>{fmt(run.p50, u)}</td><td>{fmt(run.p10, u)}</td></tr>
+                    <tr><td style={{ color: "#94a3b8" }}></td><td>P90</td><td>P50</td><td>P10</td></tr>
+                    <tr><td style={{ color: "#94a3b8" }}>Library</td><td>{fmt(lib.p90, u)}</td><td>{fmt(lib.p50, u)}</td><td>{fmt(lib.p10, u)}</td></tr>
+                    <tr><td style={{ color: "#94a3b8" }}>Model</td><td>{fmt(run.p90, u)}</td><td>{fmt(run.p50, u)}</td><td>{fmt(run.p10, u)}</td></tr>
                   </tbody>
                 </table>
-              ) : <div style={{ fontSize: 12, color: "#64748b" }}>No published estimate is loaded for this basin and fluid.</div>}
-              <div style={{ fontSize: 11, color: "#64748b", marginTop: 10, lineHeight: 1.5 }}>
+              ) : <div style={{ fontSize: 12, color: "#94a3b8" }}>No published estimate is loaded for this basin and fluid.</div>}
+              <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 10, lineHeight: 1.5 }}>
                 Median prospective area implied by these inputs: {impliedPct.toFixed(3)}% of basin
                 ({Math.round(basin.area_km2 * run.median_area_fraction).toLocaleString()} km²).
                 {calibrate ? " Calibrated: area fraction scaled ×" + run.scale.toFixed(2) + " so the model P50 matches the library P50." : " Tick “Calibrate” to rescale this to match the library P50; the implied fraction then shows what the library estimate assumes."}
               </div>
-              <div style={{ fontSize: 11, color: "#64748b", marginTop: 8, lineHeight: 1.5 }}>
+              <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 8, lineHeight: 1.5 }}>
                 Chance of success = source {chance.source} × reservoir {chance.reservoir} × trap {chance.trap} × seal {chance.seal}, set by basin status ({basin.status}).
               </div>
             </div>

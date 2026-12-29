@@ -119,10 +119,10 @@ function drawLog(canvas, data, basin) {
   ctx.fillStyle = "#0c1322"; ctx.fillRect(0, 0, depthW, headerH);
   ctx.strokeStyle = "#1a2338"; ctx.lineWidth = 1; ctx.strokeRect(0, 0, depthW, headerH);
   ctx.fillStyle = "#0a1018"; ctx.fillRect(0, plotTop, depthW, plotH);
-  ctx.font = "bold 9px Inter, system-ui, sans-serif"; ctx.fillStyle = "#64748b";
+  ctx.font = "bold 9px Inter, system-ui, sans-serif"; ctx.fillStyle = "#94a3b8";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText("DEPTH", depthW / 2, 16);
-  ctx.font = "8px Inter, system-ui, sans-serif"; ctx.fillStyle = "#334155";
+  ctx.font = "8px Inter, system-ui, sans-serif"; ctx.fillStyle = "#94a3b8";
   ctx.fillText(data.synthetic ? "(m)" : "MD (m)", depthW / 2, 32);
 
   var span = dBot - dTop;
@@ -132,7 +132,7 @@ function drawLog(canvas, data, basin) {
     var major = (d / step) % 2 === 0;
     ctx.strokeStyle = major ? "#1a2338" : "#111827"; ctx.lineWidth = major ? 0.8 : 0.4;
     ctx.beginPath(); ctx.moveTo(depthW, y); ctx.lineTo(w, y); ctx.stroke();
-    ctx.fillStyle = major ? "#94a3b8" : "#475569";
+    ctx.fillStyle = major ? "#94a3b8" : "#94a3b8";
     ctx.font = (major ? "bold " : "") + "9px Inter, system-ui, sans-serif";
     ctx.fillText(String(d), depthW / 2, y);
   }
@@ -146,9 +146,9 @@ function drawLog(canvas, data, basin) {
     ctx.textAlign = "center";
     ctx.font = "bold 10px Inter, system-ui, sans-serif"; ctx.fillStyle = st.color;
     ctx.fillText(st.label, tx + trackW / 2, 14);
-    ctx.font = "8px Inter, system-ui, sans-serif"; ctx.fillStyle = "#475569";
+    ctx.font = "8px Inter, system-ui, sans-serif"; ctx.fillStyle = "#94a3b8";
     ctx.fillText(lo + " — " + hi + " " + spec[0], tx + trackW / 2, 30);
-    ctx.font = "7px Inter, system-ui, sans-serif"; ctx.fillStyle = "#293548";
+    ctx.font = "7px Inter, system-ui, sans-serif"; ctx.fillStyle = "#94a3b8";
     ctx.fillText(st.fullName, tx + trackW / 2, 42);
     ctx.beginPath(); ctx.moveTo(tx, plotTop); ctx.lineTo(tx, plotTop + plotH); ctx.stroke();
 
@@ -214,7 +214,7 @@ export default function WellLogViewer(props) {
       <button key={label} onClick={onClick} style={{
         padding: "4px 10px", borderRadius: 6, fontSize: 10, fontWeight: 600, fontFamily: "inherit",
         cursor: "pointer", border: "1px solid " + (active ? accent + "60" : "#1e2d45"),
-        background: active ? accent + "18" : "#111b2e", color: active ? accent : "#64748b",
+        background: active ? accent + "18" : "#111b2e", color: active ? accent : "#94a3b8",
       }}>{label}</button>
     );
   };
@@ -227,7 +227,7 @@ export default function WellLogViewer(props) {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" strokeWidth="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
             <span style={{ fontSize: 12, fontWeight: 600, color: "#e2e8f0" }}>Well Log</span>
           </div>
-          <span style={{ fontSize: 11, color: "#64748b" }}>
+          <span style={{ fontSize: 11, color: "#94a3b8" }}>
             {data.synthetic ? "Depth " : "Interval "}
             <strong style={{ color: "#e2e8f0" }}>{Math.round(data.depth[0])}–{Math.round(data.depth[data.depth.length - 1])} m</strong>
           </span>

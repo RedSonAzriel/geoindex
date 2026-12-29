@@ -33,8 +33,8 @@ export function InfraLegend(props) {
             </span>
           );
         })}
-        <span style={{ fontSize: 10, color: "#475569" }}>dashed = planned or proposed</span>
-        <span style={{ fontSize: 10, color: "#475569", marginLeft: "auto" }}>Approximate and schematic. Verify before use.</span>
+        <span style={{ fontSize: 10, color: "#94a3b8" }}>dashed = planned or proposed</span>
+        <span style={{ fontSize: 10, color: "#94a3b8", marginLeft: "auto" }}>Approximate and schematic. Verify before use.</span>
       </div>
     );
   }
@@ -45,8 +45,8 @@ export function InfraLegend(props) {
     <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 18px", borderTop: "1px solid #1a2338", flexWrap: "wrap" }}>
       <span style={{ display: "inline-block", width: isLine ? 18 : 8, height: isLine ? 3 : 8, borderRadius: isLine ? 2 : 4, background: def.color }}></span>
       <span style={{ fontSize: 10, color: "#94a3b8" }}>{def.label}</span>
-      {isLine && <span style={{ fontSize: 10, color: "#475569" }}>dashed = planned or proposed</span>}
-      <span style={{ fontSize: 10, color: "#475569", marginLeft: "auto" }}>Approximate and schematic. Verify before use.</span>
+      {isLine && <span style={{ fontSize: 10, color: "#94a3b8" }}>dashed = planned or proposed</span>}
+      <span style={{ fontSize: 10, color: "#94a3b8", marginLeft: "auto" }}>Approximate and schematic. Verify before use.</span>
     </div>
   );
 }
@@ -64,10 +64,10 @@ export function DevReadiness(props) {
   var col = scoreColor(r.score);
   return (
     <div style={{ background: "#091019", borderRadius: 10, padding: 16, border: "1px solid #1a2338", marginBottom: 18 }}>
-      <div style={{ fontSize: 11, fontWeight: 600, color: "#3d4f6a", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 12 }}>Development Readiness</div>
+      <div style={{ fontSize: 11, fontWeight: 600, color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 12 }}>Development Readiness</div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 8 }}>
         <span style={{ fontSize: 28, fontWeight: 800, color: col }}>{r.score}</span>
-        <span style={{ fontSize: 12, color: "#475569" }}>/ 100</span>
+        <span style={{ fontSize: 12, color: "#94a3b8" }}>/ 100</span>
       </div>
       <div style={{ height: 6, background: "#1e293b", borderRadius: 3, overflow: "hidden", marginBottom: 14 }}>
         <div style={{ height: "100%", width: r.score + "%", background: col, borderRadius: 3 }}></div>
@@ -76,7 +76,7 @@ export function DevReadiness(props) {
         return (
           <div key={p.key} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 11, marginBottom: 6 }}>
             <span style={{ color: "#94a3b8" }}>{p.label}: <span style={{ color: "#cbd5e1" }}>{p.name}</span></span>
-            <span style={{ color: "#475569", whiteSpace: "nowrap" }}>{p.dist.toLocaleString()} km · {p.pts}/{p.weight}</span>
+            <span style={{ color: "#94a3b8", whiteSpace: "nowrap" }}>{p.dist.toLocaleString()} km · {p.pts}/{p.weight}</span>
           </div>
         );
       })}

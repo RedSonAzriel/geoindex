@@ -46,6 +46,7 @@ function Volume(props) {
   var v = props.v;
   if (v.p50 === null) return <tr><th scope="row">{props.label}</th><td colSpan="4" className="b-dim">No published estimate</td></tr>;
   var at = function (x) { return (v.p10 ? (x / v.p10) * 100 : 0) + "%"; };
+  if (v.p90 === null || v.p10 === null) return <tr><th scope="row">{props.label}<small>{props.unit}</small></th><td>{num(null)}</td><td><b>{num(v.p50)}</b></td><td>{num(null)}</td><td className="b-dim">Single figure, no range</td></tr>;
   return (
     <tr>
       <th scope="row">{props.label}<small>{props.unit}</small></th>

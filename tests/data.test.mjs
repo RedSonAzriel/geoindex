@@ -25,6 +25,7 @@ test("every range is ordered, and blank only when marked as having no estimate",
     for (const r of [b.estimated_oil_mmbo, b.estimated_gas_tcf]) {
       const blank = r.p50 === null && (b.est === "contingent" && r === b.estimated_gas_tcf || (b.est === "in_place" || b.est === "undiscovered") && r === b.estimated_oil_mmbo && b.estimated_gas_tcf.p50); // figure covers only the other fluid
       if (b.est === "none" || blank) assert.deepEqual(r, { p90: null, p50: null, p10: null }, b.id);
+      else if (r.p90 === null || r.p10 === null) assert.ok(r.p90 === null && r.p10 === null && r.p50 > 0 && b.source_url && /No published low or high/.test(b.notes), b.id + " single figure needs a source and a note");
       else assert.ok(r.p90 <= r.p50 && r.p50 <= r.p10, b.id + " range is out of order");
     }
     if (b.est === "undiscovered") assert.match(b.source, /USGS/, b.id);
@@ -110,4 +111,10 @@ test("a basin counts as producing only with a dated source, and the other way ro
 test("field notes have unique ids and point at real basins where one is named", () => {
   assert.equal(new Set(FIELD_NOTES.map((n) => n.id)).size, FIELD_NOTES.length);
   assert.ok(FIELD_NOTES.some((n) => n.id === "fn-lokichar-first-oil" && BASINS.some((b) => b.name === n.basin)));
+});
+
+test("text is never drawn in greys too dark to read on the dark background", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs"), dir = new URL("../src/", import.meta.url);
+  for (const f of readdirSync(dir, { recursive: true }).filter((x) => /\.jsx?$|mobile\.css$/.test(x)))
+    assert.ok(!/(?:[^-\w]color|fillStyle) ?[:=] ?"?#(?:475569|293548|64748b|334155|3d4f6a)/.test(readFileSync(new URL(f.replaceAll("\\", "/"), dir), "utf8")), f);
 });

@@ -26,6 +26,7 @@ export const DATA = [
   { date: "2026-12-28", kind: "data", country: "Botswana", basin: "kalahari_cbm", title: "Kalahari coal-bed gas moved up to Development", text: "The Lesedi project made its first, very small, sales of gas power in 2026." },
   { date: "2026-12-28", kind: "data", country: "Zimbabwe", basin: "cabora_bassa", title: "Cabora Bassa moved up to Appraisal", text: "Based on the Mukuyu gas discovery and the June 2026 production sharing agreement." },
   { date: "2026-12-28", kind: "data", title: "Six areas added", text: "Bongor (Chad), Bioko-Rio del Rey (Equatorial Guinea), Tanzania's coastal gas fields, Pande-Temane (Mozambique), Gharb and Tendrara (Morocco)." },
+  { date: "2026-12-28", kind: "data", title: "Two gas ranges cut to one figure", text: "Rovuma offshore (180 Tcf) and Tanzania deepwater (57 Tcf) now show only the middle figure. We found no source for the low and high ones." },
   { date: "2026-12-28", kind: "data", title: "Placeholder spending removed", text: "OFS Metrics showed invented spending figures, labelled as such. They are replaced by sourced project costs." }
 ];
 

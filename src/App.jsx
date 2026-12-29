@@ -27,7 +27,7 @@ const MapPanel = lazy(()=>import("./components/MapGL"));
 const BasinViewer3D = lazy(()=>import("./components/BasinViewer3D"));
 const BasinContourMap = lazy(()=>import("./components/BasinContourMap"));
 const WellLogViewer = lazy(()=>import("./components/WellLogViewer"));
-const Loading = () => <div style={{padding:40,textAlign:"center",color:"#64748b",fontSize:12}}>Loading...</div>;
+const Loading = () => <div style={{padding:40,textAlign:"center",color:"#94a3b8",fontSize:12}}>Loading...</div>;
 
 const STATUSES = ["All",...STATUS_ORDER];
 const ISO = {"Algeria": "DZ", "Angola": "AO", "Benin": "BJ", "Botswana": "BW", "Burkina Faso": "BF", "Burundi": "BI", "Cameroon": "CM", "Central African Republic": "CF", "Chad": "TD", "Côte d'Ivoire": "CI", "DR Congo": "CD", "Egypt": "EG", "Equatorial Guinea": "GQ", "Eritrea": "ER", "Ethiopia": "ET", "Gabon": "GA", "Gambia": "GM", "Ghana": "GH", "Guinea": "GN", "Guinea-Bissau": "GW", "Kenya": "KE", "Liberia": "LR", "Libya": "LY", "Madagascar": "MG", "Malawi": "MW", "Mali": "ML", "Mauritania": "MR", "Morocco": "MA", "Mozambique": "MZ", "Namibia": "NA", "Niger": "NE", "Nigeria": "NG", "Republic of the Congo": "CG", "Rwanda": "RW", "São Tomé and Príncipe": "ST", "Senegal": "SN", "Seychelles": "SC", "Sierra Leone": "SL", "Somalia": "SO", "South Africa": "ZA", "South Sudan": "SS", "Sudan": "SD", "Tanzania": "TZ", "Togo": "TG", "Tunisia": "TN", "Uganda": "UG", "Zambia": "ZM", "Zimbabwe": "ZW"};
@@ -75,7 +75,7 @@ function Sidebar({active,onNav}) {
       <div style={S.navGroup}>MAIN MENU</div>
       {NAV_ITEMS.map(n=>(
         <button key={n.id} onClick={()=>onNav(n.id)} style={{...S.navItem,...(active===n.id?S.navItemActive:{})}}>
-          <span style={{color:active===n.id?"#34d399":"#475569",display:"flex"}}>{n.icon}</span>
+          <span style={{color:active===n.id?"#34d399":"#94a3b8",display:"flex"}}>{n.icon}</span>
           <span>{n.label}</span>
           {n.soon&&<span style={S.soonBadge}>Soon</span>}
         </button>
@@ -114,7 +114,7 @@ function KPIs({data}) {
             <span style={{...S.kpiVal,color:k.color}}>{k.val}</span>
             {k.unit&&<span style={S.kpiUnit}>{k.unit}</span>}
           </div>
-          {k.note&&<div style={{fontSize:10,color:"#64748b",marginTop:4}}>{k.note}</div>}
+          {k.note&&<div style={{fontSize:10,color:"#94a3b8",marginTop:4}}>{k.note}</div>}
         </div>
       ))}
     </div>
@@ -158,19 +158,19 @@ function Drawer({basin:b,onClose,sig,wl,onRounds}) {
   const c=STATUS_CLR[b.status];
   const isViz=viewMode!=="detail";
   const rounds=sortedRounds().filter(r=>r.basins.includes(b.id)&&r.status!=="past");
-  const Bar=({label,p90,p50,p10,unit,accent})=>{if(p50===null)return <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"#64748b",marginBottom:12}}><span>{label}</span><span>No published estimate</span></div>;const mx=(p10*1.15)||1;return(
+  const Bar=({label,p90,p50,p10,unit,accent})=>{if(p50===null)return <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"#94a3b8",marginBottom:12}}><span>{label}</span><span>No published estimate</span></div>;const one=p90===null||p10===null,mx=one?p50*1.15:(p10*1.15)||1;return(
     <div style={{marginBottom:18}}>
       <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
-        <span style={{fontSize:11,color:"#64748b"}}>{label}</span>
+        <span style={{fontSize:11,color:"#94a3b8"}}>{label}</span>
         <span style={{fontSize:13,fontWeight:700,color:accent}}>{p50.toLocaleString()} {unit}</span>
       </div>
       <div style={{position:"relative",height:6,background:"#1e293b",borderRadius:3,overflow:"hidden"}}>
-        <div style={{position:"absolute",left:0,top:0,height:"100%",width:`${(p10/mx)*100}%`,background:`${accent}12`,borderRadius:3}}/>
+        {!one&&<div style={{position:"absolute",left:0,top:0,height:"100%",width:`${(p10/mx)*100}%`,background:`${accent}12`,borderRadius:3}}/>}
         <div style={{position:"absolute",left:0,top:0,height:"100%",width:`${(p50/mx)*100}%`,background:`${accent}35`,borderRadius:3}}/>
-        <div style={{position:"absolute",left:0,top:0,height:"100%",width:`${(p90/mx)*100}%`,background:accent,borderRadius:3,opacity:.65}}/>
+        {!one&&<div style={{position:"absolute",left:0,top:0,height:"100%",width:`${(p90/mx)*100}%`,background:accent,borderRadius:3,opacity:.65}}/>}
       </div>
-      <div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:"#64748b",marginTop:4}}>
-        <span>{cases(b)[0]}: {p90.toLocaleString()}</span><span>{cases(b)[2]}: {p10.toLocaleString()}</span>
+      <div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:"#94a3b8",marginTop:4}}>
+        {one?<span>Single published figure, no range</span>:<><span>{cases(b)[0]}: {p90.toLocaleString()}</span><span>{cases(b)[2]}: {p10.toLocaleString()}</span></>}
       </div>
     </div>
   )};
@@ -181,10 +181,10 @@ function Drawer({basin:b,onClose,sig,wl,onRounds}) {
           <div>
             <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:6}}>
               <span style={{...S.pill,color:c,background:`${c}15`,border:`1px solid ${c}28`}}>{b.status}</span>
-              <span style={{fontSize:11,color:"#475569"}}>{flag(b.country)} {b.country}{b.also?" + "+b.also.join(", "):""}</span>
+              <span style={{fontSize:11,color:"#94a3b8"}}>{flag(b.country)} {b.country}{b.also?" + "+b.also.join(", "):""}</span>
             </div>
             <h2 style={{margin:0,fontSize:22,fontWeight:700,color:"#f1f5f9"}}><Star on={wl.has(b.name)} onClick={()=>wl.toggle(b.name)} size={20}/> {b.name}</h2>
-            <div style={{fontSize:12,color:"#475569",marginTop:3}}>{b.type} Basin</div>
+            <div style={{fontSize:12,color:"#94a3b8",marginTop:3}}>{b.type} Basin</div>
           </div>
           <button className="g-close" aria-label="Close" onClick={onClose} style={S.xBtn}><Ico sz={15} c="#64748b"><path d="M18 6L6 18M6 6l12 12"/></Ico></button>
         </div>
@@ -194,8 +194,8 @@ function Drawer({basin:b,onClose,sig,wl,onRounds}) {
         </div>
         <div style={{display:"flex",gap:4,marginBottom:16,padding:3,background:"#091019",borderRadius:8,border:"1px solid #1a2338"}}>
           {VIEW_MODES.map(m=>{const on=viewMode===m.id;return(
-            <button key={m.id} onClick={()=>setViewMode(m.id)} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:5,padding:"7px 6px",borderRadius:6,border:"none",cursor:"pointer",fontSize:10,fontWeight:600,fontFamily:"inherit",background:on?"#1a2338":"transparent",color:on?"#e2e8f0":"#475569",transition:"all .15s"}}>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={on?m.color:"#475569"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={m.icon}/></svg>
+            <button key={m.id} onClick={()=>setViewMode(m.id)} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:5,padding:"7px 6px",borderRadius:6,border:"none",cursor:"pointer",fontSize:10,fontWeight:600,fontFamily:"inherit",background:on?"#1a2338":"transparent",color:on?"#e2e8f0":"#94a3b8",transition:"all .15s"}}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={on?m.color:"#94a3b8"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={m.icon}/></svg>
               {m.label}
             </button>
           );})}
@@ -211,7 +211,7 @@ function Drawer({basin:b,onClose,sig,wl,onRounds}) {
         ):(<>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:20}}>
           {[{l:"Area",v:`${b.area_km2.toLocaleString()} km\u00B2`},{l:"Depth",v:`${b.depth_m[0]}\u2013${b.depth_m[1]}m`},{l:"Wells",v:b.wells_drilled ?? "\u2014"},{l:"Discovery",v:b.discovery_year||"\u2014"}].map(s=>(
-            <div key={s.l} style={S.statBox}><div style={{fontSize:10,color:"#475569",textTransform:"uppercase",letterSpacing:".04em"}}>{s.l}</div><div style={{fontSize:16,fontWeight:700,color:"#e2e8f0",marginTop:2}}>{s.v}</div></div>
+            <div key={s.l} style={S.statBox}><div style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".04em"}}>{s.l}</div><div style={{fontSize:16,fontWeight:700,color:"#e2e8f0",marginTop:2}}>{s.v}</div></div>
           ))}
         </div>
         {b.status==="Production"&&PRODUCTION[b.id]&&<div style={{...S.section,marginBottom:18}}>
@@ -240,7 +240,7 @@ function Drawer({basin:b,onClose,sig,wl,onRounds}) {
           <div style={S.secTitle}>Analyst Notes</div>
           <p style={{margin:0,fontSize:13,color:"#94a3b8",lineHeight:1.7}}>{b.notes}</p>
         </div>
-        <div style={{fontSize:10,color:"#64748b",borderTop:"1px solid #1e293b",paddingTop:12}}>Source: {b.source_url?<a href={b.source_url} target="_blank" rel="noopener noreferrer" style={{color:"#60a5fa"}}>{b.source}</a>:b.source}</div>
+        <div style={{fontSize:10,color:"#94a3b8",borderTop:"1px solid #1e293b",paddingTop:12}}>Source: {b.source_url?<a href={b.source_url} target="_blank" rel="noopener noreferrer" style={{color:"#60a5fa"}}>{b.source}</a>:b.source}</div>
         </>)}
         </Suspense>
         </ErrorBoundary>
@@ -352,19 +352,19 @@ const S={
   brand:{display:"flex",alignItems:"center",gap:10,padding:"22px 20px 18px",borderBottom:"1px solid #1a2338"},
   brandIcon:{width:38,height:38,borderRadius:10,background:"linear-gradient(135deg,#064e3b 0%,#0d9488 100%)",display:"flex",alignItems:"center",justifyContent:"center"},
   brandName:{fontSize:17,fontWeight:800,color:"#f1f5f9",letterSpacing:"-.02em"},
-  brandTag:{fontSize:10,color:"#475569",marginTop:1},
-  navGroup:{fontSize:10,fontWeight:600,color:"#293548",letterSpacing:".1em",padding:"20px 20px 8px"},
-  navItem:{display:"flex",alignItems:"center",gap:10,width:"100%",padding:"10px 20px",borderTop:"none",borderRight:"none",borderBottom:"none",background:"transparent",cursor:"pointer",fontSize:13,fontFamily:"inherit",fontWeight:500,color:"#64748b",borderLeftWidth:3,borderLeftStyle:"solid",borderLeftColor:"transparent",transition:"all .15s"},
+  brandTag:{fontSize:10,color:"#94a3b8",marginTop:1},
+  navGroup:{fontSize:10,fontWeight:600,color:"#94a3b8",letterSpacing:".1em",padding:"20px 20px 8px"},
+  navItem:{display:"flex",alignItems:"center",gap:10,width:"100%",padding:"10px 20px",borderTop:"none",borderRight:"none",borderBottom:"none",background:"transparent",cursor:"pointer",fontSize:13,fontFamily:"inherit",fontWeight:500,color:"#94a3b8",borderLeftWidth:3,borderLeftStyle:"solid",borderLeftColor:"transparent",transition:"all .15s"},
   navItemActive:{background:"#111b2e",borderLeftColor:"#34d399",color:"#e2e8f0"},
-  soonBadge:{marginLeft:"auto",fontSize:9,fontWeight:600,color:"#475569",background:"#1a2338",padding:"2px 7px",borderRadius:4},
+  soonBadge:{marginLeft:"auto",fontSize:9,fontWeight:600,color:"#94a3b8",background:"#1a2338",padding:"2px 7px",borderRadius:4},
   sideFooter:{padding:"16px 20px",borderTop:"1px solid #1a2338"},
-  footLine:{fontSize:10,color:"#293548",lineHeight:1.6},
+  footLine:{fontSize:10,color:"#94a3b8",lineHeight:1.6},
 
   // header
   header:{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"16px 28px",borderBottom:"1px solid #1a2338",background:"#0c1322",flexWrap:"wrap",gap:12},
   headerLeft:{},
   pageTitle:{fontSize:20,fontWeight:700,color:"#f1f5f9",letterSpacing:"-.01em"},
-  breadcrumb:{fontSize:11,color:"#475569",marginTop:2,display:"block"},
+  breadcrumb:{fontSize:11,color:"#94a3b8",marginTop:2,display:"block"},
   headerRight:{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"},
   searchWrap:{display:"flex",alignItems:"center",gap:7,background:"#111b2e",border:"1px solid #1e2d45",borderRadius:8,padding:"7px 12px",minWidth:240},
   searchIn:{background:"transparent",border:"none",outline:"none",color:"#e2e8f0",fontSize:12,fontFamily:"inherit",width:"100%"},
@@ -378,11 +378,11 @@ const S={
   kpiGrid:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:14,marginBottom:22},
   kpiCard:{background:"#0c1322",border:"1px solid #1a2338",borderRadius:12,padding:"18px 20px"},
   kpiTop:{display:"flex",justifyContent:"space-between",alignItems:"center"},
-  kpiLabel:{fontSize:12,color:"#475569",fontWeight:500},
+  kpiLabel:{fontSize:12,color:"#94a3b8",fontWeight:500},
   kpiDot:{width:9,height:9,borderRadius:"50%"},
   kpiBottom:{marginTop:8,display:"flex",alignItems:"baseline",gap:6},
   kpiVal:{fontSize:28,fontWeight:800,letterSpacing:"-.02em"},
-  kpiUnit:{fontSize:11,color:"#475569",fontWeight:500},
+  kpiUnit:{fontSize:11,color:"#94a3b8",fontWeight:500},
 
   // cards
   card:{background:"#0c1322",border:"1px solid #1a2338",borderRadius:12,overflow:"hidden"},
@@ -397,7 +397,7 @@ const S={
   grid2:{display:"grid",gridTemplateColumns:"420px 1fr",gap:18,alignItems:"start"},
 
   // table
-  th:{textAlign:"left",padding:"10px 14px",fontSize:10,fontWeight:600,color:"#3d4f6a",textTransform:"uppercase",letterSpacing:".06em",borderBottom:"1px solid #1a2338",background:"#091019",position:"sticky",top:0,zIndex:2},
+  th:{textAlign:"left",padding:"10px 14px",fontSize:10,fontWeight:600,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".06em",borderBottom:"1px solid #1a2338",background:"#091019",position:"sticky",top:0,zIndex:2},
   td:{padding:"11px 14px",color:"#94a3b8",whiteSpace:"nowrap"},
   pill:{fontSize:10,fontWeight:600,padding:"3px 9px",borderRadius:6,display:"inline-block"},
 
@@ -410,6 +410,6 @@ const S={
   // detail
   statBox:{background:"#111b2e",borderRadius:8,padding:"10px 14px",border:"1px solid #1e2d4530"},
   section:{background:"#091019",borderRadius:10,padding:16,border:"1px solid #1a2338"},
-  secTitle:{fontSize:11,fontWeight:600,color:"#3d4f6a",textTransform:"uppercase",letterSpacing:".06em",marginBottom:12},
+  secTitle:{fontSize:11,fontWeight:600,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".06em",marginBottom:12},
   tag:{fontSize:11,padding:"4px 10px",borderRadius:6,background:"#111b2e",color:"#94a3b8",border:"1px solid #1e2d4530",fontWeight:500},
 };
