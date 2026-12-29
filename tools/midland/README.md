@@ -16,7 +16,7 @@ Run `build.py`, then `run1.py` to `run4.py`. `run4.py` writes `midland.json`. `s
 2. `tops2.py` reads formation tops and locations, `depths.py` reads depth and date for every well.
 3. `layers.py` cleans the tops and maps each layer; it also holds back 3-mile blocks to measure the miss.
 4. `all.py` joins the 18,969 wells with fracturing disclosures to 7,264 drilled wells that have only a state record. State depth is within 200 ft of the disclosed depth for 91% of wells that have both.
-5. `section.py` writes the page's data file.
+5. `section.py` writes the page's data file. `tools/us/txsec.py` then moves the wells to the current map reference and adds 1,203 more.
 
 `zones.py` names the zone of a well from its depth against the layers: right for 84% of 972 wells on unseen 6-mile blocks, against 65% from depth alone. `run6.py` tests whether that helps the oil forecast: a typical miss of 18.5% instead of 19.6% on new land, no clear gain on future years, so the live forecast is unchanged.
 

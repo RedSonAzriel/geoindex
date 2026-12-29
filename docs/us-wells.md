@@ -4,14 +4,14 @@ Status: experimental, at `/lab`. Not reviewed by an engineer. Built from public 
 
 ## Cross-section, eight areas (`public/midland-section.json`, `public/section-*.json`, `public/logs-*.json`)
 
-- **Texas wells:** the Railroad Commission's public map holds 182,675 horizontal and directional lines. 143,092 are 1,500 to 25,000 ft long and match one well number. 107,950 of those plot on a page; most of the rest have no completion on record.
-- **Depth** is the depth field in the state's well record. In the Midland Basin it is within 200 ft of the disclosed vertical depth for 91% of wells. That has not been checked elsewhere. A well is dropped when its depth is more than 2,500 ft from the median of its 15 nearest neighbours, or more than 1,000 ft deeper by roughly its own length, which means hole length was entered.
+- **Texas wells:** the Railroad Commission's public map holds 182,675 horizontal and directional lines. 143,092 are 1,500 to 25,000 ft long and match one well number. 108,607 of those plot on a page; most of the rest have no completion on record.
+- **Depth** is the depth field in the state's well record. In the Midland Basin it is within 200 ft of the disclosed vertical depth for 91% of wells. That has not been checked elsewhere. A well is dropped when its depth is more than 2,500 ft from the median of its 15 nearest neighbours. Some operators enter hole length instead of depth, and those wells plot too deep.
 - **First-year oil and gas** comes from the state production dump (PDQ, 27 December 2026), only for a well alone on its lease or gas ID, only with 12 months on record, and only when production starts between 4 months before and 36 months after completion. Idle months count as zero. Per foot means the straight distance from surface to bottom hole, which in West Virginia, where both are known, is typically 6% longer than the lateral.
-- **Left out:** each file counts completed horizontals it could not place (`left`, 4% to 13% of each area) and lines with no completion record (`blank`, probably permits never drilled). The page shows both beside the neighbour counts. Midland counts those starting within a mile of a well it shows.
+- **Left out:** each file counts completed horizontals it could not place (`left`, 3% to 13% of each area) and lines with no completion record (`blank`, probably permits never drilled). The page shows both beside the neighbour counts. Midland counts those starting within a mile of a well it shows.
 - **Layer tops** are operators' own entries. A layer is hidden where it would come out above the one over it. Accuracy is measured by hiding whole 3-mile blocks; each file carries its own figures (`miss`).
 - **Log index:** 162,990 Texas wells the Commission's map marks as having logs. Almost none after 2021. One well known to have a scan (42-173-35138) is missing from it.
 - **West Virginia** uses the Geological Survey's horizontal well list and its picks from 478 logs. Depths are below sea level because the hills there vary by hundreds of feet. The miss is measured by hiding each point and everything within 3 miles.
-- **Midland positions moved.** The first version used the older map reference (NAD27) for well positions, about 130 ft east and 45 ft south of true. 25,802 of 26,233 wells now use the current one.
+- **Midland positions moved.** The first version used the older map reference (NAD27) for well positions, about 130 ft east and 45 ft south of true. 25,802 of the 26,233 wells in the first version now use the current one, and 1,203 more wells were added from the state map, without first-year figures.
 
 ## Marcellus gas wells (`public/marcellus.json`)
 

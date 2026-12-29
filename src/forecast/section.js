@@ -48,7 +48,7 @@ export function zoneText(tops, depth, d) {
   known.forEach((n, i) => {
     const next = known[i + 1], from = tops[n] - miss(n), to = next ? tops[next] + miss(next) : Infinity;
     if (depth < from || depth >= to) return;
-    const gap = order.indexOf(n) + 1 < order.length && order[order.indexOf(n) + 1] !== next;
+    const gap = order.indexOf(n) + 1 < order.length && order[order.indexOf(n) + 1] !== next && !(next && depth >= tops[next] - miss(next));
     can.push(n + (gap ? " or a layer under it" : ""));
   });
   const t = can.length > 1 ? can.slice(0, -1).join(", ") + " or " + can[can.length - 1] : can[0];

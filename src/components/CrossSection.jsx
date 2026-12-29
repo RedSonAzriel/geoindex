@@ -138,7 +138,7 @@ export default function CrossSection() {
         <h2 style={ST.h}>How far to trust the layers</h2>
         {a.id === "midland" ? <>
           <Row k="Upper Spraberry, Dean, Strawn">within 34 to 39 ft</Row><Row k="Wolfcamp, Lower Spraberry">within 46 to 50 ft</Row>
-          <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Typical miss on 3-mile blocks held back from the map. Layer tops come from 107,008 wells. The page shows 26,233 horizontal wells.</p>
+          <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Typical miss on 3-mile blocks held back from the map. Layer tops come from 107,008 wells. The page shows {n0(d.wells.length / 8)} horizontal wells.</p>
         </> : <>
           {names.map(function (n) { return <Row key={n} k={n}>half within {d.miss[n][0]} ft, 9 in 10 within {d.miss[n][1]} ft</Row>; })}
           <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>{a.st === "WV" ? "Miss at each known point when it and everything within 3 miles is hidden." : "Miss on 3-mile blocks held back from the map."} The page shows {n0(d.wells.length / d.per)} horizontal wells here. {a.st === "WV" ? "The middle half of the Marcellus wells plot between 10 ft above and 170 ft below the mapped top; the known points are sparse." : "Wells are left out when the state lists no depth or date, or a depth far from that of the wells around them. Some operators give the length of the hole instead of its depth, so a well that plots oddly deep may be wrong."}</p>

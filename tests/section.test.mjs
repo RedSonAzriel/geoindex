@@ -5,7 +5,7 @@ import * as S from "../src/forecast/section.js";
 const d = JSON.parse(readFileSync(new URL("../public/midland-section.json", import.meta.url)));
 
 test("section data is complete and in range", () => {
-  assert.equal(d.wells.length / 8, 26233);
+  assert.equal(d.wells.length / 8, 27436);
   for (const n of S.LAYERS) assert.equal(d.layers[n].length, d.nx * d.ny);
   for (let i = 0; i < d.wells.length; i += 8) assert.ok(d.wells[i + 4] >= 550 && d.wells[i + 4] <= 1250, "depth of well " + i / 8), assert.ok(String(d.wells[i + 7]).length <= 8);
 });
