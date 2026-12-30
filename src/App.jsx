@@ -24,6 +24,7 @@ const OFSMetrics = lazy(()=>import("./components/OFSMetrics"));
 const Reports = lazy(()=>import("./components/Reports"));
 const Leads = lazy(()=>import("./components/Leads"));
 const Flares = lazy(()=>import("./components/Flares"));
+const Alerts = lazy(()=>import("./components/Alerts"));
 const Lab = lazy(()=>import("./components/Lab"));
 const Forecasts = lazy(()=>import("./components/Forecasts"));
 const MapPanel = lazy(()=>import("./components/MapGL"));
@@ -45,6 +46,7 @@ const NAV_ITEMS = [
   {id:"lib",label:"Data Library",icon:<Ico sz={17} c="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></Ico>},
   {id:"rounds",label:"Licensing Rounds",icon:<Ico sz={17} c="currentColor"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M9 15l2 2 4-4"/></Ico>},
   {id:"news",label:"What Changed",icon:<Ico sz={17} c="currentColor"><path d="M3 12a9 9 0 109-9 9 9 0 00-7 3.5"/><path d="M3 3v4h4"/><path d="M12 7v5l3 2"/></Ico>},
+  {id:"alerts",label:"Alerts",icon:<Ico sz={17} c="currentColor"><path d="M18 8a6 6 0 00-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 20a2 2 0 004 0"/></Ico>},
   {id:"notes",label:"Field Notes",icon:<Ico sz={17} c="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></Ico>},
   {id:"ofs",label:"OFS Metrics",icon:<Ico sz={17} c="currentColor"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></Ico>},
   {id:"leads",label:"Service Leads",icon:<Ico sz={17} c="currentColor"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3"/><path d="M3 13h18"/></Ico>},
@@ -61,6 +63,7 @@ const PAGE_META = {
   lib:{title:"Data Library",crumb:"Reference data \u00B7 All Africa"},
   rounds:{title:"Licensing Rounds",crumb:"Bid deadlines \u00B7 All Africa"},
   news:{title:"What Changed",crumb:"News, deadlines and data updates \u00B7 All Africa"},
+  alerts:{title:"Alerts",crumb:"Deadlines and changes for the places you follow"},
   notes:{title:"Field Notes",crumb:"Curated E&P news \u00B7 All Africa"},
   ofs:{title:"OFS Metrics",crumb:"Wells and project costs \u00B7 All Africa"},
   leads:{title:"Service Leads",crumb:"Upcoming work, contracts awarded and what may still be open"},
@@ -336,7 +339,7 @@ export default function App() {
         </header>
         {/* Content */}
         {!FILTERED.includes(page)?(
-        <div className="g-body" style={S.body}><Suspense fallback={<Loading/>}>{page==="lab"?<Lab basins={BASINS}/>:page==="rounds"?<Rounds basins={BASINS} onBasin={setSel}/>:page==="news"?<Changes onBasin={id=>setSel(BASINS.find(b=>b.id===id))} onRounds={()=>go("rounds")}/>:page==="notes"?<FieldNotes/>:page==="ofs"?<OFSMetrics/>:page==="leads"?<Leads onBasin={id=>setSel(BASINS.find(b=>b.id===id))}/>:page==="flares"?<Flares/>:page==="reports"?<Reports basins={BASINS}/>:page==="fore"?<Forecasts basins={BASINS}/>:<DataSources/>}</Suspense></div>
+        <div className="g-body" style={S.body}><Suspense fallback={<Loading/>}>{page==="lab"?<Lab basins={BASINS}/>:page==="rounds"?<Rounds basins={BASINS} onBasin={setSel}/>:page==="news"?<Changes onBasin={id=>setSel(BASINS.find(b=>b.id===id))} onRounds={()=>go("rounds")}/>:page==="notes"?<FieldNotes/>:page==="ofs"?<OFSMetrics/>:page==="leads"?<Leads onBasin={id=>setSel(BASINS.find(b=>b.id===id))}/>:page==="flares"?<Flares/>:page==="alerts"?<Alerts basins={BASINS} watched={wl.names}/>:page==="reports"?<Reports basins={BASINS}/>:page==="fore"?<Forecasts basins={BASINS}/>:<DataSources/>}</Suspense></div>
         ):(
         <div className="g-body" style={S.body}>
           {page==="dash"&&<KPIs data={filtered}/>}

@@ -1,4 +1,5 @@
 // Dated log for the "What changed" page. Licensing dates come from rounds.js, so they are never typed twice.
+// all: true sends a data item to every alert subscriber; other data items go out only when they name a basin.
 // Add new items to EVENTS (things that happened) or DATA (changes to this site's own data), newest first.
 import { ROUNDS, daysTo } from "./rounds.js";
 
@@ -22,11 +23,12 @@ export const EVENTS = [
 ];
 
 export const DATA = [
+  { date: "2026-12-30", kind: "data", title: "Alerts", text: "Follow countries and basins, then add their licensing deadlines to your calendar or take updates in a news reader." },
   { date: "2026-12-30", kind: "data", title: "Flaring to power", text: "A new page maps gas flares on land from NASA satellite data, with the distance to the nearest power line and town, and a calculator for the electricity a known gas rate could make." },
   { date: "2026-12-30", kind: "data", title: "Service leads", text: "A new page lists 18 pieces of upcoming work in nine countries: wells planned, who already holds the contracts, and what we found no award for." },
   { date: "2026-12-30", kind: "data", title: "Printable reports", text: "The new Reports page builds a country or basin report to save as a PDF, with your own logo and client name. It uses published figures only." },
   { date: "2026-12-30", kind: "data", title: "Resource forecast corrected", text: "The forecast now starts from the published recoverable figure where there is one. Before, its built-in inputs gave more than five times the USGS mid case for oil in 15 of 38 basins. It no longer applies a chance of success on top of figures that already include it, and it warns when its inputs disagree badly with the published figure." },
-  { date: "2026-12-29", kind: "data", title: "Every USGS figure checked against its newest study", text: "All 35 African assessments since 2010 were reviewed. Eleven basins moved to newer ones and five got their first estimate. Undiscovered oil, mid case: Sirte rises from 2,925 to 13,640 million barrels and Pelagian from 399 to 1,914. Ghadames-Berkine, Illizi, Hamra, Oued Mya, Morocco's Atlantic margin and the Niger Delta fall." },
+  { date: "2026-12-29", kind: "data", all: true, title: "Every USGS figure checked against its newest study", text: "All 35 African assessments since 2010 were reviewed. Eleven basins moved to newer ones and five got their first estimate. Undiscovered oil, mid case: Sirte rises from 2,925 to 13,640 million barrels and Pelagian from 399 to 1,914. Ghadames-Berkine, Illizi, Hamra, Oued Mya, Morocco's Atlantic margin and the Niger Delta fall." },
   { date: "2026-12-29", kind: "data", title: "Eight basins added", text: "Dahomey (Benin), Accra-Keta, Oued Mya, Chott Melrhir, Northern Algeria, Kom Ombo, Cyrenaica and Tarfaya. The library now has 86." },
   { date: "2026-12-28", kind: "data", title: "New stage: Production", text: "31 basins that sell oil or gas today now say so, each with a dated source. Most were marked Development before." },
   { date: "2026-12-28", kind: "data", country: "South Africa", basin: "outeniqua", title: "Outeniqua moved back to Appraisal", text: "Its gas plant at Mossel Bay has been idle since 2020, and the newer finds are not being built." },
@@ -44,7 +46,7 @@ const ymd = (now) => { const d = now || new Date(), z = (n) => String(n).padStar
 // Everything that has happened in the last `days`, newest first.
 export function log(now, days = 370) {
   const rounds = ROUNDS.flatMap((r) => {
-    const base = { kind: "licensing", country: r.countries[0], countries: r.countries, basin: r.basins[0], source: r.sources[0].label, url: r.sources[0].url };
+    const base = { kind: "licensing", country: r.countries[0], countries: r.countries, basin: r.basins[0], basins: r.basins, source: r.sources[0].label, url: r.sources[0].url };
     return r.steps.map((s) => ({ ...base, date: s.date, title: r.name + ": " + s.label.charAt(0).toLowerCase() + s.label.slice(1), text: "" }))
       .concat(r.changes.map((c) => ({ ...base, date: c.date, title: r.name + ": timetable changed", text: c.text })));
   });
@@ -56,6 +58,6 @@ export function log(now, days = 370) {
 // Dates still ahead, soonest first. Project dates are the companies' or governments' own targets.
 export const TARGETS = [{ date: "2027-06", kind: "project", country: "Uganda", basin: "albertine_ug", title: "First commercial oil from Lake Albert (target)", source: "allAfrica", url: "https://allafrica.com/stories/202609140165.html" }];
 export function ahead(now, days = 370) {
-  return ROUNDS.flatMap((r) => r.steps.map((s) => ({ date: s.date, time: s.time, bid: !!s.bid, kind: "licensing", country: r.countries[0], countries: r.countries, basin: r.basins[0], title: r.name + ": " + s.label.charAt(0).toLowerCase() + s.label.slice(1), source: r.sources[0].label, url: r.sources[0].url })))
+  return ROUNDS.flatMap((r) => r.steps.map((s) => ({ date: s.date, time: s.time, bid: !!s.bid, kind: "licensing", round: r.id, country: r.countries[0], countries: r.countries, basin: r.basins[0], basins: r.basins, title: r.name + ": " + s.label.charAt(0).toLowerCase() + s.label.slice(1), source: r.sources[0].label, url: r.sources[0].url })))
     .concat(TARGETS).filter((x) => { const d = daysTo(x.date, now); return d >= 0 && d <= days; }).sort((a, b) => daysTo(a.date, now) - daysTo(b.date, now));
 }

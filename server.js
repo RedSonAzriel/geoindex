@@ -7,6 +7,7 @@ const security = require('./server/security');
 const compression = require('compression');
 const api = require('./server/api');
 const page = require('./server/page');
+const alerts = require('./server/alerts');
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // Heroku sits behind one proxy
@@ -18,6 +19,7 @@ app.use('/api', security.rateLimit({ windowMs: 60000, max: 120 }));
 app.get('/api/field-intel', fieldIntel.handleFieldIntel);
 app.get('/api/health', fieldIntel.handleHealth);
 
+app.use('/api', alerts.api);
 app.use('/api', api);
 app.use('/api', require('./server/live').router);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
@@ -27,12 +29,14 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 app.use('/assets', express.static(path.join(__dirname, 'dist', 'assets'), { immutable: true, maxAge: '1y' }));
 app.use('/assets', (req, res) => res.status(404).type('text').send('Not found'));
 app.use(express.static(path.join(__dirname, 'dist')));
+app.use(security.rateLimit({ windowMs: 60000, max: 300 }), alerts.pages);
 app.get('*', page);
 
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`GeoIndex running on port ${PORT}`);
     if (process.env.FIELD_INTEL !== 'off') fieldIntel.start();
+    alerts.start();
   });
 }
 

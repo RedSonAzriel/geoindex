@@ -1,4 +1,4 @@
--- GeoIndex Postgres schema (PostgreSQL 12+). Portable: works on Heroku Postgres, Neon, Supabase or self-hosted.
+-- GeoIndex Postgres schema (PostgreSQL 13+). Portable: works on Heroku Postgres, Neon, Supabase or self-hosted.
 -- Applied by db/setup.mjs, which also loads src/data/*.js. Those files are the source of truth: rows are
 -- overwritten from them on every setup run, so edit the files, not the tables.
 -- Resource ranges follow the app's convention: P90 is the low case and P10 the high case (p90 <= p50 <= p10).
@@ -116,6 +116,22 @@ CREATE TABLE IF NOT EXISTS well_records (
   country  text,
   data     jsonb NOT NULL,
   PRIMARY KEY (dataset, name)
+);
+
+-- Email alerts. A row exists only once the owner of the address has confirmed it, and is deleted when they stop.
+CREATE TABLE IF NOT EXISTS alert_subs (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  email       text NOT NULL UNIQUE,
+  basins      text[] NOT NULL DEFAULT '{}',
+  countries   text[] NOT NULL DEFAULT '{}',
+  last_sent   date,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS alert_sent (
+  sub_id   uuid NOT NULL REFERENCES alert_subs (id) ON DELETE CASCADE,
+  key      text NOT NULL,
+  sent_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (sub_id, key)
 );
 
 COMMIT;
