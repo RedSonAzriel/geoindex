@@ -14,6 +14,7 @@ Live at **[ulwazidata.com](https://ulwazidata.com)**
 - **Licensing rounds:** open and planned bid rounds with countdowns, deadline changes, sources and calendar export. Edit `src/data/rounds.js` to update one.
 - **Basin briefs:** a one-page summary of each basin at `/brief/<basin id>`, made to be saved as a PDF from the browser.
 - **Reports:** country and basin reports to save as a PDF, with your own logo.
+- **Country pages:** `/countries` and `/country/<name>`, built from the data files, with a sitemap at `/sitemap.xml` for search engines.
 - **Compare:** two to four basins side by side.
 - **Service leads:** upcoming drilling and project work, and who already holds the contracts. Edit `src/data/leads.js`.
 - **Gas volume with depth, and value when prices move:** see `docs/gas-and-prices.md`.

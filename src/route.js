@@ -3,19 +3,21 @@
 //   /map?city=nairobi          map opened over that city in 3D
 //   /library?country=Kenya     filtered library
 //   /compare?basins=lamu,anza   those basins side by side
+//   /country/kenya             one country
 //   /brief/niger_delta         one-page brief (rendered by Brief.jsx, not App)
 //   /report?country=Kenya      printable report (Report.jsx, not App); also /report?basins=lamu,anza
-export const PATHS = { dash: "/", start: "/start", map: "/map", lib: "/library", compare: "/compare", rounds: "/rounds", news: "/changes", notes: "/notes", ofs: "/ofs", leads: "/leads", flares: "/flares", alerts: "/alerts", private: "/private", reports: "/reports", sources: "/sources", fore: "/forecasts", tools: "/tools", ask: "/ask", lab: "/lab" };
+export const PATHS = { dash: "/", start: "/start", map: "/map", lib: "/library", compare: "/compare", countries: "/countries", rounds: "/rounds", news: "/changes", notes: "/notes", ofs: "/ofs", leads: "/leads", flares: "/flares", alerts: "/alerts", private: "/private", reports: "/reports", sources: "/sources", fore: "/forecasts", tools: "/tools", ask: "/ask", lab: "/lab" };
 // Pages that show the search box and filters.
 export const FILTERED = ["dash", "map", "lib"];
 
 export function readUrl(loc) {
   const path = loc.pathname.replace(/\/+$/, "") || "/";
-  const page = Object.keys(PATHS).find((k) => PATHS[k] === path) || "dash";
+  const land = /^\/country\/([a-z0-9-]+)$/.exec(path);
+  const page = land ? "countries" : Object.keys(PATHS).find((k) => PATHS[k] === path) || "dash";
   const p = new URLSearchParams(loc.search);
   const city = page === "map" && p.get("city");
   const set = page === "compare" && p.get("basins");
-  return { page, basin: p.get("basin"), ...(city ? { city } : {}), ...(set ? { set } : {}), q: p.get("q") || "", country: p.get("country") || "All", status: p.get("status") || "All" };
+  return { page, basin: p.get("basin"), ...(city ? { city } : {}), ...(land ? { land: land[1] } : {}), ...(set ? { set } : {}), q: p.get("q") || "", country: p.get("country") || "All", status: p.get("status") || "All" };
 }
 
 export function toUrl(s) {
@@ -29,7 +31,7 @@ export function toUrl(s) {
   else if (s.page === "map" && s.city) p.set("city", s.city);
   // Commas are safe in a query and keep the link readable.
   const qs = [p.toString(), s.page === "compare" && s.set ? "basins=" + s.set.split(",").map(encodeURIComponent).join(",") : ""].filter(Boolean).join("&");
-  return PATHS[s.page] + (qs ? "?" + qs : "");
+  return (s.page === "countries" && s.land ? "/country/" + s.land : PATHS[s.page]) + (qs ? "?" + qs : "");
 }
 
 export const briefPath = (id) => "/brief/" + encodeURIComponent(id);

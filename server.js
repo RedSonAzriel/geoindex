@@ -34,6 +34,8 @@ app.use('/assets', express.static(path.join(__dirname, 'dist', 'assets'), { immu
 app.use('/assets', (req, res) => res.status(404).type('text').send('Not found'));
 app.use(express.static(path.join(__dirname, 'dist')));
 app.use(security.rateLimit({ windowMs: 60000, max: 300 }), alerts.pages, rooms.pages);
+app.get('/sitemap.xml', page.sitemap);
+app.get('/robots.txt', page.robots);
 app.get('*', page);
 
 if (require.main === module) {

@@ -65,3 +65,17 @@ test("basin links carry their own title, and an unknown brief is a 404", { skip:
   assert.equal((await get("/library"))[0], 200);
   assert.doesNotMatch((await get("/map?basin=<script>alert(1)</script>"))[1], /alert/);
 });
+
+test("country pages are readable by search engines, unknown ones are a 404, and the sitemap lists them", { skip: !existsSync(new URL("../dist/index.html", import.meta.url)) && "needs npm run build" }, async () => {
+  const get = async (p) => { const r = await fetch(base + p); return [r.status, await r.text()]; };
+  const [s, page] = await get("/country/cote-d-ivoire");
+  assert.equal(s, 200);
+  assert.match(page, /<title>Côte d'Ivoire oil and gas \| GeoIndex<\/title>/);
+  assert.match(page, /<noscript><h1>Côte/);
+  assert.match(page, /rel="canonical" href="https:\/\/ulwazidata\.com\/country\/cote-d-ivoire"/);
+  for (const p of ["/country/atlantis", "/country/", "/country/%3Cscript%3E"]) assert.equal((await get(p))[0], 404, p);
+  const [, map] = await get("/sitemap.xml");
+  assert.equal((map.match(/\/country\//g) || []).length, 48);
+  assert.doesNotMatch(map, /private|undefined/);
+  assert.match((await get("/robots.txt"))[1], /Sitemap: https:/);
+});

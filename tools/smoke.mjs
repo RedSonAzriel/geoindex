@@ -7,7 +7,7 @@ const kind = process.argv[2] || "chromium", engine = (await import("playwright")
 const PORT = 5091, base = "http://localhost:" + PORT;
 const server = spawn(process.execPath, ["server.js"], { env: { ...process.env, PORT, DATABASE_URL: "" }, stdio: "ignore" });
 const LAB = ["Well planner", "Well diagram", "Cross-section", "Midland in 3D", "Marcellus and Utica", "Porosity from logs", "Development plans", "Plan outlines", "Log correlation"];
-const pages = Object.values(PATHS).map((p) => [p]).concat([["/map?basin=rovuma_off"], ["/map?city=nairobi"], ["/map?city=lagos"], ["/map?city=cape_town"], ["/map?city=dangote"], ["/map?basin=niger_delta"], ["/brief/tz_deep"], ["/report?country=Nigeria"], ["/report?basins=lamu,anza"], ["/compare?basins=niger_delta,sirte,lamu,lokichar"], ["/brief/lokichar"]], LAB.map((t) => ["/lab", t]), [["/ask", "New venture screen"], ["/tools", "Well diagram"]]);
+const pages = Object.values(PATHS).map((p) => [p]).concat([["/map?basin=rovuma_off"], ["/map?city=nairobi"], ["/map?city=lagos"], ["/map?city=cape_town"], ["/map?city=dangote"], ["/map?basin=niger_delta"], ["/country/kenya"], ["/country/nigeria"], ["/country/gambia"], ["/country/atlantis"], ["/brief/tz_deep"], ["/report?country=Nigeria"], ["/report?basins=lamu,anza"], ["/compare?basins=niger_delta,sirte,lamu,lokichar"], ["/brief/lokichar"]], LAB.map((t) => ["/lab", t]), [["/ask", "New venture screen"], ["/tools", "Well diagram"]]);
 let bad = 0;
 try {
   for (let i = 0; i < 50; i++) { try { await fetch(base); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }

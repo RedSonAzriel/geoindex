@@ -16,3 +16,9 @@ test("filters stay out of pages that do not use them, and unknown pages fall bac
   assert.equal(read("/nope").page, "dash");
   assert.equal(read("/map/").page, "map");
 });
+
+test("a country page keeps its own address", () => {
+  assert.equal(read("/country/kenya/").land, "kenya");
+  assert.equal(toUrl({ page: "countries", land: "cote-d-ivoire" }), "/country/cote-d-ivoire");
+  assert.equal(toUrl({ page: "countries", land: null }), "/countries");
+});

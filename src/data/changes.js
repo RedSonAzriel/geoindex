@@ -23,6 +23,7 @@ export const EVENTS = [
 ];
 
 export const DATA = [
+  { date: "2026-12-30", kind: "data", title: "A page for every country", text: "48 countries, each with its basins, open licensing, projects, contract terms, service work, ports, power, flares and news in one place." },
   { date: "2026-12-30", kind: "data", title: "Your questions stay with us", text: "Written answers on the Specialists page will come only from a model we run ourselves, never from an AI company. The site no longer loads its font from Google." },
   { date: "2026-12-30", kind: "data", title: "Specialists, and a new venture screen", text: "Rank all basins by what matters to you, or ask by subject and get the facts we hold, with sources." },
   { date: "2026-12-30", kind: "data", title: "Rock type from your own well log", text: "The Private Data page can now name the rock at each depth. It was right 75% of the time on 20 wells it had never seen, all offshore Norway." },
