@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { gasToPower, pickFlares, trend, imagery, CLOUDY } from "../data/flares";
+import { useState, useEffect, useMemo } from "react";
+import { gasToPower, nearestHydro, pickFlares, trend, imagery, CLOUDY } from "../data/flares";
 import { saveCsv } from "./csv";
 
 var S = {
@@ -60,13 +60,16 @@ function Calculator() {
 export default function Flares() {
   var ds = useState(null), es = useState(false), cs = useState("All"), ks = useState(true), ms = useState(0), os = useState("heat"), on = useState(null), all = useState(false);
   useEffect(function () { var dead = false; fetch("/flares.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (!dead) ds[1](j); }).catch(function () { if (!dead) es[1](true); }); return function () { dead = true; }; }, []);
+  var hs = useState(null);
+  useEffect(function () { var dead = false; fetch("/dams.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (!dead) hs[1](j.sites); }).catch(function () {}); return function () { dead = true; }; }, []);
+  var hydro = useMemo(function () { return ds[0] && hs[0] ? nearestHydro(ds[0].sites, hs[0]) : {}; }, [ds[0], hs[0]]);
   if (es[0]) return <div style={S.card}>The flare data did not load. Refresh the page to try again.</div>;
   if (!ds[0]) return <div style={{ padding: 40, textAlign: "center", color: "#94a3b8" }}>Loading flares...</div>;
   var d = ds[0], lands = [...new Set(d.sites.map(function (s) { return s.c; }))].sort(), rows = pickFlares(d.sites, { country: cs[0], confirmed: ks[0], maxLine: ms[0], sort: os[0] });
   var shown = all[0] ? rows : rows.slice(0, SHOW), chosen = rows.filter(function (s) { return s.id === on[0]; })[0];
   function save() {
-    saveCsv("geoindex-flares.csv", ["Latitude", "Longitude", "Country", "Identified as", "Site name", "Average heat 2025 (MW)", "Average heat 2024 (MW)", "Nights seen 2025", "Nights seen 2024", "Power line (km)", "Line voltage (kV)", "Nearest town of 50,000+", "Town (km)", "Town population"],
-      rows.map(function (s) { return [s.lat, s.lng, s.c, s.near || "Not confirmed", s.name, s.mw25, s.mw24, s.n25, s.n24, s.line, s.kv, s.town, s.townKm, s.pop]; }));
+    saveCsv("geoindex-flares.csv", ["Latitude", "Longitude", "Country", "Identified as", "Site name", "Average heat 2025 (MW)", "Average heat 2024 (MW)", "Nights seen 2025", "Nights seen 2024", "Power line (km)", "Line voltage (kV)", "Nearest town of 50,000+", "Town (km)", "Town population", "Nearest hydropower of 30 MW or more", "Hydropower (MW)", "Hydropower (km)"],
+      rows.map(function (s) { return [s.lat, s.lng, s.c, s.near || "Not confirmed", s.name, s.mw25, s.mw24, s.n25, s.n24, s.line, s.kv, s.town, s.townKm, s.pop].concat(hydro[s.id] ? [hydro[s.id].n, hydro[s.id].mw, hydro[s.id].km] : ["", "", ""]); }));
   }
   return (
     <div>
@@ -88,8 +91,8 @@ export default function Flares() {
       </div>
       <section style={S.card}>
         {rows.length === 0 ? <p style={{ fontSize: 13, color: "#94a3b8" }}>Nothing matches these filters.</p> :
-          <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760 }}>
-            <thead><tr>{["Place", "Heat, 2025", "Change from 2024", "Nights seen, 2025", "Power line", "Nearest town of 50,000+", ""].map(function (h) { return <th key={h} style={S.th}>{h}</th>; })}</tr></thead>
+          <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", minWidth: 900 }}>
+            <thead><tr>{["Place", "Heat, 2025", "Change from 2024", "Nights seen, 2025", "Power line", "Nearest town of 50,000+", "Nearest hydropower of 30 MW+", ""].map(function (h) { return <th key={h} style={S.th}>{h}</th>; })}</tr></thead>
             <tbody>{shown.map(function (s) {
               var t = trend(s);
               return (
@@ -98,6 +101,7 @@ export default function Flares() {
                   <td style={S.td}>{s.mw25} MW</td><td style={S.td}>{t === null ? "Too few nights in 2024" : (t >= 0 ? "+" : "") + Math.round(t * 100) + "%"}</td><td style={S.td}>{s.n25}</td>
                   <td style={S.td}>{s.line < 1 ? "Under 1 km" : Math.round(s.line) + " km"}{s.kv ? ", " + s.kv + " kV" : ""}</td>
                   <td style={S.td}>{s.town}, {s.townKm} km<div style={{ color: "#94a3b8" }}>{s.pop.toLocaleString("en-US")} people</div></td>
+                  <td style={S.td}>{hydro[s.id] ? <>{hydro[s.id].n}, {hydro[s.id].km.toLocaleString("en-US")} km<div style={{ color: "#94a3b8" }}>{hydro[s.id].mw.toLocaleString("en-US")} MW, {hydro[s.id].c}</div></> : "-"}</td>
                   <td style={S.td}><a href={imagery(s)} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>Photo</a></td>
                 </tr>
               );
@@ -105,7 +109,7 @@ export default function Flares() {
           </table></div>}
         {rows.length > shown.length && <button type="button" style={Object.assign({}, S.sel, { cursor: "pointer", marginTop: 12 })} onClick={function () { all[1](true); }}>Show all {rows.length}</button>}
       </section>
-      <p style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.6, marginTop: 12 }}>Heat is the average fire radiative power on nights the site was seen. The nearest line may be the oil field's own, may have no spare room, and some lines are not mapped. We left out {d.dropped} sites that match cement works, steelworks, other industry or volcanoes. We acknowledge the use of data from <a href="https://earthdata.nasa.gov/firms" target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>NASA FIRMS</a>, part of NASA's Earth Science Data and Information System. Power lines and oil sites: © OpenStreetMap contributors, through Overture Maps. Towns: GeoNames (CC BY 4.0).</p>
+      <p style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.6, marginTop: 12 }}>Heat is the average fire radiative power on nights the site was seen. The nearest line may be the oil field's own, may have no spare room, and some lines are not mapped. Hydropower distance is a straight line and may cross a border. It does not mean the plant has power to spare, and drought cuts its output. We left out {d.dropped} sites that match cement works, steelworks, other industry or volcanoes. We acknowledge the use of data from <a href="https://earthdata.nasa.gov/firms" target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>NASA FIRMS</a>, part of NASA's Earth Science Data and Information System. Power lines and oil sites: © OpenStreetMap contributors, through Overture Maps. Towns: GeoNames (CC BY 4.0).</p>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import Fresh from "./Fresh";
 import { useState, useMemo } from "react";
 import { ST, Row } from "./WellPlanner";
 import { Bars, Slide, n0, bn, COLS, RED, GREEN } from "./PlanCharts";
@@ -64,7 +65,7 @@ export default function AfricaProjects() {
             <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>{p.sources.map(function (q, i) { return <span key={q[1] + i}>{i > 0 ? " · " : "Sources: "}<a href={q[1]} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{q[0]}</a></span>; })} · <a href={basinPath(p.basin)} style={{ color: "#60a5fa" }}>Open the basin</a></p>
           </div>;
         })()}
-        <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Select a project for its details and sources. "Price needed" is the price that just earns the discount rate, before royalties, profit shares and taxes, so a company needs more (see the next section). "Most it could cost" is the largest building bill that still earns it at your price. Green means your price is enough.</p>
+        <p style={Object.assign({}, ST.dim, { marginTop: 10 })}><Fresh of="projects" /> Select a project for its details and sources. "Price needed" is the price that just earns the discount rate, before royalties, profit shares and taxes, so a company needs more (see the next section). "Most it could cost" is the largest building bill that still earns it at your price. Green means your price is enough.</p>
       </section>
       <GovernmentShare rows={rows} v={v} />
       <section style={ST.card}>

@@ -23,6 +23,10 @@ export const EVENTS = [
 ];
 
 export const DATA = [
+  { date: "2026-12-30", kind: "data", title: "Specialists, and a new venture screen", text: "Rank all basins by what matters to you, or ask by subject and get the facts we hold, with sources." },
+  { date: "2026-12-30", kind: "data", title: "Rock type from your own well log", text: "The Private Data page can now name the rock at each depth. It was right 75% of the time on 20 wells it had never seen, all offshore Norway." },
+  { date: "2026-12-30", kind: "data", title: "Well forecasts tested on 2,005 past cases", text: "The forecast range now reflects how far out real wells turned out to be. It also finds failed gauges in daily readings." },
+  { date: "2026-12-30", kind: "data", title: "Separator sizing, and a grouped menu", text: "A new Engineering Tools page sizes a separator and draws a well. A Start Here page points each kind of visitor to the right place." },
   { date: "2026-12-30", kind: "data", title: "No volume where nothing supports one", text: "The Forecasts page no longer shows oil or gas volumes for basins without a published figure to check them against. It says why instead." },
   { date: "2026-12-30", kind: "data", title: "Dams and hydropower on the map", text: "A new map layer shows Africa's large dams and hydropower plants, with their power and water storage." },
   { date: "2026-12-30", kind: "data", title: "Forecast a well, and measure a hole", text: "The Private Data page now fits a decline curve to a well's monthly production and tests itself on the latest months. Logs with a caliper curve also show hole and cement volume." },

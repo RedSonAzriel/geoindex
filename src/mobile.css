@@ -50,7 +50,7 @@
   .g-mtab { flex: 1; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; color: #94a3b8; font: 500 11px Inter, sans-serif; cursor: pointer; }
   .g-mtab.on { color: #34d399; }
   .g-msheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .5); z-index: 1400; }
-  .g-msheet { position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 1450; background: #0c1322; border-top: 1px solid #1a2338; border-radius: 14px 14px 0 0; padding: 8px 0; }
-  .g-msheet-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 15px 22px; background: none; border: none; color: #cbd5e1; font: 500 15px Inter, sans-serif; cursor: pointer; text-align: left; }
+  .g-msheet { position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 1450; background: #0c1322; border-top: 1px solid #1a2338; border-radius: 14px 14px 0 0; padding: 8px 0; max-height: calc(100dvh - 70px - env(safe-area-inset-bottom)); overflow-y: auto; }
+  .g-msheet-item { display: inline-flex; align-items: center; gap: 10px; width: 50%; padding: 12px 14px; vertical-align: top; background: none; border: none; color: #cbd5e1; font: 500 15px Inter, sans-serif; cursor: pointer; text-align: left; }
   .g-msheet-item.on { color: #34d399; }
 }

@@ -3,6 +3,7 @@ import { LEADS, LEADS_CHECKED, SERVICES, STAGE, findLeads, startText, wellsText,
 import { sortedRounds, fmtDay } from "../data/rounds";
 import { safeHref } from "./safeUrl";
 import { saveCsv } from "./csv";
+import Fresh from "./Fresh";
 
 var S = {
   note: { background: "#0c1322", border: "1px solid #1a2338", borderLeft: "3px solid #fbbf24", borderRadius: 8, padding: "10px 12px", fontSize: 12, color: "#94a3b8", lineHeight: 1.55, marginBottom: 14 },
@@ -28,7 +29,7 @@ export default function Leads(props) {
   }
   return (
     <div>
-      <div style={S.note}>Checked {fmtDay(LEADS_CHECKED)} from public sources. "Not found as awarded" means we saw no announcement, not that the work is free: many contracts are never made public. Confirm with the operator before you bid.</div>
+      <div style={S.note}><Fresh of="leads" /> From public sources. "Not found as awarded" means we saw no announcement, not that the work is free: many contracts are never made public. Confirm with the operator before you bid.</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
         <select aria-label="Country" style={S.sel} value={cs[0]} onChange={function (e) { cs[1](e.target.value); }}><option value="All">All countries</option>{lands.map(function (c) { return <option key={c}>{c}</option>; })}</select>
         <select aria-label="What you supply" style={S.sel} value={ss[0]} onChange={function (e) { ss[1](e.target.value); }}><option value="All">All services</option>{Object.keys(SERVICES).map(function (k) { return <option key={k} value={k}>{SERVICES[k]}</option>; })}</select>

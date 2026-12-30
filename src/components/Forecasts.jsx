@@ -126,6 +126,9 @@ export default function Forecasts(props) {
   var _g = useState(NORMAL.heat), heat = _g[0], setHeat = _g[1];
   var _h = useState(NORMAL.grad), grad = _h[0], setGrad = _h[1];
 
+  // For a basin with nothing published: true once the visitor asks to use their own numbers.
+  var _m = useState(false), mine = _m[0], setMine = _m[1];
+
   var basin = basins.filter(function (b) { return b.id === id; })[0] || basins[0];
   var d = basin ? defaultsFor(basin.type) : null;
 
@@ -163,12 +166,12 @@ export default function Forecasts(props) {
 
   function setInput(k, v) { var o = Object.assign({}, over || {}); o[k] = v; setOver(o); }
   function pick(v) {
-    setId(v); setOver(null); setCalibrate(null);
+    setId(v); setOver(null); setCalibrate(null); setMine(false);
     // Gas-only basins (no oil estimate, e.g. Karoo shale gas, Kalahari CBM) open on gas.
     var nb = basins.filter(function (x) { return x.id === v; })[0];
     if (nb && !nb.estimated_oil_mmbo.p50 && nb.estimated_gas_tcf.p50) setFluid("gas"); // gas-only basin
   }
-  var u = run.unit;
+  var u = run.unit, given = !!(over && over.area_fraction && over.net_pay_m), own = !run.backed && mine && given, show = run.backed || own;
   var rule = matchRule(basin.est, lib), usgs = basin.est === "undiscovered", figure = usgs ? "USGS figure" : "published figure";
   var times = run.ratio === null ? "" : run.ratio >= 1 ? "about " + (run.ratio >= 10 ? Math.round(run.ratio) : run.ratio.toFixed(1)) + " times the " + figure : "only " + (run.ratio * 100).toFixed(0) + "% of the " + figure;
   var warning = run.far
@@ -196,7 +199,7 @@ export default function Forecasts(props) {
 
           <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
             {["oil", "gas"].map(function (f) {
-              return <button key={f} onClick={function () { setFluid(f); setOver(null); setCalibrate(null); }} style={{ flex: 1, padding: "6px 0", borderRadius: 6, border: "1px solid #1a2338", cursor: "pointer", fontSize: 12, background: fluid === f ? "#34d399" : "#080e1a", color: fluid === f ? "#04120c" : "#94a3b8" }}>{f === "oil" ? "Oil (MMbbl)" : "Gas (Tcf)"}</button>;
+              return <button key={f} onClick={function () { setFluid(f); setOver(null); setCalibrate(null); setMine(false); }} style={{ flex: 1, padding: "6px 0", borderRadius: 6, border: "1px solid #1a2338", cursor: "pointer", fontSize: 12, background: fluid === f ? "#34d399" : "#080e1a", color: fluid === f ? "#04120c" : "#94a3b8" }}>{f === "oil" ? "Oil (MMbbl)" : "Gas (Tcf)"}</button>;
             })}
           </div>
 
@@ -228,7 +231,7 @@ export default function Forecasts(props) {
           {run.matched ? <div style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.5, marginBottom: 10 }}>While matched, changing the inputs changes the spread, not the middle case.</div> : null}
 
           <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={function () { setOver(null); setCalibrate(null); setRho(0.4); setHeat(NORMAL.heat); setGrad(NORMAL.grad); }} style={{ flex: 1, padding: "6px 0", borderRadius: 6, border: "1px solid #1a2338", background: "#080e1a", color: "#94a3b8", cursor: "pointer", fontSize: 12 }}>Reset inputs</button>
+            <button onClick={function () { setOver(null); setCalibrate(null); setMine(false); setRho(0.4); setHeat(NORMAL.heat); setGrad(NORMAL.grad); }} style={{ flex: 1, padding: "6px 0", borderRadius: 6, border: "1px solid #1a2338", background: "#080e1a", color: "#94a3b8", cursor: "pointer", fontSize: 12 }}>Reset inputs</button>
             <button onClick={function () { setSeed(Math.floor(Math.random() * 1e6)); }} style={{ flex: 1, padding: "6px 0", borderRadius: 6, border: "1px solid #1a2338", background: "#080e1a", color: "#94a3b8", cursor: "pointer", fontSize: 12 }}>New random seed</button>
           </div>
         </div>
@@ -241,12 +244,18 @@ export default function Forecasts(props) {
         ) : (
         <div className="g-full" style={{ flex: 1, minWidth: 320 }}>
           {warning ? <div role="note" style={{ background: run.far ? "#2a1015" : "#2a1f0a", border: "1px solid " + (run.far ? "#7f1d1d" : "#5b4510"), color: run.far ? "#fca5a5" : "#fbbf24", borderRadius: 8, padding: "10px 14px", fontSize: 12, lineHeight: 1.5, marginBottom: 14 }}>{warning}</div> : null}
-          {!run.backed ? <div role="note" style={Object.assign({}, card, { marginBottom: 14, borderColor: "#5b4510" })}>
+          {!run.backed && mine && !given ? <div role="status" style={Object.assign({}, card, { marginBottom: 14, borderColor: "#6d5bd0" })}>
+            <h2 style={{ fontSize: 15, fontWeight: 700, color: "#a78bfa", marginBottom: 8 }}>Enter your own numbers</h2>
+            <p style={{ fontSize: 13, color: "#cbd5e1", lineHeight: 1.6 }}>Change these two, which matter most: {[["area_fraction", "prospective area"], ["net_pay_m", "net pay"]].map(function (k) { return (over && over[k[0]] ? "\u2713 " : "") + k[1]; }).join(" and ")}. The volume appears once both are yours. Change the others too if you can: they still hold our defaults for this type of basin.</p>
+            <button type="button" onClick={function () { setMine(false); setOver(null); }} style={{ marginTop: 10, padding: "8px 12px", borderRadius: 6, border: "1px solid #1a2338", background: "#111b2e", color: "#cbd5e1", cursor: "pointer", fontSize: 12, fontFamily: "inherit" }}>Cancel</button>
+          </div> : !show ? <div role="note" style={Object.assign({}, card, { marginBottom: 14, borderColor: "#5b4510" })}>
             <h2 style={{ fontSize: 15, fontWeight: 700, color: "#fbbf24", marginBottom: 8 }}>No volume shown for {fluid}</h2>
             <p style={{ fontSize: 13, color: "#cbd5e1", lineHeight: 1.6 }}>{why} With nothing to check against, a volume here would be a guess. Where a published figure does exist, these inputs often come out much too high.</p>
             <p style={{ fontSize: 13, color: "#94a3b8", lineHeight: 1.6, marginTop: 8 }}>The chart below still shows which unknown matters most.</p>
+            <button type="button" onClick={function () { setOver(null); setMine(true); }} style={{ marginTop: 10, marginRight: 8, padding: "8px 12px", borderRadius: 6, border: "1px solid #6d5bd0", background: "#111b2e", color: "#c4b5fd", cursor: "pointer", fontSize: 12, fontFamily: "inherit" }}>Use my own numbers</button>
             {otherOk ? <button type="button" onClick={function () { setFluid(other); setOver(null); setCalibrate(null); }} style={{ marginTop: 10, padding: "8px 12px", borderRadius: 6, border: "1px solid #1a2338", background: "#111b2e", color: "#cbd5e1", cursor: "pointer", fontSize: 12, fontFamily: "inherit" }}>See the {other} forecast</button> : null}
           </div> : <>
+            {own ? <div role="note" style={{ background: "#1a1533", border: "1px solid #6d5bd0", color: "#c4b5fd", borderRadius: 8, padding: "10px 14px", fontSize: 12, lineHeight: 1.5, marginBottom: 14 }}><b>Your estimate, not ours.</b> It rests on the numbers you entered, plus our defaults for anything you left alone. {why} We cannot check this result.</div> : null}
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
             <Kpi label="P90 (low)" value={fmt(run.p90, u)} sub={u} color="#f87171" />
             <Kpi label="P50 (median)" value={fmt(run.p50, u)} sub={u} color="#fbbf24" />
@@ -256,7 +265,7 @@ export default function Forecasts(props) {
           </div>
 
           <div style={Object.assign({}, card, { marginBottom: 14 })}>
-            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 8 }}>Simulated recoverable {fluid} · {run.trials.toLocaleString()} trials</div>
+            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 8 }}>{own ? "Your estimate of recoverable " : "Simulated recoverable "}{fluid} · {run.trials.toLocaleString()} trials</div>
             <Histogram result={run} />
             <div style={{ fontSize: 11, color: "#94a3b8" }}>The chart leaves out the largest 5% of trials, which run on to {fmt(run.largest, run.unit)} {run.unit}.</div>
           </div>
@@ -274,7 +283,7 @@ export default function Forecasts(props) {
                   <tbody>
                     <tr><td style={{ color: "#94a3b8" }}></td><td>P90</td><td>P50</td><td>P10</td></tr>
                     <tr><td style={{ color: "#94a3b8" }}>{estOf(basin).label}</td><td>{fmt(lib.p90, u)}</td><td>{fmt(lib.p50, u)}</td><td>{fmt(lib.p10, u)}</td></tr>
-                    {run.backed && <tr><td style={{ color: "#94a3b8" }}>Model</td><td>{fmt(run.p90, u)}</td><td>{fmt(run.p50, u)}</td><td>{fmt(run.p10, u)}</td></tr>}
+                    {show && <tr><td style={{ color: "#94a3b8" }}>Model</td><td>{fmt(run.p90, u)}</td><td>{fmt(run.p50, u)}</td><td>{fmt(run.p10, u)}</td></tr>}
                   </tbody>
                 </table>
               ) : <div style={{ fontSize: 12, color: "#94a3b8" }}>No published estimate is loaded for this basin and fluid.</div>}

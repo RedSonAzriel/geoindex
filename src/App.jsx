@@ -28,6 +28,9 @@ const Flares = lazy(()=>import("./components/Flares"));
 const Alerts = lazy(()=>import("./components/Alerts"));
 const Compare = lazy(()=>import("./components/Compare"));
 const PrivateData = lazy(()=>import("./components/PrivateData"));
+const Ask = lazy(()=>import("./components/Ask"));
+const Tools = lazy(()=>import("./components/Tools"));
+const Start = lazy(()=>import("./components/Start"));
 const Lab = lazy(()=>import("./components/Lab"));
 const Forecasts = lazy(()=>import("./components/Forecasts"));
 const MapPanel = lazy(()=>import("./components/MapGL"));
@@ -44,6 +47,7 @@ const Ico = ({children,sz=18,c="currentColor"}) => <svg width={sz} height={sz} v
 
 // ── NAV ITEMS
 const NAV_ITEMS = [
+  {id:"start",label:"Start Here",icon:<Ico sz={17} c="currentColor"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></Ico>},
   {id:"dash",label:"Dashboard",icon:<Ico sz={17} c="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></Ico>},
   {id:"map",label:"Basin Map",icon:<Ico sz={17} c="currentColor"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><path d="M8 2v16"/><path d="M16 6v16"/></Ico>},
   {id:"lib",label:"Data Library",icon:<Ico sz={17} c="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></Ico>},
@@ -58,8 +62,13 @@ const NAV_ITEMS = [
   {id:"reports",label:"Reports",icon:<Ico sz={17} c="currentColor"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></Ico>},
   {id:"private",label:"Private Data",icon:<Ico sz={17} c="currentColor"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></Ico>},
   {id:"sources",label:"Data & Sources",icon:<Ico sz={17} c="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></Ico>},
+  {id:"ask",label:"Specialists",icon:<Ico sz={17} c="currentColor"><path d="M21 12a8 8 0 01-8 8H4l2.5-2.5A8 8 0 1121 12z"/><path d="M9 11h6"/><path d="M9 14h4"/></Ico>},
+  {id:"tools",label:"Engineering Tools",icon:<Ico sz={17} c="currentColor"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4L15 12l-3-3z"/></Ico>},
   {id:"fore",label:"Forecasts",icon:<Ico sz={17} c="currentColor"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></Ico>},
 ];
+
+// The menu, grouped. Every page in NAV_ITEMS belongs to one group.
+const NAV_GROUPS = [["Explore",["start","ask","dash","map","lib","compare"]],["Opportunities",["rounds","leads","flares","news","alerts"]],["Tools",["fore","ofs","tools","reports"]],["My data",["private"]],["About",["notes","sources"]]];
 
 // ── PAGE META
 const PAGE_META = {
@@ -78,27 +87,29 @@ const PAGE_META = {
   private:{title:"Private Data",crumb:"Your own well data, kept private"},
   sources:{title:"Data & Sources",crumb:"Provenance and limits \u00B7 every dataset in GeoIndex"},
   fore:{title:"Forecasts",crumb:"Monte Carlo volumetrics"},
+  ask:{title:"Specialists",crumb:"Ask by subject, or rank basins for a new venture"},
+  tools:{title:"Engineering Tools",crumb:"First-pass sizes and sketches, for an engineer to check"},
+  start:{title:"Start Here",crumb:"The quickest way in, by what you do"},
   lab:{title:"Lab",crumb:"Work in progress"}
 };
 
 // ── SIDEBAR
 function Sidebar({active,onNav}) {
   return (
-    <nav className="g-sidebar" style={S.sidebar}>
+    <nav className="g-sidebar" aria-label="Main" style={S.sidebar}>
       <div style={S.brand}>
         <div style={S.brandIcon}>
           <Ico sz={18} c="#34d399"><polygon points="12 2 2 7 12 12 22 7"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></Ico>
         </div>
         <div><div style={S.brandName}>GeoIndex</div><div style={S.brandTag}>All Africa · v0.5</div></div>
       </div>
-      <div style={S.navGroup}>MAIN MENU</div>
-      {NAV_ITEMS.map(n=>(
-        <button key={n.id} onClick={()=>onNav(n.id)} style={{...S.navItem,...(active===n.id?S.navItemActive:{})}}>
+      {NAV_GROUPS.map(g=><div key={g[0]}><div style={S.navGroup}>{g[0]}</div>{g[1].map(id=>NAV_ITEMS.find(n=>n.id===id)).map(n=>(
+        <button key={n.id} aria-current={active===n.id?"page":undefined} onClick={()=>onNav(n.id)} style={{...S.navItem,...(active===n.id?S.navItemActive:{})}}>
           <span style={{color:active===n.id?"#34d399":"#94a3b8",display:"flex"}}>{n.icon}</span>
           <span>{n.label}</span>
           {n.soon&&<span style={S.soonBadge}>Soon</span>}
         </button>
-      ))}
+      ))}</div>)}
       <div style={{flex:1}}/>
       <div style={S.sideFooter}>
         <div style={S.footLine}>Sources: USGS · NOCK · TPDC · PASA</div>
@@ -348,7 +359,7 @@ export default function App() {
         </header>
         {/* Content */}
         {!FILTERED.includes(page)?(
-        <div className="g-body" style={S.body}><Suspense fallback={<Loading/>}>{page==="lab"?<Lab basins={BASINS}/>:page==="rounds"?<Rounds basins={BASINS} onBasin={setSel}/>:page==="news"?<Changes onBasin={id=>setSel(BASINS.find(b=>b.id===id))} onRounds={()=>go("rounds")}/>:page==="notes"?<FieldNotes/>:page==="ofs"?<OFSMetrics/>:page==="leads"?<Leads onBasin={id=>setSel(BASINS.find(b=>b.id===id))}/>:page==="flares"?<Flares/>:page==="alerts"?<Alerts basins={BASINS} watched={wl.names}/>:page==="compare"?<Compare basins={BASINS} ids={set} onIds={setSet} onBasin={setSel}/>:page==="private"?<PrivateData/>:page==="reports"?<Reports basins={BASINS}/>:page==="fore"?<Forecasts basins={BASINS}/>:<DataSources/>}</Suspense></div>
+        <div className="g-body" style={S.body}><Suspense fallback={<Loading/>}>{page==="ask"?<Ask basins={BASINS} onNav={go} name={id=>PAGE_META[id].title} onBasin={id=>setSel(BASINS.find(b=>b.id===id))}/>:page==="start"?<Start onNav={go} name={id=>PAGE_META[id].title}/>:page==="tools"?<Tools/>:page==="lab"?<Lab basins={BASINS}/>:page==="rounds"?<Rounds basins={BASINS} onBasin={setSel}/>:page==="news"?<Changes onBasin={id=>setSel(BASINS.find(b=>b.id===id))} onRounds={()=>go("rounds")}/>:page==="notes"?<FieldNotes/>:page==="ofs"?<OFSMetrics/>:page==="leads"?<Leads onBasin={id=>setSel(BASINS.find(b=>b.id===id))}/>:page==="flares"?<Flares/>:page==="alerts"?<Alerts basins={BASINS} watched={wl.names}/>:page==="compare"?<Compare basins={BASINS} ids={set} onIds={setSet} onBasin={setSel}/>:page==="private"?<PrivateData/>:page==="reports"?<Reports basins={BASINS}/>:page==="fore"?<Forecasts basins={BASINS}/>:<DataSources/>}</Suspense></div>
         ):(
         <div className="g-body" style={S.body}>
           {page==="dash"&&<KPIs data={filtered}/>}
@@ -359,7 +370,7 @@ export default function App() {
         )}
         </ErrorBoundary>
       </main>
-      <MobileNav items={NAV_ITEMS} active={page} onNav={go}/>
+      <MobileNav items={NAV_ITEMS} groups={NAV_GROUPS} active={page} onNav={go}/>
       <Drawer basin={sel} onClose={()=>setSel(null)} sig={sig} wl={wl} onRounds={()=>go("rounds")} onCompare={id=>{setSet(s=>s.includes(id)?s:s.concat(id).slice(-4));go("compare");}}/>
     </div>
   );
@@ -375,8 +386,8 @@ const S={
   brandIcon:{width:38,height:38,borderRadius:10,background:"linear-gradient(135deg,#064e3b 0%,#0d9488 100%)",display:"flex",alignItems:"center",justifyContent:"center"},
   brandName:{fontSize:17,fontWeight:800,color:"#f1f5f9",letterSpacing:"-.02em"},
   brandTag:{fontSize:10,color:"#94a3b8",marginTop:1},
-  navGroup:{fontSize:10,fontWeight:600,color:"#94a3b8",letterSpacing:".1em",padding:"20px 20px 8px"},
-  navItem:{display:"flex",alignItems:"center",gap:10,width:"100%",padding:"10px 20px",borderTop:"none",borderRight:"none",borderBottom:"none",background:"transparent",cursor:"pointer",fontSize:13,fontFamily:"inherit",fontWeight:500,color:"#94a3b8",borderLeftWidth:3,borderLeftStyle:"solid",borderLeftColor:"transparent",transition:"all .15s"},
+  navGroup:{fontSize:10,fontWeight:600,color:"#94a3b8",letterSpacing:".1em",padding:"12px 20px 4px"},
+  navItem:{display:"flex",alignItems:"center",gap:10,width:"100%",padding:"7px 20px",borderTop:"none",borderRight:"none",borderBottom:"none",background:"transparent",cursor:"pointer",fontSize:13,fontFamily:"inherit",fontWeight:500,color:"#94a3b8",borderLeftWidth:3,borderLeftStyle:"solid",borderLeftColor:"transparent",transition:"all .15s"},
   navItemActive:{background:"#111b2e",borderLeftColor:"#34d399",color:"#e2e8f0"},
   soonBadge:{marginLeft:"auto",fontSize:9,fontWeight:600,color:"#94a3b8",background:"#1a2338",padding:"2px 7px",borderRadius:4},
   sideFooter:{padding:"16px 20px",borderTop:"1px solid #1a2338"},

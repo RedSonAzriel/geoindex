@@ -4,6 +4,7 @@ import { ST, Row } from "./WellPlanner";
 import { Cash, Table, bn, RED, GREEN } from "./PlanCharts";
 import { TERMS, MATCH_TEXT } from "../data/terms";
 import { assessTerms } from "../forecast/terms";
+import Fresh from "./Fresh";
 import { priceRisk, PRICE } from "../forecast/prices";
 import { MMBTU_PER_TONNE } from "../forecast/projects";
 
@@ -50,7 +51,7 @@ export default function GovernmentShare(props) {
         <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>{o.t.note} {o.t.stake}</p>
         <p style={Object.assign({}, ST.dim, { marginTop: 6 })}>{o.t.sources.map(function (q, i) { return <span key={q[1]}>{i ? " · " : "Sources: "}<a href={q[1]} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{q[0]}</a></span>; })}</p>
       </div>
-      <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Checked against a Mozambican study of Coral South, the plant Coral North copies. With that study's inputs and running costs rising 3% a year, this method gives the government $4.10 billion; the study says $4.03 billion. The other contracts have no public worked example to check against. Bonuses, loans, training fees and state company stakes are left out. Venus, Bonga South West and Baleine are missing because no cost is published, and Tanzania LNG because its contract is not signed.</p>
+      <p style={Object.assign({}, ST.dim, { marginTop: 10 })}><Fresh of="terms" /> The method was checked against a Mozambican study of Coral South, the plant Coral North copies. With that study's inputs and running costs rising 3% a year, this method gives the government $4.10 billion; the study says $4.03 billion. The other contracts have no public worked example to check against. Bonuses, loans, training fees and state company stakes are left out. Venus, Bonga South West and Baleine are missing because no cost is published, and Tanzania LNG because its contract is not signed.</p>
     </section>
   );
 }

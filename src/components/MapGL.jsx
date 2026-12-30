@@ -125,7 +125,7 @@ function popupNode(title, lines) {
 
 var BTN = { width: 34, height: 34, borderRadius: 8, background: "rgba(15,23,42,0.88)", border: "1px solid #1e293b", color: "#94a3b8", cursor: "pointer", fontSize: 15, fontFamily: "inherit", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 };
 
-export default function MapPanel(props) {
+function GlobeMap(props) {
   var data = props.data;
   var sel = props.sel;
   var height = props.height;
@@ -567,4 +567,12 @@ export default function MapPanel(props) {
       <InfraLegend activeLayer={infraLayer} />
     </div>
   );
+}
+
+// The map needs WebGL 2. Some work computers and older phones have it switched off, and without this check the whole view would fail.
+var can3d = null;
+function has3d() { if (can3d === null) { try { can3d = !!document.createElement("canvas").getContext("webgl2"); } catch (e) { can3d = false; } } return can3d; }
+export default function MapGL(props) {
+  if (has3d()) return <GlobeMap {...props} />;
+  return <div role="alert" style={{ padding: 28, maxWidth: 560 }}><h2 style={{ fontSize: 16, fontWeight: 700, color: "#f1f5f9", marginBottom: 8 }}>The map cannot run in this browser</h2><p style={{ fontSize: 14, color: "#cbd5e1", lineHeight: 1.6 }}>It needs 3D graphics (WebGL 2), which are switched off or missing here. Turn on hardware or graphics acceleration in the browser's settings, or open this page in another browser. Every basin is also in the <a href="/library" style={{ color: "#60a5fa" }}>Data Library</a>, which does not need it.</p></div>;
 }

@@ -1,7 +1,9 @@
+import { CHECKED } from "../data/fresh";
+import { ROUNDS } from "../data/rounds";
+import Fresh from "./Fresh";
 import { useState, useEffect } from "react";
 import { BASINS } from "../data/basins";
 import { INFRA } from "../data/infrastructure";
-import { ROUNDS } from "../data/rounds";
 import { PROJECTS } from "../data/projects";
 
 // Counts are computed, so this page cannot drift from the data.
@@ -115,6 +117,14 @@ var DATASETS = [
     caveat: "Announced building costs, not money spent. African projects often end up costing more. Costs nobody has published are left blank."
   },
   {
+    name: "Rock-type model",
+    status: "Reference",
+    records: "Trained on 98 wells, scored on 20 others, all offshore Norway",
+    where: "Private Data",
+    origin: "FORCE 2020 competition data (Bormann, Aursand, Dilib, Dischington and Manral), CC BY 4.0. Logs from the Norwegian government, NLOD 2.0.",
+    caveat: "Right 75% of the time on wells it had not seen, against 60% for calling everything shale. Not tested in Africa."
+  },
+  {
     name: "Dams and hydropower",
     status: "Reference",
     records: "Named African dams storing 100 million m³ or more, and hydropower plants of 10 MW or more",
@@ -167,6 +177,13 @@ export default function DataSources() {
     <div style={ST.wrap}>
       <div style={ST.banner}>
         Every dataset in GeoIndex, where it comes from, and how far to trust it. Labels: Live (refreshed automatically), Reference (compiled from public sources), Approximate (positions or details not verified), Placeholder (illustrative only).
+      </div>
+      <div style={ST.card}>
+        <div style={ST.name}>When we last checked the information kept by hand</div>
+        <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, marginTop: 8 }}><tbody>
+          {Object.keys(CHECKED).map(function (k) { var c = CHECKED[k], date = c.date || ROUNDS.map(function (r) { return r.checked; }).sort()[0]; return <tr key={k} style={{ borderTop: "1px solid #1a2338" }}><td style={{ padding: "7px 10px 7px 0", color: "#e2e8f0" }}>{c.what}<div style={{ color: "#94a3b8" }}>{c.where}</div></td><td style={{ padding: "7px 0" }}><Fresh of={k} date={date} /></td></tr>; })}
+        </tbody></table></div>
+        <div style={ST.text}>Each set turns red here and on its own page once it is older than it should be. For licensing rounds, the oldest check is shown.</div>
       </div>
       {DATASETS.map(function (d) {
         var records = d.records;
