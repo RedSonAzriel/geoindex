@@ -115,6 +115,14 @@ var DATASETS = [
     caveat: "Announced building costs, not money spent. African projects often end up costing more. Costs nobody has published are left blank."
   },
   {
+    name: "Dams and hydropower",
+    status: "Reference",
+    records: "Named African dams storing 100 million m³ or more, and hydropower plants of 10 MW or more",
+    where: "Map overlay",
+    origin: "Global Dam Watch v1.0 (Lehner and others, 2024) and the Global Power Plant Database v1.3.0 (World Resources Institute), both CC BY 4.0, changed by us. Output of ten newer or enlarged plants comes from news and trade reports.",
+    caveat: "MW is what a plant can make at most, not what it makes. Drought cuts it. Most plant figures date from 2021 or earlier, and newer small plants are missing. Storage is as designed, before silt."
+  },
+  {
     name: "Infrastructure layers",
     status: "Approximate",
     records: INFRA.ports.length + " ports, " + INFRA.airports.length + " airports, " + INFRA.pipelines.length + " pipelines, " + INFRA.power.length + " power lines, " + INFRA.roads.length + " road corridors",

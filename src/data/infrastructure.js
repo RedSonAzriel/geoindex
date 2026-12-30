@@ -7,7 +7,8 @@ export var INFRA_LAYERS = [
   { id: "airports", label: "Airports", color: "#e2e8f0" },
   { id: "pipelines", label: "Pipelines", color: "#fbbf24" },
   { id: "power", label: "Power lines", color: "#f472b6" },
-  { id: "roads", label: "Road corridors", color: "#34d399" }
+  { id: "roads", label: "Road corridors", color: "#34d399" },
+  { id: "dams", label: "Dams and hydropower", color: "#22d3ee" } // points come from public/dams.json and never count in the readiness score
 ];
 
 export var INFRA = {

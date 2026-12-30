@@ -3,6 +3,7 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { INFRA, INFRA_LAYERS } from "../data/infrastructure";
+import { damFeatures } from "../data/dams";
 import { InfraSelect, InfraLegend } from "./InfraOverlay";
 import { estOf, num } from "../data/estimates";
 import { STATUS_CLR, STATUS_TEXT } from "../data/status";
@@ -452,21 +453,25 @@ export default function MapPanel(props) {
       INFRA_LAYERS.forEach(function (l) { if (l.id === infraLayer) known = true; });
       if (!known) return undefined;
     }
-    map.addSource("infra", { type: "geojson", data: infraFeatures(infraLayer) });
+    var base = infraFeatures(infraLayer), gone = false;
+    map.addSource("infra", { type: "geojson", data: base });
+    if (infraLayer === "dams" || infraLayer === "all") fetch("/dams.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      var src = !gone && map.getSource("infra"); if (src) src.setData({ type: "FeatureCollection", features: base.features.concat(damFeatures(j.sites)) });
+    }).catch(function () {});
     map.addLayer({ id: "infra-solid", type: "line", source: "infra", maxzoom: 12, filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "planned"], 0]], paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.8, 3, 1.5, 5, 2.5], "line-opacity": 0.9 } }, "basins-halo");
     map.addLayer({ id: "infra-dash", type: "line", source: "infra", maxzoom: 12, filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "planned"], 1]], paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.8, 3, 1.5, 5, 2.5], "line-opacity": 0.9, "line-dasharray": [2, 2] } }, "basins-halo");
-    map.addLayer({ id: "infra-pts", type: "circle", source: "infra", maxzoom: 12, filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 1.5, 1.5, 3, 3, 5, 5], "circle-color": ["get", "color"], "circle-stroke-color": "#0b1120", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.5, 5, 1.5] } }, "basins-halo");
+    map.addLayer({ id: "infra-pts", type: "circle", source: "infra", maxzoom: 12, filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 1.5, ["*", 1.5, ["coalesce", ["get", "size"], 1]], 3, ["*", 3, ["coalesce", ["get", "size"], 1]], 5, ["*", 5, ["coalesce", ["get", "size"], 1]]], "circle-color": ["get", "color"], "circle-stroke-color": "#0b1120", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.5, 5, 1.5] } }, "basins-halo");
     var tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: "geo-popup", offset: 8 });
     function over(e) {
       var f = e.features && e.features[0];
       if (!f) return;
-      tip.setLngLat(f.geometry.coordinates).setDOMContent(popupNode(f.properties.name, [[f.properties.kind + (f.properties.country ? " \u00B7 " + f.properties.country : ""), "#94a3b8"]])).addTo(map);
+      tip.setLngLat(f.geometry.coordinates).setDOMContent(popupNode(f.properties.name, [[f.properties.kind + (f.properties.country ? " \u00B7 " + f.properties.country : ""), "#94a3b8"]].concat(f.properties.facts ? [[f.properties.facts, "#e2e8f0"]] : []))).addTo(map);
     }
     function out() { tip.remove(); }
     map.on("mouseenter", "infra-pts", over);
     map.on("mouseleave", "infra-pts", out);
     return function () {
-      tip.remove();
+      gone = true; tip.remove();
       if (!mapRef.current) return;
       map.off("mouseenter", "infra-pts", over);
       map.off("mouseleave", "infra-pts", out);

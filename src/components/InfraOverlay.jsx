@@ -40,13 +40,13 @@ export function InfraLegend(props) {
   }
   var def = layerDef(props.activeLayer);
   if (!def) return null;
-  var isLine = props.activeLayer !== "ports" && props.activeLayer !== "airports";
+  var isLine = props.activeLayer !== "ports" && props.activeLayer !== "airports" && props.activeLayer !== "dams";
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 18px", borderTop: "1px solid #1a2338", flexWrap: "wrap" }}>
       <span style={{ display: "inline-block", width: isLine ? 18 : 8, height: isLine ? 3 : 8, borderRadius: isLine ? 2 : 4, background: def.color }}></span>
       <span style={{ fontSize: 10, color: "#94a3b8" }}>{def.label}</span>
       {isLine && <span style={{ fontSize: 10, color: "#94a3b8" }}>dashed = planned or proposed</span>}
-      <span style={{ fontSize: 10, color: "#94a3b8", marginLeft: "auto" }}>Approximate and schematic. Verify before use.</span>
+      <span style={{ fontSize: 10, color: "#94a3b8", marginLeft: "auto" }}>{props.activeLayer === "dams" ? "Bright: makes power, larger means more. Dark: stores water, or its power is not in our data. Global Dam Watch and WRI, CC BY 4.0." : "Approximate and schematic. Verify before use."}</span>
     </div>
   );
 }
