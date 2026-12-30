@@ -2,6 +2,7 @@
 // Only published figures are used. Nothing from the forecast or the Lab goes in: no engineer has reviewed those.
 import { inCountry, estOf } from "./estimates.js";
 import { sortedRounds, fmtDay, STATUS } from "./rounds.js";
+import { findLeads } from "./leads.js";
 import { PROJECTS } from "./projects.js";
 import { TERMS, MATCH_TEXT } from "./terms.js";
 import { STATUS_ORDER } from "./status.js";
@@ -26,6 +27,7 @@ export function buildReport(all, what, now) {
   const mine = (r) => what.country ? r.countries.includes(what.country) : r.basins.some((id) => ids.has(id));
   const rounds = sortedRounds(now).filter((r) => r.status !== "past" && mine(r));
   const projects = PROJECTS.filter((p) => what.country ? p.country === what.country : ids.has(p.basin));
+  const leads = findLeads().filter((l) => what.country ? l.country === what.country : ids.has(l.basin));
   const terms = projects.filter((p) => TERMS[p.id]).map((p) => ({ project: p, terms: TERMS[p.id], match: MATCH_TEXT[TERMS[p.id].match] }));
 
   const usgs = basins.filter((b) => b.est === "undiscovered");
@@ -46,7 +48,7 @@ export function buildReport(all, what, now) {
     title: what.country || (basins.length === 1 ? basins[0].name : plural(basins.length, "basin") + " compared"),
     subtitle: what.country ? "Oil and gas country report" : "Oil and gas basin report",
     names: what.country ? null : basins.map((b) => b.name),
-    country: what.country || null, basins, rounds, projects, terms, totals, points,
+    country: what.country || null, basins, rounds, projects, leads, terms, totals, points,
     rows: basins.map((b) => ({ b, est: estOf(b), ready: readinessScore(b.lat, b.lng).score }))
   };
 }

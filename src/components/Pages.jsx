@@ -1,3 +1,4 @@
+import { saveCsv } from "./csv";
 import { useState, useMemo } from "react";
 import { readinessScore } from "../data/infrastructure";
 import { SignalBadge } from "./Signals";
@@ -197,29 +198,14 @@ var COLS = [
   { key: "ready", label: "Readiness", num: true, get: function (b) { return readinessScore(b.lat, b.lng).score; } }
 ];
 
-function csvCell(v) {
-  var s = String(v === null || v === undefined ? "" : v);
-  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-}
-
 function downloadCsv(rows) {
   var header = ["Basin", "Country", "Type", "Status", "Area_km2", "Depth_min_m", "Depth_max_m", "Oil_P90_MMBO", "Oil_P50_MMBO", "Oil_P10_MMBO", "Gas_P90_Tcf", "Gas_P50_Tcf", "Gas_P10_Tcf", "Estimate_basis", "Wells_drilled", "Discovery_year", "Readiness", "Lat", "Lng", "Source", "Source_url"];
-  var lines = [header.join(",")];
-  rows.forEach(function (b) {
-    lines.push([b.name, [b.country].concat(b.also || []).join("; "), b.type, b.status, b.area_km2, b.depth_m[0], b.depth_m[1],
+  saveCsv("geoindex-basins.csv", header, rows.map(function (b) {
+    return [b.name, [b.country].concat(b.also || []).join("; "), b.type, b.status, b.area_km2, b.depth_m[0], b.depth_m[1],
       b.estimated_oil_mmbo.p90, b.estimated_oil_mmbo.p50, b.estimated_oil_mmbo.p10,
       b.estimated_gas_tcf.p90, b.estimated_gas_tcf.p50, b.estimated_gas_tcf.p10,
-      estOf(b).label, b.wells_drilled, b.discovery_year, readinessScore(b.lat, b.lng).score, b.lat, b.lng, b.source, b.source_url].map(csvCell).join(","));
-  });
-  var blob = new Blob([lines.join("\n")], { type: "text/csv" });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement("a");
-  a.href = url;
-  a.download = "geoindex-basins.csv";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+      estOf(b).label, b.wells_drilled, b.discovery_year, readinessScore(b.lat, b.lng).score, b.lat, b.lng, b.source, b.source_url];
+  }));
 }
 
 export function Library(props) {

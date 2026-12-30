@@ -22,6 +22,7 @@ import { PRODUCTION } from "./data/production";
 const Changes = lazy(()=>import("./components/Changes"));
 const OFSMetrics = lazy(()=>import("./components/OFSMetrics"));
 const Reports = lazy(()=>import("./components/Reports"));
+const Leads = lazy(()=>import("./components/Leads"));
 const Lab = lazy(()=>import("./components/Lab"));
 const Forecasts = lazy(()=>import("./components/Forecasts"));
 const MapPanel = lazy(()=>import("./components/MapGL"));
@@ -45,6 +46,7 @@ const NAV_ITEMS = [
   {id:"news",label:"What Changed",icon:<Ico sz={17} c="currentColor"><path d="M3 12a9 9 0 109-9 9 9 0 00-7 3.5"/><path d="M3 3v4h4"/><path d="M12 7v5l3 2"/></Ico>},
   {id:"notes",label:"Field Notes",icon:<Ico sz={17} c="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></Ico>},
   {id:"ofs",label:"OFS Metrics",icon:<Ico sz={17} c="currentColor"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></Ico>},
+  {id:"leads",label:"Service Leads",icon:<Ico sz={17} c="currentColor"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3"/><path d="M3 13h18"/></Ico>},
   {id:"reports",label:"Reports",icon:<Ico sz={17} c="currentColor"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></Ico>},
   {id:"sources",label:"Data & Sources",icon:<Ico sz={17} c="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></Ico>},
   {id:"fore",label:"Forecasts",icon:<Ico sz={17} c="currentColor"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></Ico>},
@@ -59,6 +61,7 @@ const PAGE_META = {
   news:{title:"What Changed",crumb:"News, deadlines and data updates \u00B7 All Africa"},
   notes:{title:"Field Notes",crumb:"Curated E&P news \u00B7 All Africa"},
   ofs:{title:"OFS Metrics",crumb:"Wells and project costs \u00B7 All Africa"},
+  leads:{title:"Service Leads",crumb:"Upcoming work, contracts awarded and what may still be open"},
   reports:{title:"Reports",crumb:"Country and basin reports to save as PDF"},
   sources:{title:"Data & Sources",crumb:"Provenance and limits \u00B7 every dataset in GeoIndex"},
   fore:{title:"Forecasts",crumb:"Monte Carlo volumetrics"},
@@ -330,7 +333,7 @@ export default function App() {
         </header>
         {/* Content */}
         {!FILTERED.includes(page)?(
-        <div className="g-body" style={S.body}><Suspense fallback={<Loading/>}>{page==="lab"?<Lab basins={BASINS}/>:page==="rounds"?<Rounds basins={BASINS} onBasin={setSel}/>:page==="news"?<Changes onBasin={id=>setSel(BASINS.find(b=>b.id===id))} onRounds={()=>go("rounds")}/>:page==="notes"?<FieldNotes/>:page==="ofs"?<OFSMetrics/>:page==="reports"?<Reports basins={BASINS}/>:page==="fore"?<Forecasts basins={BASINS}/>:<DataSources/>}</Suspense></div>
+        <div className="g-body" style={S.body}><Suspense fallback={<Loading/>}>{page==="lab"?<Lab basins={BASINS}/>:page==="rounds"?<Rounds basins={BASINS} onBasin={setSel}/>:page==="news"?<Changes onBasin={id=>setSel(BASINS.find(b=>b.id===id))} onRounds={()=>go("rounds")}/>:page==="notes"?<FieldNotes/>:page==="ofs"?<OFSMetrics/>:page==="leads"?<Leads onBasin={id=>setSel(BASINS.find(b=>b.id===id))}/>:page==="reports"?<Reports basins={BASINS}/>:page==="fore"?<Forecasts basins={BASINS}/>:<DataSources/>}</Suspense></div>
         ):(
         <div className="g-body" style={S.body}>
           {page==="dash"&&<KPIs data={filtered}/>}

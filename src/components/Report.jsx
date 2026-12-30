@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useBasins } from "../data/useBasins";
 import { cases, num } from "../data/estimates";
 import { STATUS, fmtDay } from "../data/rounds";
+import { LEADS_CHECKED, STAGE, startText, wellsText } from "../data/leads";
 import { PROJECTS_CHECKED } from "../data/projects";
 import { buildReport, readReport, reportPath } from "../data/report";
 import { useFieldSignals } from "./Signals";
@@ -102,6 +103,15 @@ export default function Report() {
             </table>}
           {r.projects.length > 0 && <p className="b-dim">Checked {fmtDay(PROJECTS_CHECKED)}. Costs and dates are the companies' or governments' own, as reported.</p>}
         </section>
+
+        {r.leads.length > 0 && <section className="b-long">
+          <h2>Drilling and service work</h2>
+          <table className="b-list">
+            <thead><tr><th>Work</th><th>Operator</th><th>Stage</th><th>Start</th><th>Wells</th><th>Already awarded</th></tr></thead>
+            <tbody>{r.leads.map(function (l) { return <tr key={l.id}><th scope="row">{l.name}</th><td>{l.operator}</td><td>{STAGE[l.stage].label}</td><td>{startText(l.start)}</td><td>{wellsText(l)}</td><td>{l.won.length ? l.won.map(function (w) { return w[0] + " (" + w[1] + ")"; }).join("; ") : "None found"}</td></tr>; })}</tbody>
+          </table>
+          <p className="b-dim">Checked {fmtDay(LEADS_CHECKED)} from public announcements, so some awards may be missing. Sources are listed at {window.location.host}/leads.</p>
+        </section>}
 
         {r.terms.length > 0 && <section className="b-long">
           <h2>Contract terms</h2>
