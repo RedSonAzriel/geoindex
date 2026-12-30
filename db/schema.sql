@@ -134,4 +134,16 @@ CREATE TABLE IF NOT EXISTS alert_sent (
   PRIMARY KEY (sub_id, key)
 );
 
+-- Private data rooms (server/rooms.js). Unused unless ROOMS_ENABLED=1. File contents are encrypted before they get here.
+CREATE TABLE IF NOT EXISTS room_users (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL UNIQUE, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS room_sessions (id text PRIMARY KEY, user_id uuid NOT NULL REFERENCES room_users (id) ON DELETE CASCADE, expires_at timestamptz NOT NULL);
+CREATE TABLE IF NOT EXISTS room_used (nonce text PRIMARY KEY, at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS rooms (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, basin text, owner_id uuid NOT NULL REFERENCES room_users (id) ON DELETE CASCADE, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS room_members (room_id uuid NOT NULL REFERENCES rooms (id) ON DELETE CASCADE, email text NOT NULL, role text NOT NULL CHECK (role IN ('owner', 'member')), PRIMARY KEY (room_id, email));
+CREATE INDEX IF NOT EXISTS room_members_email_idx ON room_members (email);
+CREATE TABLE IF NOT EXISTS room_files (id uuid PRIMARY KEY, room_id uuid NOT NULL REFERENCES rooms (id) ON DELETE CASCADE, name text NOT NULL, size integer NOT NULL, data bytea NOT NULL, added_by text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS room_files_room_idx ON room_files (room_id);
+CREATE TABLE IF NOT EXISTS room_log (id bigserial PRIMARY KEY, room_id uuid NOT NULL REFERENCES rooms (id) ON DELETE CASCADE, email text NOT NULL, what text NOT NULL, at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS room_log_room_idx ON room_log (room_id, at DESC);
+
 COMMIT;

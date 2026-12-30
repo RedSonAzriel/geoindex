@@ -5,7 +5,7 @@
 //   /compare?basins=lamu,anza   those basins side by side
 //   /brief/niger_delta         one-page brief (rendered by Brief.jsx, not App)
 //   /report?country=Kenya      printable report (Report.jsx, not App); also /report?basins=lamu,anza
-export const PATHS = { dash: "/", map: "/map", lib: "/library", compare: "/compare", rounds: "/rounds", news: "/changes", notes: "/notes", ofs: "/ofs", leads: "/leads", flares: "/flares", alerts: "/alerts", reports: "/reports", sources: "/sources", fore: "/forecasts", lab: "/lab" };
+export const PATHS = { dash: "/", map: "/map", lib: "/library", compare: "/compare", rounds: "/rounds", news: "/changes", notes: "/notes", ofs: "/ofs", leads: "/leads", flares: "/flares", alerts: "/alerts", private: "/private", reports: "/reports", sources: "/sources", fore: "/forecasts", lab: "/lab" };
 // Pages that show the search box and filters.
 export const FILTERED = ["dash", "map", "lib"];
 

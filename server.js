@@ -8,6 +8,7 @@ const compression = require('compression');
 const api = require('./server/api');
 const page = require('./server/page');
 const alerts = require('./server/alerts');
+const rooms = require('./server/rooms');
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // Heroku sits behind one proxy
@@ -20,6 +21,7 @@ app.get('/api/field-intel', fieldIntel.handleFieldIntel);
 app.get('/api/health', fieldIntel.handleHealth);
 
 app.use('/api', alerts.api);
+app.use('/api', rooms.api);
 app.use('/api', api);
 app.use('/api', require('./server/live').router);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
@@ -29,7 +31,7 @@ app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 app.use('/assets', express.static(path.join(__dirname, 'dist', 'assets'), { immutable: true, maxAge: '1y' }));
 app.use('/assets', (req, res) => res.status(404).type('text').send('Not found'));
 app.use(express.static(path.join(__dirname, 'dist')));
-app.use(security.rateLimit({ windowMs: 60000, max: 300 }), alerts.pages);
+app.use(security.rateLimit({ windowMs: 60000, max: 300 }), alerts.pages, rooms.pages);
 app.get('*', page);
 
 if (require.main === module) {

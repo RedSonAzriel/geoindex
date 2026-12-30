@@ -23,6 +23,7 @@ export const EVENTS = [
 ];
 
 export const DATA = [
+  { date: "2026-12-30", kind: "data", title: "Look at your own well logs", text: "The new Private Data page draws LAS files inside your browser. They are never uploaded." },
   { date: "2026-12-30", kind: "data", title: "Compare basins", text: "Two to four basins side by side: resources, infrastructure, licensing, projects and contract terms." },
   { date: "2026-12-30", kind: "data", title: "Alerts", text: "Follow countries and basins, then add their licensing deadlines to your calendar or take updates in a news reader." },
   { date: "2026-12-30", kind: "data", title: "Flaring to power", text: "A new page maps gas flares on land from NASA satellite data, with the distance to the nearest power line and town, and a calculator for the electricity a known gas rate could make." },

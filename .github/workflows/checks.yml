@@ -8,7 +8,16 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      TEST_DB: postgres://postgres:test@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,6 +27,9 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+      # The alert and data room tests need a real database.
+      - run: DATABASE_URL=$TEST_DB node db/setup.mjs
+      - run: TEST_DATABASE_URL=$TEST_DB node --test tests/alerts.test.mjs tests/rooms.test.mjs
       - run: npm install --no-save playwright@1
       - run: npx playwright install --with-deps chromium
       - run: node tools/smoke.mjs

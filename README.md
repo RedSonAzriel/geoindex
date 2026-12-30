@@ -13,6 +13,12 @@ Live at **[ulwazidata.com](https://ulwazidata.com)**
 - **Map:** rotating globe with USGS geologic provinces, ports, airports, pipelines, power lines and road corridors.
 - **Licensing rounds:** open and planned bid rounds with countdowns, deadline changes, sources and calendar export. Edit `src/data/rounds.js` to update one.
 - **Basin briefs:** a one-page summary of each basin at `/brief/<basin id>`, made to be saved as a PDF from the browser.
+- **Reports:** country and basin reports to save as a PDF, with your own logo.
+- **Compare:** two to four basins side by side.
+- **Service leads:** upcoming drilling and project work, and who already holds the contracts. Edit `src/data/leads.js`.
+- **Flaring to power:** gas flares on land from NASA satellite data, with nearby power lines and towns. See `docs/flaring.md`.
+- **Alerts:** a calendar and news feed for the places you follow. Email switches on with `DATABASE_URL`, `APP_SECRET` (32 or more random characters), `RESEND_API_KEY` and `MAIL_FROM`.
+- **Private data:** well logs drawn in the browser and never uploaded. Shared rooms are off; read `docs/data-rooms.md` first.
 - **Shareable links:** the page, open basin and filters are kept in the address, for example `/map?basin=niger_delta`.
 - **Forecasts:** Monte Carlo volumetrics with adjustable inputs.
 - **Field Notes:** live news tagged by country, basin and category, with per-basin signals.
