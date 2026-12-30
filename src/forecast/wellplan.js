@@ -2,6 +2,7 @@
 // docs/well-algorithm.md explains every equation, its source and the test results. No DOM, no dependencies.
 //
 // The forecast was fitted to 4,113 Midland Basin horizontals and is only valid there (public/midland.json).
+import { rate, cum } from "../lib/decline.js";
 
 // ---------- volume in place ----------
 // Porosity left after burial: phi = phi0 * exp(-c * z), z in km. It describes normal burial of clean sand or mud
@@ -98,8 +99,8 @@ export const LATER = [
 ];
 
 // Arps hyperbolic decline: monthly rate and total after t months.
-export const arpsRate = (qi, b, di, t) => qi / Math.pow(1 + b * di * t, 1 / b);
-export const arpsCum = (qi, b, di, t) => qi / (di * (1 - b)) * (1 - Math.pow(1 + b * di * t, 1 - 1 / b));
+export const arpsRate = (qi, b, di, t) => rate(qi, di, b, t);
+export const arpsCum = (qi, b, di, t) => cum(qi, di, b, t);
 
 // ---------- how many wells ----------
 // Wells needed for a group average to land within `target`, when single-well errors have log spread `sigma` and any

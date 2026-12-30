@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { parseLas, wellName, limits, thin, MAX_BYTES } from "../lib/las";
+import HoleVolume from "./HoleVolume";
+import DeclineFit from "./DeclineFit";
 import { useIsMobile } from "./useIsMobile";
 
 var card = { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: 18, minWidth: 0 };
@@ -32,6 +34,7 @@ function LogView(props) {
         })}
       </svg></div>}
       <p style={Object.assign({}, p, { margin: "10px 0 0" })}>Each track covers the middle 98% of its readings, so extreme spikes run to the edge. A long log is thinned for drawing, keeping the highest and lowest reading in each step.</p>
+      <HoleVolume log={l} />
     </div>
   );
 }
@@ -122,6 +125,7 @@ export default function PrivateData() {
         {es[0] && <p role="alert" style={Object.assign({}, p, { color: "#f87171", margin: "10px 0 0" })}>{es[0]}</p>}
       </section>
       {ls[0] && <section style={card}><LogView key={ks[0]} log={ls[0]} /></section>}
+      <DeclineFit />
       {ms[0] && ms[0].on && <Rooms me={ms[0]} onChange={status} onLog={show} />}
     </div>
   );
