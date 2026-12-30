@@ -10,6 +10,7 @@ Settings (environment):
   ASK_WORKER_KEY  the same secret that is set on the website
   MODEL           the model's name on your server, for example gpt-oss:120b
   MODEL_URL       default http://127.0.0.1:11434/v1/chat/completions (Ollama). vLLM is usually port 8000, llama.cpp 8080.
+  REASONING       optional: low, medium or high, for models that think first, such as gpt-oss. Low is faster.
   SITE            default https://ulwazidata.com
 Try it:  python3 answer.py --test
 """
@@ -18,6 +19,7 @@ import ipaddress, json, os, re, sys, time, urllib.error, urllib.parse, urllib.re
 SITE = os.environ.get("SITE", "https://ulwazidata.com").rstrip("/")
 MODEL_URL = os.environ.get("MODEL_URL", "http://127.0.0.1:11434/v1/chat/completions")
 MODEL, KEY = os.environ.get("MODEL", ""), os.environ.get("ASK_WORKER_KEY", "")
+REASONING = os.environ.get("REASONING", "")
 TIMEOUT = 150  # the website gives up on a question after three minutes
 
 
@@ -48,7 +50,10 @@ def post(opener, url, body, headers=None, timeout=60):
 
 
 def think(system, user):
-    _, j = post(LOCAL, MODEL_URL, {"model": MODEL, "stream": False, "temperature": 0.2, "max_tokens": 3000, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}, timeout=TIMEOUT)
+    body = {"model": MODEL, "stream": False, "temperature": 0.2, "max_tokens": 3000, "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+    if REASONING:
+        body["reasoning_effort"] = REASONING
+    _, j = post(LOCAL, MODEL_URL, body, timeout=TIMEOUT)
     text = j["choices"][0]["message"].get("content") or ""
     return re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()  # some models show their working first
 
