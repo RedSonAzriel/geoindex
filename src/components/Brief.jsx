@@ -7,6 +7,7 @@ import { useFieldSignals } from "./Signals";
 import { basinPath, briefPath } from "../route";
 import { safeHref } from "./safeUrl";
 import CopyLink from "./CopyLink";
+import Published from "./Published";
 import "../brief.css";
 import { PRODUCTION } from "../data/production";
 
@@ -110,6 +111,7 @@ export function BasinSheet(props) {
           </table>
         )}
         <p className="b-dim">{est.text}</p>
+        <Published id={b.id} print />
       </section>
 
       <div className="b-two">

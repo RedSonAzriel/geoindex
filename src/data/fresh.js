@@ -6,6 +6,7 @@ export const CHECKED = {
   projects: { what: "Project costs, output and start dates", date: "2026-12-28", days: 90, where: "OFS Metrics, Service Leads" },
   terms: { what: "Contract terms and government shares", date: "2026-12-28", days: 180, where: "OFS Metrics" },
   usgs: { what: "USGS resource figures", date: "2026-12-29", days: 120, where: "Dashboard, Library, Forecasts" },
+  published: { what: "Published figures for single fields and licences", date: "2026-12-30", days: 180, where: "Basin pages, Countries" },
   infra: { what: "Pipelines, ports, roads and their status", date: "2026-12-28", days: 180, where: "Basin Map, Development Readiness" },
   dams: { what: "Dams and hydropower", date: "2026-12-30", days: 365, where: "Basin Map, Flaring to Power" }
 };

@@ -8,12 +8,13 @@ import { EVENTS } from "./changes.js";
 import { readinessScore } from "./infrastructure.js";
 import { estOf, inCountry } from "./estimates.js";
 import { damFacts } from "./dams.js";
+import { publishedFor, line, KIND } from "./published.js";
 import { screen } from "./ventures.js";
 
 // topics: which kinds of fact this specialist reads, most useful first. tools: pages of this site to point to.
 export const AGENTS = [
-  { id: "ventures", name: "New ventures", does: "Compares basins, open rounds and what is already proved", topics: ["screen", "basin", "round", "project", "reach", "news"], tools: ["compare", "rounds", "fore"], ask: ["Where should a small company look first in Namibia?", "Which licensing rounds are open now?"] },
-  { id: "reservoir", name: "Reservoir", does: "Rocks, volumes and how fast wells decline", topics: ["basin", "project", "news"], tools: ["fore", "private"], ask: ["What is known about the Lamu Basin?", "How much gas may be left in the Rovuma Basin?"] },
+  { id: "ventures", name: "New ventures", does: "Compares basins, open rounds and what is already proved", topics: ["screen", "basin", "figure", "round", "project", "reach", "news"], tools: ["compare", "rounds", "fore"], ask: ["Where should a small company look first in Namibia?", "Which licensing rounds are open now?"] },
+  { id: "reservoir", name: "Reservoir", does: "Rocks, volumes and how fast wells decline", topics: ["basin", "figure", "project", "news"], tools: ["fore", "private"], ask: ["What is known about the Lamu Basin?", "How much gas may be left in the Rovuma Basin?"] },
   { id: "drilling", name: "Drilling", does: "Depths, wells planned and rigs", topics: ["basin", "lead", "news"], tools: ["tools", "lab", "leads"], ask: ["How many wells are still to drill at Tilenga?", "How deep are targets in the Orange Basin?"] },
   { id: "facilities", name: "Production and facilities", does: "Output, processing and equipment sizes", topics: ["project", "lead", "reach"], tools: ["tools", "private"], ask: ["What plant does South Lokichar phase 2 need?", "How do I choose a separator?"] },
   { id: "maintenance", name: "Maintenance", does: "Sensor faults, inspection and spare parts", topics: ["lead", "project"], tools: ["private"], ask: ["How do I tell a failed gauge from a real pressure drop?", "What should a pump inspection plan cover?"] },
@@ -48,6 +49,7 @@ export function factsFor(question, agentId, basins, extra = {}, now = Date.now()
   B.forEach((b) => {
     const oil = est(b, b.estimated_oil_mmbo, "million barrels of oil"), gas = est(b, b.estimated_gas_tcf, "trillion cubic feet of gas");
     add("basin", b.name + ", " + [b.country, ...(b.also || [])].join(", ") + ". " + b.type + " basin, " + b.status.toLowerCase() + " stage, about " + b.area_km2.toLocaleString("en-US") + " km². Target depths " + b.depth_m.map((d) => d.toLocaleString("en-US")).join(" to ") + " m. Rocks: " + b.formations.join(", ") + ". " + (oil || gas ? estOf(b).label + ", middle case and range: " + [oil, gas].filter(Boolean).join("; ") + "." : "No published volume range.") + " " + b.notes, b.source, b.source_url);
+    publishedFor(b.id).forEach((x) => add("figure", b.name + ", part of the basin only. " + line(x) + " " + KIND[x.kind].text + (x.note ? " " + x.note : ""), x.source, x.url));
     const r = readinessScore(b.lat, b.lng); add("reach", b.name + ": development readiness " + r.score + " of 100. Nearest from the middle of the basin, straight line: " + r.parts.map((p) => p.label.toLowerCase() + " " + p.name + " " + p.dist.toLocaleString("en-US") + " km").join("; ") + ".", "GeoIndex infrastructure layer, approximate positions", null);
   });
   const match = (x) => project.has(x.id) || basin.has(x.basin) || (!basin.size && land(x.country));

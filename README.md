@@ -15,6 +15,7 @@ Live at **[ulwazidata.com](https://ulwazidata.com)**
 - **Basin briefs:** a one-page summary of each basin at `/brief/<basin id>`, made to be saved as a PDF from the browser.
 - **Reports:** country and basin reports to save as a PDF, with your own logo.
 - **Country pages:** `/countries` and `/country/<name>`, built from the data files, with a sitemap at `/sitemap.xml` for search engines.
+- **Field and licence figures:** cited figures for part of a basin where no basin-wide range exists. See `docs/published-figures.md`.
 - **Compare:** two to four basins side by side.
 - **Service leads:** upcoming drilling and project work, and who already holds the contracts. Edit `src/data/leads.js`.
 - **Gas volume with depth, and value when prices move:** see `docs/gas-and-prices.md`.

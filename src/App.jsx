@@ -6,6 +6,7 @@ import Rounds, { RoundList } from "./components/Rounds";
 import { sortedRounds } from "./data/rounds";
 import CopyLink from "./components/CopyLink";
 import { readSet } from "./data/compare";
+import Published from "./components/Published";
 import { fromSlug, countryPath } from "./data/countries";
 import { readUrl, toUrl, briefPath, basinPath, FILTERED } from "./route";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -259,6 +260,7 @@ function Drawer({basin:b,onClose,sig,wl,onRounds,onCompare}) {
           <div style={{fontSize:11,color:"#94a3b8",lineHeight:1.5,marginBottom:14}}>{estOf(b).text}</div>
           <Bar label="Oil" p90={b.estimated_oil_mmbo.p90} p50={b.estimated_oil_mmbo.p50} p10={b.estimated_oil_mmbo.p10} unit="MMBO" accent="#fbbf24"/>
           <Bar label={b.est==="in_place"?"Gas in place":"Gas"} p90={b.estimated_gas_tcf.p90} p50={b.estimated_gas_tcf.p50} p10={b.estimated_gas_tcf.p10} unit="Tcf" accent="#60a5fa"/>
+          <Published id={b.id}/>
         </div>
         {rounds.length>0&&<div style={{...S.section,marginBottom:18,paddingBottom:6}}><div style={{...S.secTitle,marginBottom:4}}>Licensing in this region</div><RoundList rounds={rounds} onOpen={onRounds}/></div>}
         <SignalPanel basin={b} data={sig}/>
