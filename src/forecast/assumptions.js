@@ -39,6 +39,12 @@ export var PLAY_DEFAULTS = {
   }
 };
 
+// Where gas might lie, for the gas volume factor: the basin's own depth range, middle most likely. bg above is used only where no depth is known.
+export function gasDepth(basin) {
+  var d = basin.depth_m, lo = Math.max(300, d[0]), hi = Math.max(lo + 200, d[1]);
+  return { kind: "tri", min: lo, mode: Math.round((lo + hi) / 2), max: hi };
+}
+
 // "Rift / Passive Margin" basins use the rift defaults.
 export function defaultsFor(type) {
   if (PLAY_DEFAULTS[type]) return PLAY_DEFAULTS[type];

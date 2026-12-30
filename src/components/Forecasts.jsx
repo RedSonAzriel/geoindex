@@ -2,7 +2,8 @@ import React, { useState, useMemo } from "react";
 import { forecastBasin, matchRule } from "../forecast/match";
 import { estOf } from "../data/estimates";
 import { useIsMobile } from "../components/useIsMobile";
-import { defaultsFor, chanceFor, MODEL_NOTE } from "../forecast/assumptions";
+import { atDepth, bgTable, NORMAL } from "../forecast/gas";
+import { defaultsFor, chanceFor, gasDepth, MODEL_NOTE } from "../forecast/assumptions";
 
 var card = { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 10, padding: 16 };
 var lbl = { fontSize: 11, color: "#94a3b8", marginBottom: 4, display: "block" };
@@ -68,7 +69,7 @@ function Histogram(props) {
   var h = r.histogram;
   // A narrower drawing on phones keeps the axis text readable, with the P-labels staggered so they do not collide.
   var mobile = useIsMobile();
-  var W = mobile ? 340 : 640, H = 220, pad = mobile ? 12 : 28, step = mobile ? 11 : 0;
+  var W = mobile ? 340 : 640, H = 220, pad = mobile ? 12 : 28, step = 11;
   var max = Math.max.apply(null, h.counts);
   var bw = (W - pad * 2) / h.counts.length;
   var x = function (v) { return pad + ((v - h.min) / (h.max - h.min || 1)) * (W - pad * 2); };
@@ -84,7 +85,7 @@ function Histogram(props) {
         return (
           <g key={l[0]}>
             <line x1={x(l[1])} x2={x(l[1])} y1={14 + li * step} y2={H - 30} stroke={l[2]} strokeDasharray="4 3" />
-            <text x={x(l[1])} y={10 + li * step} fontSize="10" fill={l[2]} textAnchor={mobile && x(l[1]) < 40 ? "start" : mobile && x(l[1]) > W - 40 ? "end" : "middle"}>{l[0]} {fmt(l[1], r.unit)}</text>
+            <text x={x(l[1])} y={10 + li * step} fontSize="10" fill={l[2]} textAnchor={x(l[1]) < 40 ? "start" : x(l[1]) > W - 40 ? "end" : "middle"}>{l[0]} {fmt(l[1], r.unit)}</text>
           </g>
         );
       })}
@@ -122,6 +123,9 @@ export default function Forecasts(props) {
   var _e = useState(0.4), rho = _e[0], setRho = _e[1];
   var _f = useState(12345), seed = _f[0], setSeed = _f[1];
 
+  var _g = useState(NORMAL.heat), heat = _g[0], setHeat = _g[1];
+  var _h = useState(NORMAL.grad), grad = _h[0], setGrad = _h[1];
+
   var basin = basins.filter(function (b) { return b.id === id; })[0] || basins[0];
   var d = basin ? defaultsFor(basin.type) : null;
 
@@ -131,27 +135,30 @@ export default function Forecasts(props) {
       area_fraction: d.area_fraction, net_pay_m: d.net_pay_m, porosity: d.porosity, water_sat: d.water_sat,
       recovery: fluid === "gas" ? d.recovery_gas : d.recovery_oil, fvf: fluid === "gas" ? d.bg : d.bo
     };
+    if (fluid === "gas") base.depth_m = gasDepth(basin);
     return Object.assign({}, base, over || {});
-  }, [d, fluid, over]);
+  }, [d, fluid, over, basin]);
+  var gas = fluid === "gas" && inputs && inputs.depth_m && inputs.depth_m.min < inputs.depth_m.max ? { heat: heat, grad: grad } : null;
 
   var lib = basin ? (fluid === "gas" ? basin.estimated_gas_tcf : basin.estimated_oil_mmbo) : null;
   var chance = basin ? chanceFor(basin.status) : null;
 
   var run = useMemo(function () {
     if (!basin || !inputs) return null;
-    var params = { fluid: fluid, basin_area_km2: basin.area_km2, inputs: inputs, chance: chance, trials: 10000, seed: seed, correlation: rho };
+    var used = gas ? Object.assign({}, inputs, { bgAt: bgTable(inputs.depth_m.min, inputs.depth_m.max, gas) }) : inputs;
+    var params = { fluid: fluid, basin_area_km2: basin.area_km2, inputs: used, chance: chance, trials: 10000, seed: seed, correlation: rho };
     return forecastBasin(params, basin.est, lib, calibrate);
-  }, [basin, inputs, fluid, chance, rho, seed, calibrate, lib]);
+  }, [basin, inputs, fluid, chance, rho, seed, calibrate, lib, heat, grad]);
 
   if (!basin) return <div style={card}>No basins loaded.</div>;
 
   // Say so when inputs cannot be right, instead of quietly charting them.
   var bad = [];
-  [["area_fraction", "Area fraction", 1], ["net_pay_m", "Net pay", Infinity], ["porosity", "Porosity", 1], ["water_sat", "Water saturation", 1], ["recovery", "Recovery factor", 1]].forEach(function (d3) {
+  [["area_fraction", "Area fraction", 1], ["net_pay_m", "Net pay", Infinity], ["porosity", "Porosity", 1], ["water_sat", "Water saturation", 1], ["recovery", "Recovery factor", 1]].concat(fluid === "gas" ? [["depth_m", "Reservoir depth", 10000]] : []).forEach(function (d3) {
     var v = inputs[d3[0]];
     if (v.kind === "logn") { if (!(v.p90 > 0 && v.p90 < v.p10)) bad.push(d3[1] + ": the P90 low must be above 0 and below the P10 high."); }
     else if (!(v.min <= v.mode && v.mode <= v.max && v.min < v.max)) bad.push(d3[1] + ": needs min \u2264 mode \u2264 max.");
-    else if (v.max > d3[2]) bad.push(d3[1] + ": cannot be above " + (d3[0] === "area_fraction" ? "100%." : "1."));
+    else if (v.max > d3[2]) bad.push(d3[1] + ": cannot be above " + (d3[0] === "area_fraction" ? "100%." : d3[0] === "depth_m" ? "10,000 m." : "1."));
   });
 
   function setInput(k, v) { var o = Object.assign({}, over || {}); o[k] = v; setOver(o); }
@@ -197,8 +204,17 @@ export default function Forecasts(props) {
           <TriRow label="Water saturation" spec={inputs.water_sat} onChange={function (v) { setInput("water_sat", v); }} />
           <TriRow label="Recovery factor" spec={inputs.recovery} onChange={function (v) { setInput("recovery", v); }} />
 
-          <span style={lbl}>{fluid === "gas" ? "Bg (rm³/sm³)" : "Bo (rb/stb)"}</span>
+          {fluid === "gas" ? <>
+            <TriRow label="Reservoir depth (m)" spec={inputs.depth_m} onChange={function (v) { setInput("depth_m", v); }} />
+            <span style={lbl}>Warming with depth: {heat} °C per km</span>
+            <input aria-label="Warming with depth" type="range" min="15" max="60" step="1" value={heat} onChange={function (e) { setHeat(+e.target.value); }} style={{ width: "100%", marginBottom: 8 }} />
+            <span style={lbl}>Pressure gradient: {grad.toFixed(3)} psi per foot{grad > 0.5 ? " (overpressured)" : ""}</span>
+            <input aria-label="Pressure gradient" type="range" min="0.4" max="0.9" step="0.005" value={grad} onChange={function (e) { setGrad(+e.target.value); }} style={{ width: "100%", marginBottom: 8 }} />
+            <div style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.5, marginBottom: 10 }}>{(function () { var g = atDepth(inputs.depth_m.mode, { heat: heat, grad: grad }); return g.bg ? "At " + inputs.depth_m.mode.toLocaleString("en-US") + " m: " + Math.round(g.psia).toLocaleString("en-US") + " psi, " + Math.round((g.tempF - 32) / 1.8) + " °C, and gas takes up 1/" + Math.round(1 / g.bg) + " of its surface volume." : "The gas equation does not reach these conditions."; })()}</div>
+          </> : <>
+          <span style={lbl}>Bo (rb/stb)</span>
           <input style={Object.assign({}, inp, { marginBottom: 10 })} type="number" step="any" value={inputs.fvf} onChange={function (e) { var n = parseFloat(e.target.value); if (n > 0) setInput("fvf", n); }} />
+          </>}
 
           <span style={lbl}>Reservoir-quality correlation: {rho.toFixed(2)}</span>
           <input type="range" min="0" max="0.8" step="0.05" value={rho} onChange={function (e) { setRho(parseFloat(e.target.value)); }} style={{ width: "100%", marginBottom: 10 }} />
@@ -210,7 +226,7 @@ export default function Forecasts(props) {
           {run.matched ? <div style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.5, marginBottom: 10 }}>While matched, changing the inputs changes the spread, not the middle case.</div> : null}
 
           <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={function () { setOver(null); setCalibrate(null); setRho(0.4); }} style={{ flex: 1, padding: "6px 0", borderRadius: 6, border: "1px solid #1a2338", background: "#080e1a", color: "#94a3b8", cursor: "pointer", fontSize: 12 }}>Reset inputs</button>
+            <button onClick={function () { setOver(null); setCalibrate(null); setRho(0.4); setHeat(NORMAL.heat); setGrad(NORMAL.grad); }} style={{ flex: 1, padding: "6px 0", borderRadius: 6, border: "1px solid #1a2338", background: "#080e1a", color: "#94a3b8", cursor: "pointer", fontSize: 12 }}>Reset inputs</button>
             <button onClick={function () { setSeed(Math.floor(Math.random() * 1e6)); }} style={{ flex: 1, padding: "6px 0", borderRadius: 6, border: "1px solid #1a2338", background: "#080e1a", color: "#94a3b8", cursor: "pointer", fontSize: 12 }}>New random seed</button>
           </div>
         </div>
@@ -234,6 +250,7 @@ export default function Forecasts(props) {
           <div style={Object.assign({}, card, { marginBottom: 14 })}>
             <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 8 }}>Simulated recoverable {fluid} · {run.trials.toLocaleString()} trials</div>
             <Histogram result={run} />
+            <div style={{ fontSize: 11, color: "#94a3b8" }}>The chart leaves out the largest 5% of trials, which run on to {fmt(run.largest, run.unit)} {run.unit}.</div>
           </div>
 
           <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>

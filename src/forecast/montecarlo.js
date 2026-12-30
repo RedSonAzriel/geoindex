@@ -5,6 +5,8 @@
 // where A is the prospective closure area (basin area times an uncertain area fraction), h is net pay,
 // phi is porosity, Sw is water saturation, Bo and Bg are formation volume factors, RF is the recovery factor.
 //
+// Gas: Bg can be a fixed number (inputs.fvf) or follow reservoir depth (inputs.depth_m, with inputs.bgAt from gas.js).
+//
 // Porosity, water saturation and recovery factor share one latent "reservoir quality" variable, so good
 // reservoirs tend to be good on all three (correlation set by `correlation`). The run is seeded, so the same
 // inputs always give the same answer.
@@ -127,6 +129,7 @@ export function simulate(params) {
   var inp = params.inputs;
 
   var out = new Array(trials);
+  var deep = inp.depth_m && inp.bgAt ? [] : null;
   var cols = { area_fraction: [], net_pay_m: [], porosity: [], water_sat: [], recovery: [] };
 
   for (var i = 0; i < trials; i++) {
@@ -136,7 +139,9 @@ export function simulate(params) {
     var phi = draw(inp.porosity, normCdf(sr * zq + se * normalSample(rng)), 0);
     var sw = draw(inp.water_sat, normCdf(-sr * zq + se * normalSample(rng)), 0);
     var rf = draw(inp.recovery, normCdf(sr * zq + se * normalSample(rng)), 0);
-    out[i] = volumetric(params.fluid, params.basin_area_km2 * area, h, phi, sw, inp.fvf, rf);
+    var fvf = inp.fvf;
+    if (deep) { var dm = draw(inp.depth_m, rng(), 0); deep.push(dm); fvf = inp.bgAt(dm); }
+    out[i] = volumetric(params.fluid, params.basin_area_km2 * area, h, phi, sw, fvf, rf);
     cols.area_fraction.push(area); cols.net_pay_m.push(h); cols.porosity.push(phi); cols.water_sat.push(sw); cols.recovery.push(rf);
   }
 
@@ -148,7 +153,7 @@ export function simulate(params) {
     { key: "porosity", label: "Porosity", r: corr(cols.porosity, logOut) },
     { key: "water_sat", label: "Water saturation", r: corr(cols.water_sat, logOut) },
     { key: "recovery", label: "Recovery factor", r: corr(cols.recovery, logOut) }
-  ].sort(function (a, b) { return Math.abs(b.r) - Math.abs(a.r); });
+  ].concat(deep ? [{ key: "depth_m", label: "Reservoir depth", r: corr(deep, logOut) }] : []).sort(function (a, b) { return Math.abs(b.r) - Math.abs(a.r); });
 
   var sorted = out.slice().sort(function (a, b) { return a - b; });
   var ch = params.chance || { source: 1, reservoir: 1, trap: 1, seal: 1 };
@@ -165,7 +170,8 @@ export function simulate(params) {
     mean: m,
     cos: cos,
     risked_mean: m * cos,
-    histogram: histogram(sorted, 40),
+    histogram: histogram(sorted.slice(0, Math.max(2, Math.ceil(sorted.length * 0.95))), 40), // the longest 5% would squash the rest into one bar
+    largest: sorted[sorted.length - 1],
     sensitivity: sens,
     median_area_fraction: cols.area_fraction.slice().sort(function (a, b) { return a - b; })[Math.floor(trials / 2)]
   };
