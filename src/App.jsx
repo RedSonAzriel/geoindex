@@ -75,7 +75,7 @@ const PAGE_META = {
   leads:{title:"Service Leads",crumb:"Upcoming work, contracts awarded and what may still be open"},
   flares:{title:"Flaring to Power",crumb:"Gas burned on land, and the power lines and towns nearby"},
   reports:{title:"Reports",crumb:"Country and basin reports to save as PDF"},
-  private:{title:"Private Data",crumb:"Your own well logs, kept private"},
+  private:{title:"Private Data",crumb:"Your own well data, kept private"},
   sources:{title:"Data & Sources",crumb:"Provenance and limits \u00B7 every dataset in GeoIndex"},
   fore:{title:"Forecasts",crumb:"Monte Carlo volumetrics"},
   lab:{title:"Lab",crumb:"Work in progress"}

@@ -23,6 +23,9 @@ export const EVENTS = [
 ];
 
 export const DATA = [
+  { date: "2026-12-30", kind: "data", title: "Forecast a well, and measure a hole", text: "The Private Data page now fits a decline curve to a well's monthly production and tests itself on the latest months. Logs with a caliper curve also show hole and cement volume." },
+  { date: "2026-12-30", kind: "data", title: "Gas forecasts follow depth", text: "Gas volumes now depend on the depth of the reservoir, not on one fixed number for each basin type. Unmatched gas forecasts have changed." },
+  { date: "2026-12-30", kind: "data", title: "Project values when prices move", text: "Each project now shows a low, middle and high value to its companies over 600 price paths, based on yearly prices since 1986." },
   { date: "2026-12-30", kind: "data", title: "Look at your own well logs", text: "The new Private Data page draws LAS files inside your browser. They are never uploaded." },
   { date: "2026-12-30", kind: "data", title: "Compare basins", text: "Two to four basins side by side: resources, infrastructure, licensing, projects and contract terms." },
   { date: "2026-12-30", kind: "data", title: "Alerts", text: "Follow countries and basins, then add their licensing deadlines to your calendar or take updates in a news reader." },
