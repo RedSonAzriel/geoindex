@@ -10,9 +10,9 @@ var SMALL = { background: "#131c30", border: "1px solid #1e293b", color: "#cbd5e
 export function CitySelect(props) {
   var groups = Array.from(new Set(CITIES.map(function (c) { return c.group; })));
   return (
-    <select aria-label="Go to a city" value={props.value || ""} onChange={function (e) { if (e.target.value) props.onChange(e.target.value); }}
+    <select aria-label="Go to a city or energy site" value={props.value || ""} onChange={function (e) { if (e.target.value) props.onChange(e.target.value); }}
       style={{ background: "#0f172a", color: props.value ? "#34d399" : "#94a3b8", border: "1px solid #1e293b", borderRadius: 8, height: 30, maxWidth: 170, padding: "0 8px", fontSize: 11, fontFamily: "inherit", cursor: "pointer" }}>
-      <option value="">Go to a city</option>
+      <option value="">Go to a place</option>
       {groups.map(function (n) {
         return <optgroup key={n} label={n}>{CITIES.filter(function (c) { return c.group === n; }).map(function (c) { return <option key={c.id} value={c.id}>{c.group === c.country ? c.name : c.name + ", " + c.country}</option>; })}</optgroup>;
       })}
@@ -64,8 +64,9 @@ export default function CityCard(props) {
       {open && <div>
         <div style={{ color: "#cbd5e1" }}>{air}</div>
         <div style={{ borderTop: "1px solid #1a2338", margin: "8px 0", paddingTop: 8 }}>
-          <div>{c.area}, {c.country}</div>
-          <div>{c.pop ? "Population " + (c.about ? "about " : "") + num(c.pop) + (c.of ? " in " + c.of : "") + " (" + c.census + " census" + (c.note ? ", " + c.note : "") + ")" : "Not listed separately in the " + c.census + " census"}</div>
+          <div>{c.what ? c.what + ", " + c.country : c.area + ", " + c.country}</div>
+          {c.what && <div>{c.text} <a href={c.url} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{c.source}</a>, {c.asOf}.</div>}
+          {!c.what && <div>{c.pop ? "Population " + (c.about ? "about " : "") + num(c.pop) + (c.of ? " in " + c.of : "") + " (" + c.census + " census" + (c.note ? ", " + c.note : "") + ")" : "Not listed separately in the " + c.census + " census"}</div>}
         </div>
         <div style={{ borderTop: "1px solid #1a2338", margin: "8px 0", paddingTop: 8 }}>
           {e.basin && <div>Nearest basin: <button style={LINK} onClick={function () { props.onBasin(e.basin.basin); }}>{e.basin.basin.name}</button>, centre {km(e.basin)}</div>}
@@ -73,12 +74,12 @@ export default function CityCard(props) {
           <div>Nearest pipeline: {named(e.pipeline)}, {km(e.pipeline)}</div>
         </div>
         <div style={{ color: "#94a3b8", fontSize: 10.5, lineHeight: 1.45 }}>
-          Real: streets, building outlines, ground, weather, aircraft and the sun. Estimated: heights where none is recorded, which is most buildings. Drawn for effect: the cars. Weather: MET Norway. Aircraft: adsb.lol (ODbL), shown on the ground below them.
+          Real: streets, building outlines, ground, pipelines, tanks, weather, aircraft and the sun, as far as volunteers have mapped them. Estimated: heights where none is recorded, which is most buildings. Drawn for effect: the cars. Weather: MET Norway. Aircraft: adsb.lol (ODbL), shown on the ground below them.
         </div>
       </div>}
       <div style={{ display: "flex", gap: 6, marginTop: 9 }}>
-        <button style={SMALL} aria-label={"Previous city: " + step(c.id, -1).name} onClick={function () { props.onCity(step(c.id, -1).id); }}>{"‹"}</button>
-        <button style={SMALL} aria-label={"Next city: " + step(c.id, 1).name} onClick={function () { props.onCity(step(c.id, 1).id); }}>{"›"}</button>
+        <button style={SMALL} aria-label={"Previous: " + step(c.id, -1).name} onClick={function () { props.onCity(step(c.id, -1).id); }}>{"‹"}</button>
+        <button style={SMALL} aria-label={"Next: " + step(c.id, 1).name} onClick={function () { props.onCity(step(c.id, 1).id); }}>{"›"}</button>
         <button style={Object.assign({}, SMALL, { flex: 1 })} aria-expanded={open} onClick={function () { setOpen(!open); }}>{open ? "Less" : "More"}</button>
       </div>
     </div>

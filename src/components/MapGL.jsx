@@ -8,6 +8,7 @@ import { estOf, num } from "../data/estimates";
 import { STATUS_CLR, STATUS_TEXT } from "../data/status";
 import { CITIES, cityById, cityNear } from "../data/cities";
 import { addCityLayers, daylight, showCity, startCars, FADE, TILT_IN, TILT_OUT } from "../cityLayers";
+import { addEnergyLayers, describe, showEnergy, showFarPipes, PIPE } from "../energyLayers";
 import CityCard, { CitySelect, LIGHTS, useLive } from "./CityCard";
 
 // MapLibre 6 loads its worker from a separate file; point it at the bundled copy so GeoJSON layers work in dev and production.
@@ -326,6 +327,18 @@ export default function MapPanel(props) {
           if (list[i].id === f.properties.id) { onSelRef.current(list[i]); return; }
         }
       });
+      addEnergyLayers(map);
+      var energyTip = new maplibregl.Popup({ closeButton: false, closeOnClick: true, className: "geo-popup", offset: 8, maxWidth: "260px" });
+      var E_CLICK = ["e-tank", "e-well", "e-pipe-over", "e-pipe-under", "e-name", "e-site"];
+      map.on("click", function (e) {
+        if (map.getZoom() < 9) return;
+        // A few pixels of slack, because a pipeline is thinner than a fingertip.
+        var p = e.point, hits = map.queryRenderedFeatures([[p.x - 5, p.y - 5], [p.x + 5, p.y + 5]], { layers: E_CLICK });
+        if (!hits.length) return;
+        hits.sort(function (a, b) { return E_CLICK.indexOf(a.layer.id) - E_CLICK.indexOf(b.layer.id); });
+        var d = describe(hits[0].sourceLayer, hits[0].properties);
+        energyTip.setLngLat(e.lngLat).setDOMContent(popupNode(d[0], d[1].concat("Mapped by OpenStreetMap volunteers").map(function (t) { return [t, "#94a3b8"]; }))).addTo(map);
+      });
       setReady(true);
       spin();
     });
@@ -388,6 +401,7 @@ export default function MapPanel(props) {
     var map = mapRef.current;
     if (!ready || !map) return;
     showCity(map, modelOn);
+    showEnergy(map, modelOn);
     map.fire("moveend");
   }, [ready, modelOn]);
 
@@ -419,6 +433,11 @@ export default function MapPanel(props) {
       return { type: "Feature", geometry: { type: "Point", coordinates: [a.lng, a.lat] }, properties: { track: a.track || 0, label: [a.flight || a.type, a.ft === 0 ? "on the ground" : a.ft ? num(a.ft) + " ft" : ""].filter(Boolean).join(" · ") } };
     }) });
   }, [ready, planes]);
+
+  useEffect(function () {
+    var map = mapRef.current;
+    if (ready && map) showFarPipes(map, infraLayer === "pipelines" || infraLayer === "all");
+  }, [ready, infraLayer]);
 
   // Infrastructure overlay.
   useEffect(function () {
@@ -534,7 +553,13 @@ export default function MapPanel(props) {
           );
         })}
       </div>
-      {showProv && <div style={{ padding: "0 18px 10px", fontSize: 10, color: "#94a3b8", lineHeight: 1.5 }}>Outlines are USGS geologic provinces, not exact basin limits. Dots mark approximate basin centres.</div>}
+      {band > 0 && <div style={{ display: "flex", gap: 14, padding: "0 18px 10px", flexWrap: "wrap", fontSize: 11, color: "#94a3b8" }}>
+        {[["Oil pipeline", PIPE.oil], ["Gas pipeline", PIPE.gas], ["Fuel pipeline", PIPE.fuel], ["Pipeline, contents unknown", PIPE.other]].map(function (x) {
+          return <span key={x[0]} style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 16, height: 3, borderRadius: 2, background: x[1] }} />{x[0]}</span>;
+        })}
+        <span>Dashed: underground. White drums: storage tanks. Tap one for details. Mapped by volunteers, so gaps are likely.</span>
+      </div>}
+      {showProv && !band && <div style={{ padding: "0 18px 10px", fontSize: 10, color: "#94a3b8", lineHeight: 1.5 }}>Outlines are USGS geologic provinces, not exact basin limits. Dots mark approximate basin centres.</div>}
       <InfraLegend activeLayer={infraLayer} />
     </div>
   );

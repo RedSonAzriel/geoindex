@@ -70,6 +70,8 @@ heroku open
 
 ## Data Sources
 
+- **Oil and gas sites on the 3D map:** OpenStreetMap through Overture Maps (ODbL). Rebuild with `python3 tools/energy/build.py`, which writes `public/energy.pmtiles`. Volunteers map it, so gaps are normal.
+
 | Source | Coverage |
 |--------|----------|
 | USGS World Energy Assessments | Basin-level resource estimates (P90/P50/P10) |

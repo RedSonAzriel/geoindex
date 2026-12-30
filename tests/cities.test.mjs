@@ -1,16 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { CITIES, HUBS, cityById, cityNear, step, energyLinks } from "../src/data/cities.js";
+import { CITIES, HUBS, SITES, cityById, cityNear, step, energyLinks } from "../src/data/cities.js";
 import { BASINS } from "../src/data/basins.js";
 import { readUrl, toUrl } from "../src/route.js";
+import { describe } from "../src/energyLayers.js";
 import { along } from "../src/traffic.js";
 import { sun } from "../src/sun.js";
 const live = createRequire(import.meta.url)("../server/live.js");
 const read = (u) => readUrl(new URL(u, "https://x.test"));
 
 test("Kenya's cities are unique, inside Kenya, and found from a nearby point", () => {
-  for (const c of HUBS) assert.equal(cityNear(c.lat, c.lng).id, c.id);
+  for (const c of HUBS.concat(SITES)) assert.equal(cityNear(c.lat, c.lng).id, c.id);
   assert.equal(new Set(CITIES.map((c) => c.id)).size, CITIES.length);
   for (const c of CITIES.filter((x) => x.country === "Kenya")) {
     assert.ok(c.lat > -4.8 && c.lat < 5.1 && c.lng > 33.9 && c.lng < 42, c.name);
@@ -55,7 +56,7 @@ test("the sun is up in Nairobi at noon local time and down at midnight", () => {
 });
 
 test("every city has what its card needs, and hubs sit beside their own port", () => {
-  for (const c of CITIES) { assert.ok(c.country && c.area && c.group && c.census, c.id); new Date().toLocaleTimeString("en-GB", { timeZone: c.zone }); }
+  for (const c of CITIES) { assert.ok(c.country && c.group && (c.what ? c.text && c.source && /^https:/.test(c.url) && /^20\d\d-\d\d$/.test(c.asOf) : c.area && c.census), c.id); new Date().toLocaleTimeString("en-GB", { timeZone: c.zone }); }
   for (const [id, port] of [["lagos", "Lagos (Apapa and Lekki)"], ["port_harcourt", "Onne"], ["luanda", "Luanda"], ["maputo", "Maputo"], ["dar_es_salaam", "Dar es Salaam"], ["tripoli", "Tripoli"], ["algiers", "Algiers"], ["abidjan", "Abidjan"], ["takoradi", "Takoradi"], ["malabo", "Malabo (Punta Europa LNG)"], ["libreville", "Libreville (Owendo)"], ["port_gentil", "Port-Gentil"], ["pointe_noire", "Pointe-Noire"], ["walvis_bay", "Walvis Bay"], ["cape_town", "Cape Town"]]) {
     const p = energyLinks(cityById(id), BASINS).port; assert.equal(p.name, port); assert.ok(p.dist < 25, id);
   }
@@ -66,4 +67,11 @@ test("cars keep to the side the country drives on", () => {
   assert.ok(along(road, 100, false, true)[0] < 0);
   assert.ok(along(road, 100, false, false)[0] > 0);
   assert.ok(along(road, 100, true, true)[0] > 0);
+});
+
+test("a click on the energy layers is described in words, with estimates marked", () => {
+  assert.deepEqual(describe("tanks", { h: 14.6, s: "oil", e: 1 }), ["Oil or fuel storage tank", ["About 15 m tall, estimated from its width"]]);
+  assert.deepEqual(describe("pipes", { s: "gas", u: 1, n: "WAGP" }), ["WAGP", ["Gas pipeline", "Underground, or not recorded"]]);
+  assert.equal(describe("pipes", { s: "other", u: 0 })[0], "Pipeline, contents not recorded");
+  assert.deepEqual(describe("sites", { k: "lng" }), ["LNG plant", []]);
 });
