@@ -3,6 +3,7 @@ import { useBasins } from "../data/useBasins";
 import { cases, num } from "../data/estimates";
 import { STATUS, fmtDay } from "../data/rounds";
 import { LEADS_CHECKED, STAGE, startText, wellsText } from "../data/leads";
+import { flareSummary } from "../data/flares";
 import { PROJECTS_CHECKED } from "../data/projects";
 import { buildReport, readReport, reportPath } from "../data/report";
 import { useFieldSignals } from "./Signals";
@@ -29,6 +30,9 @@ export default function Report() {
   var day = todayIso();
   var st = useState(saved), own = st[0];
   var ps = useState(true), pages = ps[0];
+  var fs = useState(null);
+  useEffect(function () { if (!what.country) return undefined; var dead = false; fetch("/flares.json").then(function (x) { return x.json(); }).then(function (j) { if (!dead) fs[1](flareSummary(j.sites, what.country)); }).catch(function () {}); return function () { dead = true; }; }, []);
+  var fl = fs[0];
   function set(k, v) { var o = Object.assign({}, own); o[k] = v; st[1](o); try { window.localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* logo too big or storage off: it still prints */ } }
   function logo(e) {
     var f = e.target.files[0];
@@ -111,6 +115,16 @@ export default function Report() {
             <tbody>{r.leads.map(function (l) { return <tr key={l.id}><th scope="row">{l.name}</th><td>{l.operator}</td><td>{STAGE[l.stage].label}</td><td>{startText(l.start)}</td><td>{wellsText(l)}</td><td>{l.won.length ? l.won.map(function (w) { return w[0] + " (" + w[1] + ")"; }).join("; ") : "None found"}</td></tr>; })}</tbody>
           </table>
           <p className="b-dim">Checked {fmtDay(LEADS_CHECKED)} from public announcements, so some awards may be missing. Sources are listed at {window.location.host}/leads.</p>
+        </section>}
+
+        {fl && fl.count > 0 && <section className="b-long">
+          <h2>Gas flaring on land</h2>
+          <p>NASA satellites saw {fl.count} {fl.count === 1 ? "flare" : "flares"} beside mapped oil and gas sites in 2025. {fl.nearLine} {fl.nearLine === 1 ? "is" : "are"} within 10 km of a power line. Offshore flares are not included{fl.cloudy ? ", and cloud hides many nights here" : ""}. The strongest:</p>
+          <table className="b-list">
+            <thead><tr><th>Position</th><th>Average heat (MW)</th><th>Nights seen</th><th>Power line</th><th>Nearest town of 50,000+</th></tr></thead>
+            <tbody>{fl.top.map(function (s) { return <tr key={s.id}><th scope="row">{s.lat.toFixed(2)}, {s.lng.toFixed(2)}{s.name ? " (" + s.name + ")" : ""}</th><td>{s.mw25}</td><td>{s.n25}</td><td>{s.line < 1 ? "Under 1 km" : Math.round(s.line) + " km"}</td><td>{s.town}, {s.townKm} km</td></tr>; })}</tbody>
+          </table>
+          <p className="b-dim">Heat is not a gas volume. Sources: NASA FIRMS; OpenStreetMap contributors through Overture Maps; GeoNames.</p>
         </section>}
 
         {r.terms.length > 0 && <section className="b-long">

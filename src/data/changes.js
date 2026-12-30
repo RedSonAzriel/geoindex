@@ -22,6 +22,7 @@ export const EVENTS = [
 ];
 
 export const DATA = [
+  { date: "2026-12-30", kind: "data", title: "Flaring to power", text: "A new page maps gas flares on land from NASA satellite data, with the distance to the nearest power line and town, and a calculator for the electricity a known gas rate could make." },
   { date: "2026-12-30", kind: "data", title: "Service leads", text: "A new page lists 18 pieces of upcoming work in nine countries: wells planned, who already holds the contracts, and what we found no award for." },
   { date: "2026-12-30", kind: "data", title: "Printable reports", text: "The new Reports page builds a country or basin report to save as a PDF, with your own logo and client name. It uses published figures only." },
   { date: "2026-12-30", kind: "data", title: "Resource forecast corrected", text: "The forecast now starts from the published recoverable figure where there is one. Before, its built-in inputs gave more than five times the USGS mid case for oil in 15 of 38 basins. It no longer applies a chance of success on top of figures that already include it, and it warns when its inputs disagree badly with the published figure." },
