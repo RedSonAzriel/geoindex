@@ -5,7 +5,8 @@
 // services: which kinds of company this matters to, from SERVICES.
 import { LOKICHAR } from "./lokicharPlan.js";
 
-export const LEADS_CHECKED = "2026-12-30";
+import { CHECKED } from "./fresh.js";
+export const LEADS_CHECKED = CHECKED.leads.date;
 export const SERVICES = {
   drilling: "Rigs and drilling", wells: "Well services", subsea: "Subsea and pipelines", marine: "Vessels, ports and logistics", build: "Plant and construction", survey: "Seismic surveys"
 };

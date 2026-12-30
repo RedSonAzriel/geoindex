@@ -1,0 +1,98 @@
+{
+ "wells_trained": 98,
+ "wells_tested": 20,
+ "points_tested": 259183,
+ "accuracy": 0.748,
+ "macro_f1": 0.5509,
+ "all_shale": 0.6011,
+ "worst_well": 0.549,
+ "best_well": 0.919,
+ "classes": [
+  "Shale",
+  "Sandstone",
+  "Shaly sandstone",
+  "Limestone, chalk or dolomite",
+  "Marl",
+  "Salt or anhydrite",
+  "Coal",
+  "Volcanic ash (tuff)"
+ ],
+ "found": [
+  0.893,
+  0.705,
+  0.329,
+  0.528,
+  0.132,
+  0.955,
+  0.43,
+  0.222
+ ],
+ "right": [
+  0.844,
+  0.702,
+  0.386,
+  0.697,
+  0.126,
+  0.986,
+  0.699,
+  0.278
+ ],
+ "share": [
+  0.6011,
+  0.147,
+  0.1151,
+  0.0672,
+  0.0297,
+  0.0279,
+  0.0036,
+  0.0084
+ ],
+ "sure": [
+  {
+   "at": 0.4,
+   "share": 0.898,
+   "accuracy": 0.796
+  },
+  {
+   "at": 0.5,
+   "share": 0.749,
+   "accuracy": 0.854
+  },
+  {
+   "at": 0.6,
+   "share": 0.619,
+   "accuracy": 0.894
+  },
+  {
+   "at": 0.7,
+   "share": 0.485,
+   "accuracy": 0.92
+  },
+  {
+   "at": 0.8,
+   "share": 0.344,
+   "accuracy": 0.93
+  }
+ ],
+ "importance": {
+  "GR": 0.149,
+  "RHOB": 0.069,
+  "NPHI": 0.043,
+  "DTC": 0.066,
+  "RDEP": 0.084,
+  "PEF": 0.036,
+  "GR 2 m": 0.14,
+  "RHOB 2 m": 0.076,
+  "NPHI 2 m": 0.061,
+  "DTC 2 m": 0.078,
+  "GR in its own well": 0.167,
+  "GR up and down 2 m": 0.033
+ },
+ "without": {
+  "density": 0.7434,
+  "neutron": 0.7185,
+  "sonic": 0.7531,
+  "resistivity": 0.7321,
+  "photoelectric": 0.7388
+ }
+}

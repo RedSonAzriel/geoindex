@@ -22,7 +22,7 @@ function leftOver(pts) {
 }
 
 // The last stretch in which the well behaved in one way. q[k] is the rate in month k; 0 is shut in and null is no data.
-export function lastPeriod(q) {
+export function lastPeriod(q, perCut = 30) {
   let from = 0, run = 0;
   q.forEach((v, k) => { if (v > 0) run = 0; else if (++run >= 3) from = k + 1; });
   const all = q.map((v, k) => [k, v]).filter(([k, v]) => k >= from && v > 0).map(([k, v]) => [k, Math.log(v)]), spikes = [];
@@ -34,7 +34,7 @@ export function lastPeriod(q) {
   });
   const n = pts.length; if (n < 4) return { pts, spikes };
   const bends = []; for (let i = 2; i < n; i++) bends.push(Math.abs(pts[i][1] - 2 * pts[i - 1][1] + pts[i - 2][1]));
-  const s = Math.max(0.05, 1.4826 * median(bends) / Math.sqrt(6)), price = 12 * Math.log(n), cost = [0], cut = [0];
+  const s = Math.max(0.05, 1.4826 * median(bends) / Math.sqrt(6)), price = perCut * Math.log(n), cost = [0], cut = [0];
   for (let j = 1; j <= n; j++) {
     cost[j] = Infinity;
     for (let i = 0; i <= j - 4; i++) if (isFinite(cost[i])) { const c = cost[i] + leftOver(pts.slice(i, j)) / (s * s) + price; if (c < cost[j]) { cost[j] = c; cut[j] = i; } }
@@ -49,26 +49,26 @@ export function lastPeriod(q) {
 // pts: [months since the start, log rate]. Fits log rate, so a high early month does not outweigh the rest.
 export function fit(pts, fixedB = null) {
   const at = (D, b) => {
-    const r = pts.map(([t, y]) => y - Math.log(rate(1, D, b, t))); let a = median(r);
-    for (let i = 0; i < 20; i++) { let sw = 0, s = 0; for (const v of r) { const e = Math.abs(v - a), w = e <= 0.15 ? 1 : 0.15 / e; sw += w; s += w * v; } a = s / sw; }
+    const r = pts.map(([t, y]) => y + (b < 1e-6 ? D * t : Math.log1p(b * D * t) / b)); let a = median(r);
+    for (let i = 0; i < 6; i++) { let sw = 0, s = 0; for (const v of r) { const e = Math.abs(v - a), w = e <= 0.15 ? 1 : 0.15 / e; sw += w; s += w * v; } a = s / sw; }
     return [r.reduce((s, v) => { const e = Math.abs(v - a); return s + (e <= 0.15 ? e * e / 2 : 0.15 * (e - 0.075)); }, 0), a];
   };
   const L = Math.log(1e-4), H = Math.log(0.5), N = 60;
   const forB = (b) => {
     let best = [Infinity, L]; for (let i = 0; i <= N; i++) { const l = L + (H - L) * i / N, c = at(Math.exp(l), b)[0]; if (c < best[0]) best = [c, l]; }
-    const D = Math.exp(golden((l) => at(Math.exp(l), b)[0], Math.max(L, best[1] - (H - L) / N), Math.min(H, best[1] + (H - L) / N), 40)), [c, a] = at(D, b);
+    const D = Math.exp(golden((l) => at(Math.exp(l), b)[0], Math.max(L, best[1] - (H - L) / N), Math.min(H, best[1] + (H - L) / N), 18)), [c, a] = at(D, b);
     return { c, D, b, qi: Math.exp(a) };
   };
   if (fixedB !== null) return forB(fixedB);
   let best = null; for (let i = 0; i <= 20; i++) { const r = forB(i / 20); if (!best || r.c < best.c) best = r; }
-  const r = forB(golden((b) => forB(b).c, Math.max(0, best.b - 0.05), Math.min(1, best.b + 0.05), 24)); return r.c < best.c ? r : best;
+  const r = forB(golden((b) => forB(b).c, Math.max(0, best.b - 0.05), Math.min(1, best.b + 0.05), 10)); return r.c < best.c ? r : best;
 }
 
 const total = (f, from, months, limit = 0) => { let v = 0, n = 0; for (let k = 0; k < months; k++) { const r = rate(f.qi, f.D, f.b, from + k); if (r < limit) break; v += r * MONTH; n++; } return [v, n]; };
 // start: a month the visitor chose, or null to find it. limit: the lowest useful rate. Returns { refuse } with a reason, or the forecast.
-export function analyse(q, { limit = 0, start = null, years = 30 } = {}) {
+export function analyse(q, { limit = 0, start = null, years = 30, perCut = 30 } = {}) {
   if (q.length < 3 || q.slice(-3).every((v) => !(v > 0))) return { refuse: "The last three months show no production, so there is no decline to carry forward.", pts: [], spikes: [] };
-  const found = lastPeriod(q), pts = start === null ? found.pts : q.map((v, k) => [k, v]).filter(([k, v]) => k >= start && v > 0 && !found.spikes.includes(k)).map(([k, v]) => [k, Math.log(v)]);
+  const found = lastPeriod(q, perCut), pts = start === null ? found.pts : q.map((v, k) => [k, v]).filter(([k, v]) => k >= start && v > 0 && !found.spikes.includes(k)).map(([k, v]) => [k, Math.log(v)]);
   const out = { start: pts.length ? pts[0][0] : q.length - 1, n: pts.length, spikes: found.spikes };
   if (pts.length < 12) return { ...out, refuse: "The last steady stretch has only " + pts.length + " producing months. At least 12 are needed." };
   const t0 = pts[0][0], loc = pts.map(([k, y]) => [k - t0, y]), f = fit(loc), end = loc[loc.length - 1][0];
@@ -79,9 +79,11 @@ export function analyse(q, { limit = 0, start = null, years = 30 } = {}) {
   if (lookback > 1.5 || lookback < 1 / 1.5) return { ...out, hold, lookback, refuse: "Tested on the last " + hold + " months, this method would have been " + (lookback > 1 ? Math.round((lookback - 1) * 100) + "% too high" : Math.round((1 - lookback) * 100) + "% too low") + ". That is too far out to trust." };
   const T = q.length - t0, max = years * 12, typical = (g) => Math.sqrt(2 * g.c / loc.length), near = [];
   for (let i = 0; i <= 20; i++) { const g = fit(loc, i / 20); if (typical(g) <= Math.max(1.25 * typical(f), 0.03)) near.push(g); }
-  const m = Math.exp(Math.max(0.1, Math.abs(Math.log(lookback)))), span = (g) => { const v = near.concat(f).map(g); return [Math.min(...v) / m, Math.max(...v) * m]; };
+  // How far out real wells turned out to be, as a factor. It grows with this well's own scatter and with its look-back error. Set on real wells by
+  // tools/decline/test.mjs so that about four in five end up inside, and a quarter wider beyond the first year.
+  const wide = Math.max(0.08, 1.5 * Math.max(typical(f), Math.abs(Math.log(lookback)))), m = Math.exp(wide), mLong = Math.exp(1.25 * wide), span = (g, k) => { const v = near.concat(f).map(g); return [Math.min(...v) / k, Math.max(...v) * k]; };
   const [remain, months] = total(f, T, max, limit);
-  return { ...out, qi: f.qi, D: f.D, b: f.b, T, hold, lookback, margin: m, near, next12: total(f, T, 12)[0], next12Range: span((g) => total(g, T, 12)[0]), remain, months, reachesLimit: months < max, remainRange: span((g) => total(g, T, max, limit)[0]),
+  return { ...out, scatter: typical(f), qi: f.qi, D: f.D, b: f.b, T, hold, lookback, margin: m, marginLong: mLong, near, next12: total(f, T, 12)[0], next12Range: span((g) => total(g, T, 12)[0], m), remain, months, reachesLimit: months < max, remainRange: span((g) => total(g, T, max, limit)[0], mLong),
     yearlyDrop: 1 - rate(1, f.D, f.b, T + 12) / rate(1, f.D, f.b, T), capped: f.b > 0.995 };
 }
 

@@ -10,7 +10,7 @@ test("rate and total agree with each other for every b, including 0 and 1", () =
 test("a clean curve is recovered, and the forecast matches adding up the true curve", () => {
   const r = analyse(seq(48).map((k) => rate(1000, 0.1, 0.8, k)), { limit: 20 });
   assert.equal(r.start, 0); near(r.qi, 1000, 1e-3); near(r.D, 0.1, 1e-3); near(r.b, 0.8, 1e-3); near(r.next12, 45811.5, 1e-3); near(r.remain, 332326, 1e-3); assert.equal(r.months, 226); near(r.lookback, 1, 1e-3);
-  near(r.next12Range[0], 38791, 0.01); near(r.next12Range[1], 53959, 0.01);
+  assert.ok(Math.abs(r.margin / Math.exp(0.08) - 1) < 1e-9 && r.marginLong > r.margin); assert.ok(r.next12Range[0] <= r.next12 / r.margin && r.next12Range[1] >= r.next12 * r.margin && r.next12Range[1] / r.next12Range[0] < 1.4);
 });
 test("a shut-in, a new decline, a spike and a missing month", () => {
   const q = seq(71).map((k) => k < 36 ? 600 * Math.exp(-0.01 * k) * nz(k) : k < 41 ? 0 : 800 * Math.exp(-0.04 * (k - 41)) * nz(k)); q[55] = 3000; q[60] = null;

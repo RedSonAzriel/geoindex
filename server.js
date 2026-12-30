@@ -9,6 +9,7 @@ const api = require('./server/api');
 const page = require('./server/page');
 const alerts = require('./server/alerts');
 const rooms = require('./server/rooms');
+const ask = require('./server/ask');
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // Heroku sits behind one proxy
@@ -22,6 +23,7 @@ app.get('/api/health', fieldIntel.handleHealth);
 
 app.use('/api', alerts.api);
 app.use('/api', rooms.api);
+app.use('/api', ask.api);
 app.use('/api', api);
 app.use('/api', require('./server/live').router);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));

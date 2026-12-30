@@ -22,4 +22,14 @@ export function flareSummary(sites, country) {
   const own = pickFlares(sites, { country });
   return { count: own.length, nearLine: own.filter((s) => s.line <= 10).length, top: own.slice(0, 5), cloudy: CLOUDY.includes(country) };
 }
+// The nearest hydropower plant of at least minMw to each site, as { n, mw, km }. sites and dams: from the two public files.
+export function nearestHydro(sites, dams, minMw = 30) {
+  const R = Math.PI / 180, plants = dams.filter((d) => d.mw >= minMw), out = {};
+  sites.forEach((s) => {
+    let best = null;
+    plants.forEach((d) => { const h = Math.sin((d.lat - s.lat) * R / 2) ** 2 + Math.cos(s.lat * R) * Math.cos(d.lat * R) * Math.sin((d.lng - s.lng) * R / 2) ** 2, km = 12742 * Math.asin(Math.sqrt(h)); if (!best || km < best.km) best = { n: d.n, c: d.c, mw: d.mw, km }; });
+    if (best) out[s.id] = { ...best, km: Math.round(best.km) };
+  });
+  return out;
+}
 export const imagery = (s) => "https://www.google.com/maps/@?api=1&map_action=map&basemap=satellite&zoom=16&center=" + s.lat + "%2C" + s.lng;
