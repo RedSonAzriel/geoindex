@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { holeVolume, calipers, lengthUnit, sizeUnit, BBL } from "../lib/holevolume";
 
-var lab = { display: "grid", gap: 4, fontSize: 12, color: "#94a3b8" };
-var inp = { background: "#111b2e", border: "1px solid #1e2d45", color: "#e2e8f0", padding: "9px 10px", borderRadius: 8, fontSize: 13, fontFamily: "inherit", width: "100%", minWidth: 0 };
+var lab = { display: "grid", gap: 4, fontSize: 12, color: "#9aa3aa" };
+var inp = { background: "#171a1d", border: "1px solid #2d3237", color: "#e4e8ea", padding: "9px 10px", borderRadius: 8, fontSize: 13, fontFamily: "inherit", width: "100%", minWidth: 0 };
 var f = function (v, d) { return v.toLocaleString("en-US", { maximumFractionDigits: d === undefined ? 0 : d }); };
 
 // Shown under a log that has a caliper curve.
@@ -16,10 +16,10 @@ export default function HoleVolume(props) {
   var ask = !calM ? "Choose the caliper's unit. The file does not say." : !depthM ? "Choose the depth unit. The file does not say." : !(bit > 0) ? "Enter the bit size." : casing !== null && !(casing > 0) ? "Check the casing size." : casing !== null && casing >= bit ? "The casing must be smaller than the bit." : "";
   var r = ask ? null : holeVolume({ depth: l.depth.data, cal: c.data, depthM: depthM, calM: calM, bit: bit, casing: casing, from: num(a[0], -Infinity), to: num(z[0], Infinity) });
   var len = function (m) { return f(m / depthM) + " " + (l.depth.unit || ds[0]); }, bbl = function (m3) { return f(m3 * BBL, 1) + " bbl (" + f(m3, 2) + " m³)"; };
-  var row = function (k, v) { return <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 13, color: "#94a3b8", padding: "6px 0", borderTop: "1px solid #1a2338" }}><span>{k}</span><b style={{ color: "#e2e8f0", textAlign: "right" }}>{v}</b></div>; };
+  var row = function (k, v) { return <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 13, color: "#9aa3aa", padding: "6px 0", borderTop: "1px solid #24282c" }}><span>{k}</span><b style={{ color: "#e4e8ea", textAlign: "right" }}>{v}</b></div>; };
   return (
-    <div style={{ marginTop: 20, borderTop: "1px solid #26365a", paddingTop: 16 }}>
-      <h3 style={{ fontSize: 14, fontWeight: 700, color: "#f1f5f9", marginBottom: 10 }}>Hole volume and washout</h3>
+    <div style={{ marginTop: 20, borderTop: "1px solid #3a4147", paddingTop: 16 }}>
+      <h3 style={{ fontSize: 14, fontWeight: 700, color: "#f4f6f7", marginBottom: 10 }}>Hole volume and washout</h3>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 10, marginBottom: 12 }}>
         <label style={lab}>Caliper curve<select style={inp} value={cs[0]} onChange={function (e) { cs[1](+e.target.value); }}>{list.map(function (x, i) { return <option key={i} value={i}>{x.name}</option>; })}</select></label>
         {!sizeUnit(c.unit) && <label style={lab}>Caliper unit<select style={inp} value={us[0]} onChange={function (e) { us[1](e.target.value); }}><option value="">Choose</option><option value="in">inches</option><option value="mm">mm</option><option value="cm">cm</option></select></label>}
@@ -36,7 +36,7 @@ export default function HoleVolume(props) {
         {row("Average and widest diameter", f(r.meanDiameter, 2) + " and " + f(r.maxDiameter, 2) + " in")}
         {row("Length more than 10% wider than the bit", f(r.washedShare * 100) + "%")}
         {r.annulus !== null && row("Cement to fill behind the casing", bbl(r.annulus))}
-        <p style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.55, marginTop: 8 }}>{r.missing > 0 && len(r.missing) + " had no reading and is left out, so the real volume is larger. "}{r.tight > 0 && r.annulus !== null && len(r.tight) + " reads narrower than the casing. Check the caliper. "}{r.meanDiameter > bit * 2 && "The hole reads more than twice the bit size. Check the units. "}One caliper arm assumes a round hole. A hole wider than the tool can open reads too small. Cement inside the pipe and any extra are not included. Depth is measured along the hole.</p>
+        <p style={{ fontSize: 12, color: "#9aa3aa", lineHeight: 1.55, marginTop: 8 }}>{r.missing > 0 && len(r.missing) + " had no reading and is left out, so the real volume is larger. "}{r.tight > 0 && r.annulus !== null && len(r.tight) + " reads narrower than the casing. Check the caliper. "}{r.meanDiameter > bit * 2 && "The hole reads more than twice the bit size. Check the units. "}One caliper arm assumes a round hole. A hole wider than the tool can open reads too small. Cement inside the pipe and any extra are not included. Depth is measured along the hole.</p>
       </div>}
     </div>
   );

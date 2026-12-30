@@ -18,18 +18,18 @@ function uniqSorted(list) {
 
 var ST = {
   wrap: { display: "flex", flexDirection: "column", gap: 16 },
-  banner: { background: "#0c1322", border: "1px solid #1a2338", borderLeft: "3px solid #fbbf24", borderRadius: 8, padding: "9px 12px", fontSize: 11, color: "#94a3b8" },
+  banner: { background: "#0f1113", border: "1px solid #24282c", borderLeft: "3px solid #fbbf24", borderRadius: 8, padding: "9px 12px", fontSize: 11, color: "#9aa3aa" },
   filters: { display: "flex", gap: 10, flexWrap: "wrap" },
-  sel: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 8, padding: "7px 12px", color: "#e2e8f0", fontSize: 12, outline: "none", fontFamily: "inherit" },
+  sel: { background: "#0f1113", border: "1px solid #24282c", borderRadius: 8, padding: "7px 12px", color: "#e4e8ea", fontSize: 12, outline: "none", fontFamily: "inherit" },
   kpis: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 12 },
-  kpi: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: "14px 16px" },
-  kpiLabel: { fontSize: 11, color: "#94a3b8", fontWeight: 600, letterSpacing: ".04em", textTransform: "uppercase" },
-  kpiVal: { fontSize: 24, fontWeight: 700, color: "#e2e8f0", marginTop: 4 },
-  card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: "14px 16px" },
-  cardTitle: { fontSize: 13, fontWeight: 600, color: "#e2e8f0", marginBottom: 12 },
-  empty: { padding: 20, textAlign: "center", color: "#94a3b8", fontSize: 12 },
-  th: { textAlign: "left", fontSize: 10, color: "#94a3b8", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", padding: "8px 10px", borderBottom: "1px solid #1a2338", whiteSpace: "nowrap" },
-  td: { padding: "9px 10px", borderBottom: "1px solid #111a2c", fontSize: 12, color: "#cbd5e1", whiteSpace: "nowrap" },
+  kpi: { background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: "14px 16px" },
+  kpiLabel: { fontSize: 11, color: "#9aa3aa", fontWeight: 600, letterSpacing: ".04em", textTransform: "uppercase" },
+  kpiVal: { fontSize: 24, fontWeight: 700, color: "#e4e8ea", marginTop: 4 },
+  card: { background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: "14px 16px" },
+  cardTitle: { fontSize: 13, fontWeight: 600, color: "#e4e8ea", marginBottom: 12 },
+  empty: { padding: 20, textAlign: "center", color: "#9aa3aa", fontSize: 12 },
+  th: { textAlign: "left", fontSize: 10, color: "#9aa3aa", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", padding: "8px 10px", borderBottom: "1px solid #24282c", whiteSpace: "nowrap" },
+  td: { padding: "9px 10px", borderBottom: "1px solid #15181a", fontSize: 12, color: "#c8ced2", whiteSpace: "nowrap" },
   dot: { width: 9, height: 9, borderRadius: 3, display: "inline-block" }
 };
 
@@ -89,19 +89,19 @@ export default function OFSMetrics() {
 
       <div style={ST.card}>
         <div style={ST.cardTitle}>What the large projects cost to build</div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", marginBottom: 12 }}>{Object.keys(STAGE_CLR).map(function (k) { return <span key={k} style={{ fontSize: 12, color: "#94a3b8" }}><i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 2, background: STAGE_CLR[k], marginRight: 6 }} />{k}</span>; })}</div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", marginBottom: 12 }}>{Object.keys(STAGE_CLR).map(function (k) { return <span key={k} style={{ fontSize: 12, color: "#9aa3aa" }}><i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 2, background: STAGE_CLR[k], marginRight: 6 }} />{k}</span>; })}</div>
         {projects.length === 0 && <div style={ST.empty}>No large projects tracked in {country}. The Lab's Development plans tab covers Kenya's Lokichar project.</div>}
         {priced.map(function (p) {
           return (
             <div key={p.id} style={{ marginBottom: 14 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 13, marginBottom: 4 }}><span style={{ color: "#cbd5e1" }}>{p.name}, {p.country}</span><b style={{ color: "#e2e8f0", whiteSpace: "nowrap" }}>${p.capex}bn</b></div>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 13, marginBottom: 4 }}><span style={{ color: "#c8ced2" }}>{p.name}, {p.country}</span><b style={{ color: "#e4e8ea", whiteSpace: "nowrap" }}>${p.capex}bn</b></div>
               <div style={{ height: 10, borderRadius: 5, width: (p.capex / most) * 100 + "%", background: STAGE_CLR[p.stage] }}></div>
-              <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 5, lineHeight: 1.5 }}>{p.note} <a href={(p.sources.find(function (q) { return /cost/i.test(q[0]); }) || p.sources[0])[1]} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>Cost source</a></div>
+              <div style={{ fontSize: 12, color: "#9aa3aa", marginTop: 5, lineHeight: 1.5 }}>{p.note} <a href={(p.sources.find(function (q) { return /cost/i.test(q[0]); }) || p.sources[0])[1]} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>Cost source</a></div>
             </div>
           );
         })}
-        {unpriced.length > 0 && <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5 }}>No published cost: {unpriced.map(function (p) { return p.name; }).join("; ")}.</div>}
-        <div style={{ fontSize: 12, color: "#94a3b8", lineHeight: 1.5, marginTop: 8 }}>These are totals to build, not money already spent. The year filter applies to wells only. Yearly spending by company is not published for these countries in a form we can check, so none is shown.</div>
+        {unpriced.length > 0 && <div style={{ fontSize: 12, color: "#9aa3aa", lineHeight: 1.5 }}>No published cost: {unpriced.map(function (p) { return p.name; }).join("; ")}.</div>}
+        <div style={{ fontSize: 12, color: "#9aa3aa", lineHeight: 1.5, marginTop: 8 }}>These are totals to build, not money already spent. The year filter applies to wells only. Yearly spending by company is not published for these countries in a form we can check, so none is shown.</div>
       </div>
 
       <div style={ST.card}>
@@ -126,7 +126,7 @@ export default function OFSMetrics() {
                 {wells.map(function (w) {
                   return (
                     <tr key={w.id}>
-                      <td style={Object.assign({}, ST.td, { color: "#e2e8f0", fontWeight: 600 })}>{w.name}</td>
+                      <td style={Object.assign({}, ST.td, { color: "#e4e8ea", fontWeight: 600 })}>{w.name}</td>
                       <td style={ST.td}>{w.country}</td>
                       <td style={ST.td}>{w.basin}</td>
                       <td style={ST.td}>{w.operator}</td>

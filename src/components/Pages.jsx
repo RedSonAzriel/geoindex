@@ -11,22 +11,22 @@ import { STATUS_CLR, STATUS_ORDER } from "../data/status";
 
 
 var ST = {
-  grid: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(360px,1fr))", gap: 18, alignItems: "start" },
-  card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, overflow: "hidden" },
-  head: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "13px 18px", borderBottom: "1px solid #1a2338" },
-  title: { fontSize: 14, fontWeight: 600, color: "#e2e8f0" },
-  sub: { fontSize: 10, color: "#94a3b8" },
+  grid: { columns: "340px", columnGap: 18 },
+  card: { breakInside: "avoid", marginBottom: 18, background: "#0f1113", border: "1px solid #24282c", borderRadius: 14, overflow: "hidden" },
+  head: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "13px 18px", borderBottom: "1px solid #24282c" },
+  title: { fontSize: 14, fontWeight: 600, color: "#e4e8ea" },
+  sub: { fontSize: 10, color: "#9aa3aa" },
   body: { padding: "6px 18px 14px" },
-  row: { display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid #111a2c", cursor: "pointer" },
-  empty: { padding: "18px 0", fontSize: 12, color: "#94a3b8" },
+  row: { display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderBottom: "1px solid #15181a", cursor: "pointer" },
+  empty: { padding: "18px 0", fontSize: 12, color: "#9aa3aa" },
   pill: { fontSize: 10, fontWeight: 600, padding: "2px 8px", borderRadius: 6, display: "inline-block" },
-  th: { textAlign: "left", padding: "10px 14px", fontSize: 10, fontWeight: 600, color: "#94a3b8", textTransform: "uppercase", letterSpacing: ".06em", borderBottom: "1px solid #1a2338", background: "#091019", position: "sticky", top: 0, zIndex: 2, cursor: "pointer", whiteSpace: "nowrap", userSelect: "none" },
-  td: { padding: "10px 14px", color: "#94a3b8", whiteSpace: "nowrap", fontSize: 12 },
-  btn: { background: "#111b2e", border: "1px solid #1e2d45", color: "#94a3b8", padding: "6px 12px", borderRadius: 8, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }
+  th: { textAlign: "left", padding: "10px 14px", fontSize: 10, fontWeight: 600, color: "#9aa3aa", textTransform: "uppercase", letterSpacing: ".06em", borderBottom: "1px solid #24282c", background: "#0b0c0e", position: "sticky", top: 0, zIndex: 2, cursor: "pointer", whiteSpace: "nowrap", userSelect: "none" },
+  td: { padding: "10px 14px", color: "#9aa3aa", whiteSpace: "nowrap", fontSize: 12 },
+  btn: { background: "#171a1d", border: "1px solid #2d3237", color: "#9aa3aa", padding: "6px 12px", borderRadius: 8, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }
 };
 
 function StatusPill(props) {
-  var c = STATUS_CLR[props.status] || "#94a3b8";
+  var c = STATUS_CLR[props.status] || "#9aa3aa";
   return <span style={Object.assign({}, ST.pill, { color: c, background: c + "15", border: "1px solid " + c + "28" })}>{props.status}</span>;
 }
 
@@ -42,6 +42,12 @@ function Card(props) {
   );
 }
 
+// 24 blocks. Anything above zero lights at least one.
+function Blocks(props) {
+  var on = props.share > 0 ? Math.max(1, Math.round(props.share * 24)) : 0;
+  return <div aria-hidden="true" style={{ display: "grid", gridTemplateColumns: "repeat(24,1fr)", gap: 2, height: 8 }}>{Array.from({ length: 24 }, function (_, i) { return <i key={i} style={{ background: i < on ? props.color : "#24282c", opacity: i < on ? 0.45 + 0.5 * (i + 1) / on : 1, borderRadius: 1 }} />; })}</div>;
+}
+
 function Bars(props) {
   var rows = props.rows;
   var max = 0;
@@ -52,12 +58,10 @@ function Bars(props) {
         return (
           <div key={r.label} style={{ marginBottom: 9 }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 3 }}>
-              <span style={{ color: "#94a3b8" }}>{r.label}</span>
-              <span style={{ color: props.color, fontWeight: 600 }}>{r.value.toLocaleString()} {props.unit}</span>
+              <span style={{ color: "#9aa3aa" }}>{r.label}</span>
+              <span className="g-num" style={{ color: "#e4e8ea" }}>{r.value.toLocaleString()} {props.unit}</span>
             </div>
-            <div style={{ height: 6, background: "#1e293b", borderRadius: 3, overflow: "hidden" }}>
-              <div style={{ height: "100%", width: (max ? (r.value / max) * 100 : 0) + "%", background: props.color, opacity: 0.7, borderRadius: 3 }} />
-            </div>
+            <Blocks share={max ? r.value / max : 0} color={props.color} />
           </div>
         );
       })}
@@ -124,7 +128,7 @@ export function Dashboard(props) {
           return (
             <div key={b.id} style={ST.row} onClick={function () { props.onSel(b); }}>
               <Star on={true} onClick={function () { wl.toggle(b.name); }} size={13} />
-              <span style={{ flex: 1, color: "#e2e8f0", fontWeight: 600, fontSize: 12 }}>{b.name}</span>
+              <span style={{ flex: 1, color: "#e4e8ea", fontWeight: 600, fontSize: 12 }}>{b.name}</span>
               <StatusPill status={b.status} />
               <span title="Development Readiness" style={{ fontSize: 11, color: "#34d399", fontWeight: 600, minWidth: 28, textAlign: "right" }}>{r.score}</span>
               <SignalBadge basin={b} data={sig} />
@@ -140,7 +144,7 @@ export function Dashboard(props) {
           return (
             <div key={m.tag} style={ST.row} onClick={function () { openByTag(m.tag); }}>
               <span style={{ color: "#f59e0b", fontSize: 11 }}>{"▲"}</span>
-              <span style={{ flex: 1, color: "#e2e8f0", fontSize: 12, fontWeight: 600 }}>{m.tag}</span>
+              <span style={{ flex: 1, color: "#e4e8ea", fontSize: 12, fontWeight: 600 }}>{m.tag}</span>
               <span style={{ fontSize: 11, color: "#f59e0b" }}>{m.s.n7} this week {"·"} {m.s.n30} in 30d</span>
             </div>
           );
@@ -148,9 +152,9 @@ export function Dashboard(props) {
         {moving.quiet.map(function (m) {
           return (
             <div key={m.tag} style={ST.row} onClick={function () { openByTag(m.tag); }}>
-              <span style={{ color: "#94a3b8", fontSize: 11 }}>{"○"}</span>
-              <span style={{ flex: 1, color: "#cbd5e1", fontSize: 12 }}>{m.tag}</span>
-              <span style={{ fontSize: 11, color: "#94a3b8" }}>quiet {m.s.daysSince}d</span>
+              <span style={{ color: "#9aa3aa", fontSize: 11 }}>{"○"}</span>
+              <span style={{ flex: 1, color: "#c8ced2", fontSize: 12 }}>{m.tag}</span>
+              <span style={{ fontSize: 11, color: "#9aa3aa" }}>quiet {m.s.daysSince}d</span>
             </div>
           );
         })}
@@ -161,8 +165,8 @@ export function Dashboard(props) {
         {(sig.items || []).slice(0, 6).map(function (n) {
           return (
             <div key={n.id} style={Object.assign({}, ST.row, { cursor: "default", alignItems: "flex-start", flexDirection: "column", gap: 2 })}>
-              <a href={safeHref(n.url)} target="_blank" rel="noopener noreferrer" style={{ color: "#e2e8f0", fontSize: 12, textDecoration: "none", lineHeight: 1.4 }}>{n.title}</a>
-              <span style={{ fontSize: 10, color: "#94a3b8" }}>{fmtDate(n.date)} {"·"} {n.source}{n.country ? " · " + n.country : ""}{n.sourceCount > 1 ? " · " + n.sourceCount + " outlets" : ""}</span>
+              <a href={safeHref(n.url)} target="_blank" rel="noopener noreferrer" style={{ color: "#e4e8ea", fontSize: 12, textDecoration: "none", lineHeight: 1.4 }}>{n.title}</a>
+              <span style={{ fontSize: 10, color: "#9aa3aa" }}>{fmtDate(n.date)} {"·"} {n.source}{n.country ? " · " + n.country : ""}{n.sourceCount > 1 ? " · " + n.sourceCount + " outlets" : ""}</span>
             </div>
           );
         })}
@@ -240,7 +244,7 @@ export function Library(props) {
           <button aria-label="Reverse sort order" style={Object.assign({}, ST.btn, { minWidth: 44 })} onClick={function () { clickHead(sort.key); }}>{sort.dir === 1 ? "▲" : "▼"}</button>
           <button style={ST.btn} onClick={function () { downloadCsv(rows); }}>CSV</button>
         </div>
-        <div style={Object.assign({}, ST.sub, { marginBottom: 8, color: "#94a3b8" })}>{rows.length} basins</div>
+        <div style={Object.assign({}, ST.sub, { marginBottom: 8, color: "#9aa3aa" })}>{rows.length} basins</div>
         {rows.map(function (b) {
           var col = COLS.filter(function (c) { return c.key === sort.key; })[0];
           var extra = ["area", "depth", "wells", "year", "ready"].indexOf(sort.key) >= 0;
@@ -249,14 +253,14 @@ export function Library(props) {
             <div key={b.id} onClick={function () { props.onSel(b); }} style={Object.assign({}, ST.card, { padding: "12px 14px", marginBottom: 8, cursor: "pointer" })}>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <Star on={wl.has(b.name)} onClick={function () { wl.toggle(b.name); }} size={18} />
-                <span style={{ flex: 1, minWidth: 0, fontWeight: 600, fontSize: 14, color: "#e2e8f0" }}>{b.name}</span>
+                <span style={{ flex: 1, minWidth: 0, fontWeight: 600, fontSize: 14, color: "#e4e8ea" }}>{b.name}</span>
                 <StatusPill status={b.status} />
               </div>
-              <div style={{ fontSize: 12, color: "#94a3b8", margin: "4px 0 8px" }}>{b.country} {"·"} {b.type}</div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", fontSize: 12, color: "#94a3b8", alignItems: "center" }}>
+              <div style={{ fontSize: 12, color: "#9aa3aa", margin: "4px 0 8px" }}>{b.country} {"·"} {b.type}</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", fontSize: 12, color: "#9aa3aa", alignItems: "center" }}>
                 <span><b style={{ color: "#fbbf24" }}>{num(b.estimated_oil_mmbo.p50)}</b> MMBO</span>
                 <span><b style={{ color: "#60a5fa" }}>{num(b.estimated_gas_tcf.p50)}</b> Tcf</span>
-                {extra && <span>{col.label}: <b style={{ color: "#e2e8f0" }}>{typeof ev === "number" ? (sort.key === "year" ? ev : ev.toLocaleString()) : ev}</b></span>}
+                {extra && <span>{col.label}: <b style={{ color: "#e4e8ea" }}>{typeof ev === "number" ? (sort.key === "year" ? ev : ev.toLocaleString()) : ev}</b></span>}
                 <span style={{ fontSize: 10, color: estOf(b).color }}>{estOf(b).label}</span>
                 <SignalBadge basin={b} data={props.sig} />
               </div>
@@ -291,9 +295,9 @@ export function Library(props) {
             {rows.map(function (b) {
               var is = sel && sel.id === b.id;
               return (
-                <tr key={b.id} onClick={function () { props.onSel(b); }} style={{ background: is ? "#1a2540" : "transparent", cursor: "pointer", borderBottom: "1px solid #1e293b20" }}>
+                <tr key={b.id} onClick={function () { props.onSel(b); }} style={{ background: is ? "#1c2023" : "transparent", cursor: "pointer", borderBottom: "1px solid #24282c20" }}>
                   {COLS.map(function (c) {
-                    if (c.key === "name") return <td key={c.key} style={ST.td}><Star on={wl.has(b.name)} onClick={function () { wl.toggle(b.name); }} size={13} /> <span style={{ fontWeight: 600, color: "#e2e8f0" }}>{b.name}</span></td>;
+                    if (c.key === "name") return <td key={c.key} style={ST.td}><Star on={wl.has(b.name)} onClick={function () { wl.toggle(b.name); }} size={13} /> <span style={{ fontWeight: 600, color: "#e4e8ea" }}>{b.name}</span></td>;
                     if (c.key === "status") return <td key={c.key} style={ST.td}><StatusPill status={b.status} /></td>;
                     var v = c.show ? c.show(b) : c.get(b);
                     if (c.num && typeof v === "number") v = v.toLocaleString();

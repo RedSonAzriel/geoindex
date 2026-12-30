@@ -3,15 +3,15 @@ import { PLAN_TYPES, CONDITIONS, SOURCES, APPROVALS, LOKICHAR_CONFLICTS, NOTICE,
 import { safeHref } from "./safeUrl";
 
 var ST = {
-  banner: { background: "#0c1322", border: "1px solid #1a2338", borderLeft: "3px solid #fbbf24", borderRadius: 8, padding: "10px 12px", fontSize: 13, color: "#cbd5e1", lineHeight: 1.5 },
-  card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: 16, minWidth: 0 },
-  label: { fontSize: 12, fontWeight: 600, color: "#94a3b8", margin: "14px 0 5px" },
-  text: { fontSize: 13, color: "#cbd5e1", lineHeight: 1.55, overflowWrap: "anywhere" },
-  small: { fontSize: 12, color: "#94a3b8", lineHeight: 1.5, overflowWrap: "anywhere" },
+  banner: { background: "#0f1113", border: "1px solid #24282c", borderLeft: "3px solid #fbbf24", borderRadius: 8, padding: "10px 12px", fontSize: 13, color: "#c8ced2", lineHeight: 1.5 },
+  card: { background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: 16, minWidth: 0 },
+  label: { fontSize: 12, fontWeight: 600, color: "#9aa3aa", margin: "14px 0 5px" },
+  text: { fontSize: 13, color: "#c8ced2", lineHeight: 1.55, overflowWrap: "anywhere" },
+  small: { fontSize: 12, color: "#9aa3aa", lineHeight: 1.5, overflowWrap: "anywhere" },
   link: { color: "#60a5fa", fontSize: 12 },
-  btn: { background: "#111b2e", border: "1px solid #1e2d45", color: "#cbd5e1", padding: "8px 14px", borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", minHeight: 40 },
-  sel: { width: "100%", background: "#080e1a", border: "1px solid #1e2d45", borderRadius: 8, padding: "9px 10px", color: "#e2e8f0", fontSize: 13, fontFamily: "inherit", minHeight: 40 },
-  h2: { fontSize: 16, fontWeight: 700, color: "#f1f5f9", margin: "26px 0 6px" }
+  btn: { background: "#171a1d", border: "1px solid #2d3237", color: "#c8ced2", padding: "8px 14px", borderRadius: 999, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", minHeight: 40 },
+  sel: { width: "100%", background: "#08090a", border: "1px solid #2d3237", borderRadius: 8, padding: "9px 10px", color: "#e4e8ea", fontSize: 13, fontFamily: "inherit", minHeight: 40 },
+  h2: { fontSize: 16, fontWeight: 700, color: "#f4f6f7", margin: "26px 0 6px" }
 };
 
 var TAGS = {
@@ -28,7 +28,7 @@ function Pill(props) {
 function Choice(props) {
   return (
     <label style={{ display: "block", minWidth: 0, gridColumn: props.wide ? "1 / -1" : "auto" }}>
-      <span style={{ display: "block", fontSize: 12, color: "#94a3b8", marginBottom: 4 }}>{props.label}</span>
+      <span style={{ display: "block", fontSize: 12, color: "#9aa3aa", marginBottom: 4 }}>{props.label}</span>
       <select value={props.value} onChange={function (e) { props.onChange(e.target.value); }} style={ST.sel}>{props.children}</select>
     </label>
   );
@@ -50,9 +50,9 @@ function InputRow(props) {
   var value = known(i, props.basin);
   var tag = TAGS[i.tag === "have" ? (value ? "held" : "gap") : i.tag];
   return (
-    <div style={{ padding: "9px 0", borderBottom: "1px solid #111a2c" }}>
+    <div style={{ padding: "9px 0", borderBottom: "1px solid #15181a" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "5px 10px", flexWrap: "wrap" }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: "#e2e8f0", flex: "1 1 180px", minWidth: 0 }}>{i.label}</span>
+        <span style={{ fontSize: 13, fontWeight: 600, color: "#e4e8ea", flex: "1 1 180px", minWidth: 0 }}>{i.label}</span>
         <Pill color={tag.color}>{tag.label}</Pill>
       </div>
       {value ? <div style={Object.assign({}, ST.text, { marginTop: 3 })}>{value}</div> : null}
@@ -88,16 +88,16 @@ function Section(props) {
       <button aria-expanded={open} onClick={function () { openState[1](!open); }} style={{ display: "flex", gap: 12, width: "100%", background: "none", border: "none", padding: 0, textAlign: "left", cursor: "pointer", fontFamily: "inherit", alignItems: "flex-start" }}>
         <span style={{ fontSize: 14, fontWeight: 800, color: props.color, width: 22, flexShrink: 0 }}>{props.n}</span>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: "#f1f5f9" }}>{s.title}</span>
+          <span style={{ display: "block", fontSize: 15, fontWeight: 700, color: "#f4f6f7" }}>{s.title}</span>
           <span style={Object.assign({ display: "block", marginTop: 3 }, ST.text)}>{s.decision}</span>
           <span style={Object.assign({ display: "block", marginTop: 5 }, ST.small)}>{c.held ? "Basin-level data for " + c.held + " of " + c.total + " inputs" : "No data held for its " + c.total + " inputs"}{s.fill === "engineer" ? ". Values must come from an engineer" : ""}</span>
         </span>
-        <span aria-hidden="true" style={{ color: "#94a3b8", fontSize: 18, lineHeight: 1 }}>{open ? "\u2212" : "+"}</span>
+        <span aria-hidden="true" style={{ color: "#9aa3aa", fontSize: 18, lineHeight: 1 }}>{open ? "\u2212" : "+"}</span>
       </button>
       {never && <div style={{ marginTop: 10, fontSize: 12, lineHeight: 1.5, color: "#fca5a5" }}>{NEVER_NOTICE}</div>}
       {changes.length > 0 && (
         <div style={{ marginTop: 10, borderLeft: "2px solid " + props.color, paddingLeft: 10 }}>
-          {changes.map(function (o) { return <div key={o.id} style={ST.text}><b style={{ color: "#e2e8f0" }}>{o.label}:</b> {s.changes[o.id]}</div>; })}
+          {changes.map(function (o) { return <div key={o.id} style={ST.text}><b style={{ color: "#e4e8ea" }}>{o.label}:</b> {s.changes[o.id]}</div>; })}
         </div>
       )}
       {open && (
@@ -134,11 +134,11 @@ function Approvals(props) {
           var rows = a.examples.slice().sort(function (x, y) { return (countries.indexOf(y.country) >= 0) - (countries.indexOf(x.country) >= 0); });
           return (
             <article key={a.id} style={ST.card}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#f1f5f9" }}>{a.title}</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "#f4f6f7" }}>{a.title}</div>
               <div style={Object.assign({}, ST.small, { marginTop: 2 })}>{a.when}</div>
               <div style={Object.assign({}, ST.text, { marginTop: 6 })}>{a.what}</div>
               {rows.map(function (e) {
-                return <div key={e.country} style={{ marginTop: 10 }}><div style={ST.text}><b style={{ color: countries.indexOf(e.country) >= 0 ? "#34d399" : "#e2e8f0" }}>{e.country}:</b> {e.text}</div><SourceList sources={e.sources} /></div>;
+                return <div key={e.country} style={{ marginTop: 10 }}><div style={ST.text}><b style={{ color: countries.indexOf(e.country) >= 0 ? "#34d399" : "#e4e8ea" }}>{e.country}:</b> {e.text}</div><SourceList sources={e.sources} /></div>;
               })}
             </article>
           );
@@ -197,7 +197,7 @@ export default function PlanGuide(props) {
         <div>
           <div style={Object.assign({}, ST.small, { margin: "6px 0 10px" })}>{plan.why}</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
-            <Pill color="#cbd5e1">{sections.length} sections</Pill>
+            <Pill color="#c8ced2">{sections.length} sections</Pill>
             <Pill color={TAGS.held.color}>Basin-level data for {counts.held} of {counts.total} inputs</Pill>
             <Pill color={TAGS.gap.color}>{counts.have - counts.held} missing for this basin</Pill>
             <Pill color={TAGS.user.color}>{counts.user} for you</Pill>

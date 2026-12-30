@@ -39,7 +39,7 @@ export function signalFor(basin, signals) {
   return { tag: hits[0], s: m };
 }
 
-var CLR = { surge: "#f59e0b", quiet: "#94a3b8", steady: "#34d399", none: "#94a3b8" };
+var CLR = { surge: "#f59e0b", quiet: "#9aa3aa", steady: "#34d399", none: "#9aa3aa" };
 
 function describe(s, windowDays) {
   if (s.status === "surge") return s.n7 >= 3 ? s.n7 + " stories this week" : s.n30 + " stories in 30 days";
@@ -51,7 +51,7 @@ function describe(s, windowDays) {
 export function SignalBadge(props) {
   var found = signalFor(props.basin, props.data.signals);
   if (!props.data.ready) return null;
-  if (!found) return <span style={{ color: "#94a3b8", fontSize: 10 }}>{"—"}</span>;
+  if (!found) return <span style={{ color: "#9aa3aa", fontSize: 10 }}>{"—"}</span>;
   var s = found.s;
   var c = CLR[s.status];
   var label = (s.status === "surge" ? "▲ " : "") + describe(s, props.data.windowDays);
@@ -73,13 +73,13 @@ export function SignalPanel(props) {
     : s.status === "steady" ? "Coverage is at a normal pace."
     : "No stories matched this basin in the feed window.";
   return (
-    <div style={{ marginBottom: 18, padding: "10px 12px", background: "#0c1322", border: "1px solid #1a2338", borderRadius: 8 }}>
+    <div style={{ marginBottom: 18, padding: "10px 12px", background: "#0f1113", border: "1px solid #24282c", borderRadius: 8 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-        <span style={{ fontSize: 11, color: "#94a3b8" }}>News signal</span>
+        <span style={{ fontSize: 11, color: "#9aa3aa" }}>News signal</span>
         <SignalBadge basin={props.basin} data={props.data} />
       </div>
-      <div style={{ fontSize: 11, color: "#94a3b8" }}>{note}</div>
-      <div style={{ fontSize: 10, color: "#94a3b8", marginTop: 4 }}>
+      <div style={{ fontSize: 11, color: "#9aa3aa" }}>{note}</div>
+      <div style={{ fontSize: 10, color: "#9aa3aa", marginTop: 4 }}>
         {s.n7} in 7d {"·"} {s.n30} in 30d {"·"} {s.prev30} in prior 30d{s.last ? " · last " + s.last : ""}
       </div>
     </div>

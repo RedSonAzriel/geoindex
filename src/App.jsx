@@ -1,5 +1,7 @@
 import { useState, useMemo, useEffect, useRef, lazy, Suspense } from "react";
+import "./look.css";
 import "./mobile.css";
+import BasinDial from "./components/BasinDial";
 import { useBasins } from "./data/useBasins";
 import { estOf, cases, inCountry } from "./data/estimates";
 import Rounds, { RoundList } from "./components/Rounds";
@@ -40,7 +42,7 @@ const MapPanel = lazy(()=>import("./components/MapGL"));
 const BasinViewer3D = lazy(()=>import("./components/BasinViewer3D"));
 const BasinContourMap = lazy(()=>import("./components/BasinContourMap"));
 const WellLogViewer = lazy(()=>import("./components/WellLogViewer"));
-const Loading = () => <div style={{padding:40,textAlign:"center",color:"#94a3b8",fontSize:12}}>Loading...</div>;
+const Loading = () => <div style={{padding:40,textAlign:"center",color:"#9aa3aa",fontSize:12}}>Loading...</div>;
 
 const STATUSES = ["All",...STATUS_ORDER];
 const ISO = {"Algeria": "DZ", "Angola": "AO", "Benin": "BJ", "Botswana": "BW", "Burkina Faso": "BF", "Burundi": "BI", "Cameroon": "CM", "Central African Republic": "CF", "Chad": "TD", "Côte d'Ivoire": "CI", "DR Congo": "CD", "Egypt": "EG", "Equatorial Guinea": "GQ", "Eritrea": "ER", "Ethiopia": "ET", "Gabon": "GA", "Gambia": "GM", "Ghana": "GH", "Guinea": "GN", "Guinea-Bissau": "GW", "Kenya": "KE", "Liberia": "LR", "Libya": "LY", "Madagascar": "MG", "Malawi": "MW", "Mali": "ML", "Mauritania": "MR", "Morocco": "MA", "Mozambique": "MZ", "Namibia": "NA", "Niger": "NE", "Nigeria": "NG", "Republic of the Congo": "CG", "Rwanda": "RW", "São Tomé and Príncipe": "ST", "Senegal": "SN", "Seychelles": "SC", "Sierra Leone": "SL", "Somalia": "SO", "South Africa": "ZA", "South Sudan": "SS", "Sudan": "SD", "Tanzania": "TZ", "Togo": "TG", "Tunisia": "TN", "Uganda": "UG", "Zambia": "ZM", "Zimbabwe": "ZW"};
@@ -99,28 +101,34 @@ const PAGE_META = {
 };
 
 // ── SIDEBAR
+const PIN="geoindex.menu";
 function Sidebar({active,onNav}) {
+  const [pin,setPin]=useState(()=>{try{return localStorage.getItem(PIN)==="open";}catch{return false;}});
+  // Choosing a page folds the menu away, even with the pointer still over it, so it does not cover what was opened.
+  const [shut,setShut]=useState(false);
+  const flip=()=>{const v=!pin;setPin(v);try{localStorage.setItem(PIN,v?"open":"");}catch{/* storage off: the choice lasts until the page is closed */}};
   return (
-    <nav className="g-sidebar" aria-label="Main" style={S.sidebar}>
+    <div className={"g-rail"+(pin?" pin":"")+(shut?" shut":"")} onMouseLeave={()=>setShut(false)}>
+    <nav className="g-sidebar" aria-label="Main" style={S.sidebar} onKeyDown={()=>setShut(false)}>
       <div style={S.brand}>
         <div style={S.brandIcon}>
           <Ico sz={18} c="#34d399"><polygon points="12 2 2 7 12 12 22 7"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></Ico>
         </div>
-        <div><div style={S.brandName}>GeoIndex</div><div style={S.brandTag}>All Africa · v0.5</div></div>
+        <div className="g-word"><div style={S.brandName}>GeoIndex</div><div style={S.brandTag}>All Africa</div></div>
       </div>
-      {NAV_GROUPS.map(g=><div key={g[0]}><div style={S.navGroup}>{g[0]}</div>{g[1].map(id=>NAV_ITEMS.find(n=>n.id===id)).map(n=>(
-        <button key={n.id} aria-current={active===n.id?"page":undefined} onClick={()=>onNav(n.id)} style={{...S.navItem,...(active===n.id?S.navItemActive:{})}}>
-          <span style={{color:active===n.id?"#34d399":"#94a3b8",display:"flex"}}>{n.icon}</span>
-          <span>{n.label}</span>
-          {n.soon&&<span style={S.soonBadge}>Soon</span>}
+      {NAV_GROUPS.map((g,i)=><div key={g[0]} style={i?{borderTop:"1px solid #1c2023",marginTop:6,paddingTop:2}:undefined}><div className="g-word g-label" style={S.navGroup}>{g[0]}</div>{g[1].map(id=>NAV_ITEMS.find(n=>n.id===id)).map(n=>(
+        <button key={n.id} className="g-navi" aria-current={active===n.id?"page":undefined} onClick={e=>{onNav(n.id);if(!pin&&e.detail){setShut(true);e.currentTarget.blur();}}} style={{...S.navItem,...(active===n.id?S.navItemActive:{})}}>
+          <span style={{color:active===n.id?"#34d399":"inherit",display:"flex",flexShrink:0}}>{n.icon}</span>
+          <span className="g-word">{n.label}</span>
         </button>
       ))}</div>)}
       <div style={{flex:1}}/>
-      <div style={S.sideFooter}>
-        <div style={S.footLine}>Sources: USGS · NOCK · TPDC · PASA</div>
-        <div style={S.footLine}>INP · Operator filings · GSE</div>
-      </div>
+      <button className="g-navi g-pin" aria-pressed={pin} onClick={flip} style={{...S.navItem,margin:"8px 0 12px"}}>
+        <span style={{display:"flex",flexShrink:0}}><Ico sz={17} c="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>{pin?<path d="M16 9l-3 3 3 3"/>:<path d="M13 9l3 3-3 3"/>}</Ico></span>
+        <span className="g-word">{pin?"Fold the menu away":"Keep the menu open"}</span>
+      </button>
     </nav>
+    </div>
   );
 }
 
@@ -143,13 +151,13 @@ function KPIs({data}) {
         <div key={i} style={S.kpiCard}>
           <div style={S.kpiTop}>
             <span style={S.kpiLabel}>{k.label}</span>
-            <div style={{...S.kpiDot,background:k.color,boxShadow:`0 0 8px ${k.color}40`}}/>
+            <div style={{...S.kpiDot,background:k.color,boxShadow:`0 0 10px ${k.color}80`}}/>
           </div>
           <div style={S.kpiBottom}>
-            <span style={{...S.kpiVal,color:k.color}}>{k.val}</span>
+            <span className="g-num" style={S.kpiVal}>{k.val}</span>
             {k.unit&&<span style={S.kpiUnit}>{k.unit}</span>}
           </div>
-          {k.note&&<div style={{fontSize:10,color:"#94a3b8",marginTop:4}}>{k.note}</div>}
+          {k.note&&<div style={{fontSize:10,color:"#9aa3aa",marginTop:4}}>{k.note}</div>}
         </div>
       ))}
     </div>
@@ -158,7 +166,7 @@ function KPIs({data}) {
 
 // ── DETAIL DRAWER
 const VIEW_MODES = [
-  {id:"detail",label:"Detail",color:"#e2e8f0",icon:"M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"},
+  {id:"detail",label:"Detail",color:"#e4e8ea",icon:"M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"},
   {id:"contour",label:"Contour",color:"#34d399",icon:"M3 12c3-6 6 6 9 0s6 6 9 0M3 6c3-4 6 4 9 0s6 4 9 0M3 18c3-4 6 4 9 0s6 4 9 0"},
   {id:"welllog",label:"Well Log",color:"#60a5fa",icon:"M22 12h-4l-3 9L9 3l-3 9H2"},
   {id:"block3d",label:"3D Block",color:"#a78bfa",icon:"M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"},
@@ -193,18 +201,18 @@ function Drawer({basin:b,onClose,sig,wl,onRounds,onCompare}) {
   const c=STATUS_CLR[b.status];
   const isViz=viewMode!=="detail";
   const rounds=sortedRounds().filter(r=>r.basins.includes(b.id)&&r.status!=="past");
-  const Bar=({label,p90,p50,p10,unit,accent})=>{if(p50===null)return <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"#94a3b8",marginBottom:12}}><span>{label}</span><span>No published estimate</span></div>;const one=p90===null||p10===null,mx=one?p50*1.15:(p10*1.15)||1;return(
+  const Bar=({label,p90,p50,p10,unit,accent})=>{if(p50===null)return <div style={{display:"flex",justifyContent:"space-between",fontSize:11,color:"#9aa3aa",marginBottom:12}}><span>{label}</span><span>No published estimate</span></div>;const one=p90===null||p10===null,mx=one?p50*1.15:(p10*1.15)||1;return(
     <div style={{marginBottom:18}}>
       <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
-        <span style={{fontSize:11,color:"#94a3b8"}}>{label}</span>
+        <span style={{fontSize:11,color:"#9aa3aa"}}>{label}</span>
         <span style={{fontSize:13,fontWeight:700,color:accent}}>{p50.toLocaleString()} {unit}</span>
       </div>
-      <div style={{position:"relative",height:6,background:"#1e293b",borderRadius:3,overflow:"hidden"}}>
+      <div style={{position:"relative",height:6,background:"#24282c",borderRadius:3,overflow:"hidden"}}>
         {!one&&<div style={{position:"absolute",left:0,top:0,height:"100%",width:`${(p10/mx)*100}%`,background:`${accent}12`,borderRadius:3}}/>}
         <div style={{position:"absolute",left:0,top:0,height:"100%",width:`${(p50/mx)*100}%`,background:`${accent}35`,borderRadius:3}}/>
         {!one&&<div style={{position:"absolute",left:0,top:0,height:"100%",width:`${(p90/mx)*100}%`,background:accent,borderRadius:3,opacity:.65}}/>}
       </div>
-      <div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:"#94a3b8",marginTop:4}}>
+      <div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:"#9aa3aa",marginTop:4}}>
         {one?<span>Single published figure, no range</span>:<><span>{cases(b)[0]}: {p90.toLocaleString()}</span><span>{cases(b)[2]}: {p10.toLocaleString()}</span></>}
       </div>
     </div>
@@ -216,22 +224,22 @@ function Drawer({basin:b,onClose,sig,wl,onRounds,onCompare}) {
           <div>
             <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:6}}>
               <span style={{...S.pill,color:c,background:`${c}15`,border:`1px solid ${c}28`}}>{b.status}</span>
-              <span style={{fontSize:11,color:"#94a3b8"}}>{flag(b.country)} {[b.country].concat(b.also||[]).map((c,i)=><span key={c}>{i?", ":""}<a href={countryPath(c)} style={{color:"#60a5fa"}}>{c}</a></span>)}</span>
+              <span style={{fontSize:11,color:"#9aa3aa"}}>{flag(b.country)} {[b.country].concat(b.also||[]).map((c,i)=><span key={c}>{i?", ":""}<a href={countryPath(c)} style={{color:"#60a5fa"}}>{c}</a></span>)}</span>
             </div>
-            <h2 style={{margin:0,fontSize:22,fontWeight:700,color:"#f1f5f9"}}><Star on={wl.has(b.name)} onClick={()=>wl.toggle(b.name)} size={20}/> {b.name}</h2>
-            <div style={{fontSize:12,color:"#94a3b8",marginTop:3}}>{b.type} Basin</div>
+            <h2 style={{margin:0,fontSize:22,fontWeight:700,color:"#f4f6f7"}}><Star on={wl.has(b.name)} onClick={()=>wl.toggle(b.name)} size={20}/> {b.name}</h2>
+            <div style={{fontSize:12,color:"#9aa3aa",marginTop:3}}>{b.type} Basin</div>
           </div>
-          <button className="g-close" aria-label="Close" onClick={onClose} style={S.xBtn}><Ico sz={15} c="#64748b"><path d="M18 6L6 18M6 6l12 12"/></Ico></button>
+          <button className="g-close" aria-label="Close" onClick={onClose} style={S.xBtn}><Ico sz={15} c="#7d868d"><path d="M18 6L6 18M6 6l12 12"/></Ico></button>
         </div>
         <div style={{display:"flex",gap:8,marginBottom:14}}>
           <a href={briefPath(b.id)} target="_blank" rel="noopener" style={{...S.act,background:"#34d399",borderColor:"#34d399",color:"#06281d"}}>Brief (PDF)</a>
           <CopyLink path={basinPath(b.id)} style={S.act}/>
           <button onClick={()=>onCompare(b.id)} style={S.act}>Compare</button>
         </div>
-        <div style={{display:"flex",gap:4,marginBottom:16,padding:3,background:"#091019",borderRadius:8,border:"1px solid #1a2338"}}>
+        <div style={{display:"flex",gap:4,marginBottom:16,padding:3,background:"#0b0c0e",borderRadius:8,border:"1px solid #24282c"}}>
           {VIEW_MODES.map(m=>{const on=viewMode===m.id;return(
-            <button key={m.id} onClick={()=>setViewMode(m.id)} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:5,padding:"7px 6px",borderRadius:6,border:"none",cursor:"pointer",fontSize:10,fontWeight:600,fontFamily:"inherit",background:on?"#1a2338":"transparent",color:on?"#e2e8f0":"#94a3b8",transition:"all .15s"}}>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={on?m.color:"#94a3b8"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={m.icon}/></svg>
+            <button key={m.id} onClick={()=>setViewMode(m.id)} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:5,padding:"7px 6px",borderRadius:6,border:"none",cursor:"pointer",fontSize:10,fontWeight:600,fontFamily:"inherit",background:on?"#24282c":"transparent",color:on?"#e4e8ea":"#9aa3aa",transition:"all .15s"}}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={on?m.color:"#9aa3aa"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={m.icon}/></svg>
               {m.label}
             </button>
           );})}
@@ -245,19 +253,20 @@ function Drawer({basin:b,onClose,sig,wl,onRounds,onCompare}) {
         ):viewMode==="block3d"?(
           <div key={vw} className="g-viz" style={{height:"calc(100vh - 200px)"}}><BasinViewer3D basin={b}/></div>
         ):(<>
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:20}}>
+        <BasinDial basin={b}/>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:1,marginBottom:20,background:"#24282c",border:"1px solid #24282c",borderRadius:12,overflow:"hidden"}}>
           {[{l:"Area",v:`${b.area_km2.toLocaleString()} km\u00B2`},{l:"Depth",v:`${b.depth_m[0]}\u2013${b.depth_m[1]}m`},{l:"Wells",v:b.wells_drilled ?? "\u2014"},{l:"Discovery",v:b.discovery_year||"\u2014"}].map(s=>(
-            <div key={s.l} style={S.statBox}><div style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".04em"}}>{s.l}</div><div style={{fontSize:16,fontWeight:700,color:"#e2e8f0",marginTop:2}}>{s.v}</div></div>
+            <div key={s.l} style={S.statBox}><div className="g-label" style={{fontSize:11,color:"#9aa3aa"}}>{s.l}</div><div className="g-num" style={{fontSize:15,color:"#f4f6f7",marginTop:3}}>{s.v}</div></div>
           ))}
         </div>
         {b.status==="Production"&&PRODUCTION[b.id]&&<div style={{...S.section,marginBottom:18}}>
           <div style={{...S.secTitle,marginBottom:6}}>Producing now: {PRODUCTION[b.id].kind.toLowerCase()}</div>
-          <p style={{margin:0,fontSize:13,color:"#cbd5e1",lineHeight:1.55}}>{PRODUCTION[b.id].text}</p>
-          <div style={{fontSize:11,color:"#94a3b8",marginTop:6}}>As of {PRODUCTION[b.id].asOf}. Source: <a href={PRODUCTION[b.id].url} target="_blank" rel="noopener noreferrer" style={{color:"#60a5fa"}}>{PRODUCTION[b.id].source}</a></div>
+          <p style={{margin:0,fontSize:13,color:"#c8ced2",lineHeight:1.55}}>{PRODUCTION[b.id].text}</p>
+          <div style={{fontSize:11,color:"#9aa3aa",marginTop:6}}>As of {PRODUCTION[b.id].asOf}. Source: <a href={PRODUCTION[b.id].url} target="_blank" rel="noopener noreferrer" style={{color:"#60a5fa"}}>{PRODUCTION[b.id].source}</a></div>
         </div>}
         <div style={{...S.section,marginBottom:18}}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8,gap:8}}><span style={{...S.secTitle,marginBottom:0}}>Resource Range</span><span style={{...S.pill,color:estOf(b).color,border:`1px solid ${estOf(b).color}40`}}>{estOf(b).label}</span></div>
-          <div style={{fontSize:11,color:"#94a3b8",lineHeight:1.5,marginBottom:14}}>{estOf(b).text}</div>
+          <div style={{fontSize:11,color:"#9aa3aa",lineHeight:1.5,marginBottom:14}}>{estOf(b).text}</div>
           <Bar label="Oil" p90={b.estimated_oil_mmbo.p90} p50={b.estimated_oil_mmbo.p50} p10={b.estimated_oil_mmbo.p10} unit="MMBO" accent="#fbbf24"/>
           <Bar label={b.est==="in_place"?"Gas in place":"Gas"} p90={b.estimated_gas_tcf.p90} p50={b.estimated_gas_tcf.p50} p10={b.estimated_gas_tcf.p10} unit="Tcf" accent="#60a5fa"/>
           <Published id={b.id}/>
@@ -275,9 +284,9 @@ function Drawer({basin:b,onClose,sig,wl,onRounds,onCompare}) {
         </div>
         <div style={{marginBottom:14}}>
           <div style={S.secTitle}>Analyst Notes</div>
-          <p style={{margin:0,fontSize:13,color:"#94a3b8",lineHeight:1.7}}>{b.notes}</p>
+          <p style={{margin:0,fontSize:13,color:"#9aa3aa",lineHeight:1.7}}>{b.notes}</p>
         </div>
-        <div style={{fontSize:10,color:"#94a3b8",borderTop:"1px solid #1e293b",paddingTop:12}}>Source: {b.source_url?<a href={b.source_url} target="_blank" rel="noopener noreferrer" style={{color:"#60a5fa"}}>{b.source}</a>:b.source}</div>
+        <div style={{fontSize:10,color:"#9aa3aa",borderTop:"1px solid #24282c",paddingTop:12}}>Source: {b.source_url?<a href={b.source_url} target="_blank" rel="noopener noreferrer" style={{color:"#60a5fa"}}>{b.source}</a>:b.source}</div>
         </>)}
         </Suspense>
         </ErrorBoundary>
@@ -340,27 +349,28 @@ export default function App() {
     <div className="g-root" style={S.root}>
       <style>{`
         *{box-sizing:border-box;margin:0;padding:0}
-        ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#0b1120}::-webkit-scrollbar-thumb{background:#1e293b;border-radius:4px}
+        ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#0b0c0e}::-webkit-scrollbar-thumb{background:#24282c;border-radius:4px}
         @keyframes slideIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
         @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
       `}</style>
       <Sidebar active={page} onNav={go}/>
-      <main className="g-main" style={S.main}>
+      <main className={"g-main"+(page==="map"&&!mobile?" full":"")} style={S.main}>
         <ErrorBoundary>
         {/* Top bar */}
         <header className="g-header" style={S.header}>
           <div style={S.headerLeft}>
+            <div className="g-label g-hide" style={{fontSize:11,color:"#9aa3aa",marginBottom:3}}>{(NAV_GROUPS.find(g=>g[1].includes(page))||["Work in progress"])[0]}{page==="countries"&&land?" \u203A Countries":""}</div>
             <h1 style={S.pageTitle}>{(page==="countries"&&land&&fromSlug(land,BASINS))||(PAGE_META[page]||PAGE_META.dash).title}</h1>
-            <span style={S.breadcrumb}>{(PAGE_META[page]||PAGE_META.dash).crumb}</span>
+            <span className="g-crumb" style={S.breadcrumb}>{(PAGE_META[page]||PAGE_META.dash).crumb}</span>
           </div>
           {FILTERED.includes(page)&&<div className="g-filters" style={S.headerRight}>
             <div className="g-search" style={S.searchWrap}>
-              <Ico sz={14} c="#475569"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></Ico>
+              <Ico sz={14} c="#6b747b"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></Ico>
               <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search basins, countries..." style={S.searchIn}/>
             </div>
-            <select value={ctry} onChange={e=>setCtry(e.target.value)} style={S.sel}>{COUNTRIES.map(c=><option key={c} value={c} style={{background:"#0f172a"}}>{c==="All"?"All Countries":c}</option>)}</select>
-            <button onClick={()=>setOnlyWatch(!onlyWatch)} style={{...S.sel,minWidth:0,color:onlyWatch?"#fbbf24":"#94a3b8",borderColor:onlyWatch?"#fbbf2450":"#1e2d45"}}>{"\u2605"} Watchlist{wl.names.length>0?" ("+wl.names.length+")":""}</button>
-            <select value={stat} onChange={e=>setStat(e.target.value)} style={S.sel}>{STATUSES.map(s=><option key={s} value={s} style={{background:"#0f172a"}}>{s==="All"?"All Status":s}</option>)}</select>
+            <select value={ctry} onChange={e=>setCtry(e.target.value)} style={S.sel}>{COUNTRIES.map(c=><option key={c} value={c} style={{background:"#121416"}}>{c==="All"?"All Countries":c}</option>)}</select>
+            <button onClick={()=>setOnlyWatch(!onlyWatch)} style={{...S.sel,minWidth:0,color:onlyWatch?"#fbbf24":"#9aa3aa",borderColor:onlyWatch?"#fbbf2450":"#2d3237"}}>{"\u2605"} Watchlist{wl.names.length>0?" ("+wl.names.length+")":""}</button>
+            <select value={stat} onChange={e=>setStat(e.target.value)} style={S.sel}>{STATUSES.map(s=><option key={s} value={s} style={{background:"#121416"}}>{s==="All"?"All Status":s}</option>)}</select>
           </div>}
         </header>
         {/* Content */}
@@ -370,7 +380,7 @@ export default function App() {
         <div className="g-body" style={S.body}>
           {page==="dash"&&<KPIs data={filtered}/>}
           {page==="dash"&&<Dashboard data={filtered} all={BASINS} sig={sig} wl={wl} onSel={setSel} onRounds={()=>go("rounds")}/>}
-          {page==="map"&&<Suspense fallback={<Loading/>}><MapPanel data={filtered} all={BASINS} city={city} onCity={setCity} sel={sel} onSel={setSel} mobile={mobile} height={mobile?"max(300px, calc(100dvh - 318px))":"calc(100vh - 220px)"}/></Suspense>}
+          {page==="map"&&<Suspense fallback={<Loading/>}><MapPanel data={filtered} all={BASINS} city={city} onCity={setCity} sel={sel} onSel={setSel} mobile={mobile} full={!mobile} height={mobile?"max(300px, calc(100dvh - 318px))":"100vh"}/></Suspense>}
           {page==="lib"&&<Library data={filtered} sel={sel} onSel={setSel} sig={sig} wl={wl} mobile={mobile}/>}
         </div>
         )}
@@ -384,71 +394,68 @@ export default function App() {
 
 // ── STYLES
 const S={
-  root:{display:"flex",width:"100%",minHeight:"100vh",background:"#080e1a",color:"#cbd5e1",fontFamily:"'Inter',sans-serif",fontSize:13},
+  root:{display:"flex",width:"100%",minHeight:"100vh",color:"#c8ced2",fontFamily:"'Inter',sans-serif",fontSize:13},
 
   // sidebar
-  sidebar:{width:230,minHeight:"100vh",background:"#0c1322",borderRight:"1px solid #1a2338",display:"flex",flexDirection:"column",flexShrink:0},
-  brand:{display:"flex",alignItems:"center",gap:10,padding:"22px 20px 18px",borderBottom:"1px solid #1a2338"},
-  brandIcon:{width:38,height:38,borderRadius:10,background:"linear-gradient(135deg,#064e3b 0%,#0d9488 100%)",display:"flex",alignItems:"center",justifyContent:"center"},
-  brandName:{fontSize:17,fontWeight:800,color:"#f1f5f9",letterSpacing:"-.02em"},
-  brandTag:{fontSize:10,color:"#94a3b8",marginTop:1},
-  navGroup:{fontSize:10,fontWeight:600,color:"#94a3b8",letterSpacing:".1em",padding:"12px 20px 4px"},
-  navItem:{display:"flex",alignItems:"center",gap:10,width:"100%",padding:"7px 20px",borderTop:"none",borderRight:"none",borderBottom:"none",background:"transparent",cursor:"pointer",fontSize:13,fontFamily:"inherit",fontWeight:500,color:"#94a3b8",borderLeftWidth:3,borderLeftStyle:"solid",borderLeftColor:"transparent",transition:"all .15s"},
-  navItemActive:{background:"#111b2e",borderLeftColor:"#34d399",color:"#e2e8f0"},
-  soonBadge:{marginLeft:"auto",fontSize:9,fontWeight:600,color:"#94a3b8",background:"#1a2338",padding:"2px 7px",borderRadius:4},
-  sideFooter:{padding:"16px 20px",borderTop:"1px solid #1a2338"},
-  footLine:{fontSize:10,color:"#94a3b8",lineHeight:1.6},
+  sidebar:{background:"#0b0c0e",borderRight:"1px solid #24282c",display:"flex",flexDirection:"column",flexShrink:0},
+  brand:{display:"flex",alignItems:"center",gap:10,padding:"16px 13px 14px"},
+  brandIcon:{width:38,height:38,flexShrink:0,borderRadius:10,background:"linear-gradient(135deg,#064e3b 0%,#0d9488 100%)",display:"flex",alignItems:"center",justifyContent:"center"},
+  brandName:{fontSize:17,fontWeight:800,color:"#f4f6f7",letterSpacing:"-.02em"},
+  brandTag:{fontSize:11,color:"#9aa3aa",marginTop:1},
+  navGroup:{fontSize:11,color:"#9aa3aa",padding:"6px 23px 4px"},
+  navItem:{display:"flex",alignItems:"center",gap:14,width:"100%",padding:"7px 21px",borderTop:"none",borderRight:"none",borderBottom:"none",background:"transparent",cursor:"pointer",fontSize:13,fontFamily:"inherit",fontWeight:500,color:"#9aa3aa",borderLeftWidth:3,borderLeftStyle:"solid",borderLeftColor:"transparent",transition:"all .15s"},
+  navItemActive:{background:"#171a1d",borderLeftColor:"#34d399",color:"#e4e8ea"},
 
   // header
-  header:{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"16px 28px",borderBottom:"1px solid #1a2338",background:"#0c1322",flexWrap:"wrap",gap:12},
+  header:{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"16px 28px",borderBottom:"1px solid #1c2023",background:"rgba(8,9,10,.86)",flexWrap:"wrap",gap:12},
   headerLeft:{},
-  pageTitle:{fontSize:20,fontWeight:700,color:"#f1f5f9",letterSpacing:"-.01em"},
-  breadcrumb:{fontSize:11,color:"#94a3b8",marginTop:2,display:"block"},
+  pageTitle:{fontSize:20,fontWeight:700,color:"#f4f6f7",letterSpacing:"-.01em"},
+  breadcrumb:{fontSize:11,color:"#9aa3aa",marginTop:2,display:"block"},
   headerRight:{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"},
-  searchWrap:{display:"flex",alignItems:"center",gap:7,background:"#111b2e",border:"1px solid #1e2d45",borderRadius:8,padding:"7px 12px",minWidth:240},
-  searchIn:{background:"transparent",border:"none",outline:"none",color:"#e2e8f0",fontSize:12,fontFamily:"inherit",width:"100%"},
-  sel:{background:"#111b2e",border:"1px solid #1e2d45",color:"#94a3b8",padding:"7px 12px",borderRadius:8,fontSize:12,fontFamily:"inherit",cursor:"pointer",outline:"none",appearance:"none",WebkitAppearance:"none",minWidth:110},
+  searchWrap:{display:"flex",alignItems:"center",gap:7,background:"#171a1d",border:"1px solid #2d3237",borderRadius:8,padding:"7px 12px",minWidth:240},
+  searchIn:{background:"transparent",border:"none",outline:"none",color:"#e4e8ea",fontSize:12,fontFamily:"inherit",width:"100%"},
+  sel:{background:"#171a1d",border:"1px solid #2d3237",color:"#9aa3aa",padding:"7px 12px",borderRadius:8,fontSize:12,fontFamily:"inherit",cursor:"pointer",outline:"none",appearance:"none",WebkitAppearance:"none",minWidth:110},
 
   // main
   main:{flex:1,display:"flex",flexDirection:"column",minWidth:0},
   body:{flex:1,padding:24,overflowY:"auto"},
 
   // kpis
-  kpiGrid:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:14,marginBottom:22},
-  kpiCard:{background:"#0c1322",border:"1px solid #1a2338",borderRadius:12,padding:"18px 20px"},
+  kpiGrid:{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:1,marginBottom:18,background:"#24282c",border:"1px solid #24282c",borderRadius:14,overflow:"hidden"},
+  kpiCard:{background:"#0f1113",padding:"16px 20px"},
   kpiTop:{display:"flex",justifyContent:"space-between",alignItems:"center"},
-  kpiLabel:{fontSize:12,color:"#94a3b8",fontWeight:500},
-  kpiDot:{width:9,height:9,borderRadius:"50%"},
+  kpiLabel:{fontSize:12,color:"#9aa3aa",fontWeight:500},
+  kpiDot:{width:7,height:7,borderRadius:"50%"},
   kpiBottom:{marginTop:8,display:"flex",alignItems:"baseline",gap:6},
-  kpiVal:{fontSize:28,fontWeight:800,letterSpacing:"-.02em"},
-  kpiUnit:{fontSize:11,color:"#94a3b8",fontWeight:500},
+  kpiVal:{fontSize:26,fontWeight:500,letterSpacing:"-.03em",color:"#f4f6f7"},
+  kpiUnit:{fontSize:11,color:"#9aa3aa",fontWeight:500},
 
   // cards
-  card:{background:"#0c1322",border:"1px solid #1a2338",borderRadius:12,overflow:"hidden"},
-  cardHead:{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"13px 18px",borderBottom:"1px solid #1a2338"},
-  cardLabel:{fontSize:14,fontWeight:600,color:"#e2e8f0"},
+  card:{background:"#0f1113",border:"1px solid #24282c",borderRadius:14,overflow:"hidden"},
+  cardHead:{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"13px 18px",borderBottom:"1px solid #24282c"},
+  cardLabel:{fontSize:14,fontWeight:600,color:"#e4e8ea"},
   cardBadge:{fontSize:10,fontWeight:600,color:"#34d399",background:"#34d39912",padding:"3px 9px",borderRadius:6,border:"1px solid #34d39920"},
 
   // legend
-  legendRow:{display:"flex",gap:14,padding:"10px 18px",borderTop:"1px solid #1a2338"},
+  legendRow:{display:"flex",gap:14,padding:"10px 18px",borderTop:"1px solid #24282c"},
 
   // grid
   grid2:{display:"grid",gridTemplateColumns:"420px 1fr",gap:18,alignItems:"start"},
 
   // table
-  th:{textAlign:"left",padding:"10px 14px",fontSize:10,fontWeight:600,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".06em",borderBottom:"1px solid #1a2338",background:"#091019",position:"sticky",top:0,zIndex:2},
-  td:{padding:"11px 14px",color:"#94a3b8",whiteSpace:"nowrap"},
+  th:{textAlign:"left",padding:"10px 14px",color:"#9aa3aa",borderBottom:"1px solid #24282c",background:"#0b0c0e",position:"sticky",top:0,zIndex:2},
+  td:{padding:"11px 14px",color:"#9aa3aa",whiteSpace:"nowrap"},
   pill:{fontSize:10,fontWeight:600,padding:"3px 9px",borderRadius:6,display:"inline-block"},
 
   // drawer
-  drawer:{position:"fixed",top:0,right:0,bottom:0,width:420,background:"#0c1322",borderLeft:"1px solid #1a2338",zIndex:2000,overflowY:"auto",animation:"slideIn .22s ease-out",boxShadow:"-12px 0 40px rgba(0,0,0,.5)"},
+  drawer:{position:"fixed",top:0,right:0,bottom:0,width:420,background:"#0f1113",borderLeft:"1px solid #24282c",zIndex:2000,overflowY:"auto",animation:"slideIn .22s ease-out",boxShadow:"-12px 0 40px rgba(0,0,0,.5)"},
   drawerInner:{padding:26},
-  act:{flex:1,display:"flex",alignItems:"center",justifyContent:"center",minHeight:38,padding:"0 12px",borderRadius:8,border:"1px solid #1e2d45",background:"#111b2e",color:"#cbd5e1",fontSize:12,fontWeight:600,fontFamily:"inherit",textDecoration:"none",cursor:"pointer"},
-  xBtn:{background:"#111b2e",border:"1px solid #1e2d45",borderRadius:8,width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"},
+  act:{flex:1,display:"flex",alignItems:"center",justifyContent:"center",minHeight:38,padding:"0 12px",borderRadius:8,border:"1px solid #2d3237",background:"#171a1d",color:"#c8ced2",fontSize:12,fontWeight:600,fontFamily:"inherit",textDecoration:"none",cursor:"pointer"},
+  xBtn:{background:"#171a1d",border:"1px solid #2d3237",borderRadius:8,width:32,height:32,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"},
 
   // detail
-  statBox:{background:"#111b2e",borderRadius:8,padding:"10px 14px",border:"1px solid #1e2d4530"},
-  section:{background:"#091019",borderRadius:10,padding:16,border:"1px solid #1a2338"},
-  secTitle:{fontSize:11,fontWeight:600,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".06em",marginBottom:12},
-  tag:{fontSize:11,padding:"4px 10px",borderRadius:6,background:"#111b2e",color:"#94a3b8",border:"1px solid #1e2d4530",fontWeight:500},
+  statBox:{background:"#0f1113",padding:"10px 14px"},
+  section:{background:"#0b0c0e",borderRadius:10,padding:16,border:"1px solid #24282c"},
+  secTitle:{fontFamily:"var(--mono)",fontSize:12,fontWeight:500,color:"#9aa3aa",marginBottom:12},
+  tag:{fontSize:11,padding:"4px 10px",borderRadius:6,background:"#171a1d",color:"#9aa3aa",border:"1px solid #2d323730",fontWeight:500},
 };

@@ -7,7 +7,7 @@ import { apiLabel, logUrl } from "../forecast/section";
 import * as P from "../forecast/porosity";
 
 var pc = function (v) { return v === null || v === undefined || isNaN(v) ? "none" : (v * 100).toFixed(1) + "%"; };
-var RAW = "#60a5fa", EST = "#34d399", NEU = "#fbbf24", REF = "#f1f5f9", MAX = 0.35;
+var RAW = "#60a5fa", EST = "#34d399", NEU = "#fbbf24", REF = "#f4f6f7", MAX = 0.35;
 
 function Track(props) {
   var box = useRef(null), ws = useState(600);
@@ -19,9 +19,9 @@ function Track(props) {
   var draw = [[NEU, function (r) { return r[2]; }], [RAW, function (r) { return r[1] === null ? null : P.porosity(r[1]); }], [EST, function (r) { return r[1] === null || (props.inside && (r[0] < props.layers[0].top || r[0] > props.layers[0].base)) ? null : P.porosity(r[1], props.set); }], [REF, function (r) { return r[5]; }]];
   return (
     <div ref={box}><svg viewBox={"0 0 " + W + " " + H} role="img" aria-label="Porosity against depth" style={{ width: "100%", height: "auto", display: "block" }}>
-      {props.layers.map(function (q, i) { return <g key={q.n + q.top}><rect x={l} y={Y(Math.max(a, q.top))} width={W - l - 8} height={Math.max(0, Y(Math.min(b, q.base)) - Y(Math.max(a, q.top)))} fill={i % 2 ? "#14203a" : "#101a30"} /><text x={W - 12} y={Y(Math.max(a, q.top)) + 15} textAnchor="end" fontSize="12" fill="#cbd5e1">{q.n}</text></g>; })}
-      {[0, 0.1, 0.2, 0.3].map(function (v) { return <g key={v}><line x1={X(v)} x2={X(v)} y1={t} y2={H - 8} stroke={v ? "#1e2d45" : "#64748b"} /><text x={X(v)} y={14} textAnchor="middle" fontSize="12" fill="#94a3b8">{v * 100}%</text></g>; })}
-      {ticks.map(function (d) { return <text key={d} x={l - 6} y={Y(d) + 4} textAnchor="end" fontSize="12" fill="#94a3b8">{n0(d)}</text>; })}
+      {props.layers.map(function (q, i) { return <g key={q.n + q.top}><rect x={l} y={Y(Math.max(a, q.top))} width={W - l - 8} height={Math.max(0, Y(Math.min(b, q.base)) - Y(Math.max(a, q.top)))} fill={i % 2 ? "#1c2023" : "#15181a"} /><text x={W - 12} y={Y(Math.max(a, q.top)) + 15} textAnchor="end" fontSize="12" fill="#c8ced2">{q.n}</text></g>; })}
+      {[0, 0.1, 0.2, 0.3].map(function (v) { return <g key={v}><line x1={X(v)} x2={X(v)} y1={t} y2={H - 8} stroke={v ? "#2d3237" : "#7d868d"} /><text x={X(v)} y={14} textAnchor="middle" fontSize="12" fill="#9aa3aa">{v * 100}%</text></g>; })}
+      {ticks.map(function (d) { return <text key={d} x={l - 6} y={Y(d) + 4} textAnchor="end" fontSize="12" fill="#9aa3aa">{n0(d)}</text>; })}
       {draw.map(function (q, i) { return <path key={i} d={line(q[1])} fill="none" stroke={q[0]} strokeWidth={i === 2 ? 1.8 : 1.2} strokeOpacity={i === 2 ? 1 : 0.85} />; })}
     </svg></div>
   );
@@ -50,12 +50,12 @@ function Midland(props) {
   return <>
     <section style={Object.assign({}, ST.card, { gridColumn: "1 / -1" })}>
       <h2 style={ST.h}>Midland Basin, three wells traced from scanned logs</h2>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>{names.map(function (q, i) { return <button key={q.api} onClick={function () { is[1](i); }} aria-pressed={i === is[0]} style={{ background: i === is[0] ? "#12322b" : "#080e1a", border: "1px solid " + (i === is[0] ? "#34d399" : "#1e2d45"), color: "#e2e8f0", borderRadius: 8, padding: "8px 12px", fontSize: 13, fontFamily: "inherit", cursor: "pointer", minHeight: 38 }}>{q.name}</button>; })}</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>{names.map(function (q, i) { return <button key={q.api} onClick={function () { is[1](i); }} aria-pressed={i === is[0]} style={{ background: i === is[0] ? "#12322b" : "#08090a", border: "1px solid " + (i === is[0] ? "#34d399" : "#2d3237"), color: "#e4e8ea", borderRadius: 8, padding: "8px 12px", fontSize: 13, fontFamily: "inherit", cursor: "pointer", minHeight: 38 }}>{q.name}</button>; })}</div>
       <p style={Object.assign({}, ST.p, { marginBottom: 8 })}><a href={logUrl(w.api)} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{apiLabel(w.api)}</a>, {w.county} County{w.year ? ", logged " + w.year : ""}.{w.layers[0].rhob === null ? " This well has a neutron log only, so no porosity estimate is possible." : ""}</p>
       {w.log ? <><Track log={w.log} set={s} layers={w.layers} /><Key items={w.layers[0].rhob === null ? [[NEU, "Neutron log as printed"]] : [[EST, "Estimate"], [RAW, "Density log as printed"], [NEU, "Neutron log as printed"]]} /></> : <p style={ST.dim}>The ink on this scan is too faint to draw a curve we would stand behind, so only averages are shown.</p>}
-      <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", marginTop: 12, fontSize: 13, color: "#cbd5e1" }}>
-        <thead><tr style={{ color: "#94a3b8", textAlign: "right" }}>{["Layer", "Estimate", "Density", "Neutron"].map(function (h, i) { return <th key={h} style={{ textAlign: i ? "right" : "left", padding: "4px 8px 4px 0" }}>{h}</th>; })}</tr></thead>
-        <tbody>{w.layers.map(function (q) { var r = q.rhob ? P.range(q.rhob, s) : null, lime = q.n === "Strawn"; return <tr key={q.n} style={{ borderTop: "1px solid #111a2c", textAlign: "right" }}><td style={{ textAlign: "left", padding: "6px 8px 6px 0" }}>{q.n}<br /><span style={ST.dim}>{n0(q.top)} to {n0(q.base)} ft{q.wash > 5 ? ", " + q.wash + "% washed out" : ""}</span></td><td style={{ color: EST, padding: "6px 8px 6px 0" }}>{!r ? "none" : lime ? "limestone, use the density log" : <><b>{pc(P.porosity(q.rhob, s))}</b><br /><span style={ST.dim}>{pc(Math.max(0, r[0]))} to {pc(r[1])}</span></>}</td><td style={{ padding: "6px 8px 6px 0" }}>{q.rhob ? pc(P.porosity(q.rhob)) : "none"}</td><td style={{ padding: "6px 0" }}>{pc(q.nphi)}</td></tr>; })}</tbody>
+      <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", marginTop: 12, fontSize: 13, color: "#c8ced2" }}>
+        <thead><tr style={{ color: "#9aa3aa", textAlign: "right" }}>{["Layer", "Estimate", "Density", "Neutron"].map(function (h, i) { return <th key={h} style={{ textAlign: i ? "right" : "left", padding: "4px 8px 4px 0" }}>{h}</th>; })}</tr></thead>
+        <tbody>{w.layers.map(function (q) { var r = q.rhob ? P.range(q.rhob, s) : null, lime = q.n === "Strawn"; return <tr key={q.n} style={{ borderTop: "1px solid #15181a", textAlign: "right" }}><td style={{ textAlign: "left", padding: "6px 8px 6px 0" }}>{q.n}<br /><span style={ST.dim}>{n0(q.top)} to {n0(q.base)} ft{q.wash > 5 ? ", " + q.wash + "% washed out" : ""}</span></td><td style={{ color: EST, padding: "6px 8px 6px 0" }}>{!r ? "none" : lime ? "limestone, use the density log" : <><b>{pc(P.porosity(q.rhob, s))}</b><br /><span style={ST.dim}>{pc(Math.max(0, r[0]))} to {pc(r[1])}</span></>}</td><td style={{ padding: "6px 8px 6px 0" }}>{q.rhob ? pc(P.porosity(q.rhob)) : "none"}</td><td style={{ padding: "6px 0" }}>{pc(q.nphi)}</td></tr>; })}</tbody>
       </table></div>
       <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>Middle value in each layer. The range moves the mineral density by 0.05 g/cc either way, which is about how well it is known without core.</p>
     </section>
@@ -86,7 +86,7 @@ function Appalachia(props) {
   return <>
     <section style={Object.assign({}, ST.card, { gridColumn: "1 / -1" })}>
       <h2 style={ST.h}>Marcellus, 28 West Virginia wells with digital logs</h2>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>{drawn.map(function (q) { return <button key={q.api} onClick={function () { is[1](q.api); }} aria-pressed={q.api === w.api} style={{ background: q.api === w.api ? "#12322b" : "#080e1a", border: "1px solid " + (q.api === w.api ? "#34d399" : "#1e2d45"), color: "#e2e8f0", borderRadius: 8, padding: "8px 12px", fontSize: 13, fontFamily: "inherit", cursor: "pointer", minHeight: 38 }}>{q.county} County</button>; })}</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>{drawn.map(function (q) { return <button key={q.api} onClick={function () { is[1](q.api); }} aria-pressed={q.api === w.api} style={{ background: q.api === w.api ? "#12322b" : "#08090a", border: "1px solid " + (q.api === w.api ? "#34d399" : "#2d3237"), color: "#e4e8ea", borderRadius: 8, padding: "8px 12px", fontSize: 13, fontFamily: "inherit", cursor: "pointer", minHeight: 38 }}>{q.county} County</button>; })}</div>
       <Track inside log={w.log} set={mine(w)} layers={[{ n: "Marcellus", top: w.top, base: w.base }]} />
       <Key items={[[EST, "Estimate"], [RAW, "Density log, limestone scale"], [REF, "Interpreted porosity in the state's file"]]} />
       <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>The estimate uses one organic carbon value for the whole Marcellus in this well, {mine(w).toc.toFixed(1)}%, so it is drawn only there.</p>
@@ -104,7 +104,7 @@ function Appalachia(props) {
       <Row k={"Average, " + checked.length + " wells with their own organic carbon"} c="#34d399">{pc(P.mean(checked.map(est)))}</Row>
       <Row k={"Average, " + (all.length - checked.length) + " wells using the slider's value"}>{pc(P.mean(all.filter(function (q) { return q.toc === null; }).map(est)))}</Row>
       {neut.length > 0 && <Row k={"Neutron log, " + neut.length + " wells that have one"}>{pc(P.mean(neut.map(function (q) { return q.nphi; })))}</Row>}
-      <details style={{ marginTop: 10 }}><summary style={{ cursor: "pointer", fontSize: 13, color: "#cbd5e1" }}>Well by well</summary>
+      <details style={{ marginTop: 10 }}><summary style={{ cursor: "pointer", fontSize: 13, color: "#c8ced2" }}>Well by well</summary>
         {all.map(function (q) { return <Row key={q.api} k={<><a href={logUrl(q.api, "WV")} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{apiLabel(q.api, "WV")}</a>{", " + q.county + ", " + n0(q.top) + " to " + n0(q.base) + " ft" + (q.toc === null ? ", no organic carbon log" : "")}</>}>{est(q) < 0 ? "below zero" : pc(est(q))}</Row>; })}
       </details>
       <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Layer picks and logs: West Virginia Geological and Economic Survey. Included: every well with a pick, a density log over at least 90% of the layer, and 20 ft or more of Marcellus. Washed-out hole was not screened. Wells without their own organic carbon curve are much less certain, because one value cannot suit them all. An estimate below zero means these settings do not suit that well.</p>
@@ -119,7 +119,7 @@ export default function Porosity() {
   if (!d) return <p style={ST.p}>Loading the logs.</p>;
   return (
     <div>
-      <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>{[["mid", "Midland Basin"], ["app", "Marcellus"]].map(function (q) { return <button key={q[0]} onClick={function () { ts[1](q[0]); }} aria-pressed={t === q[0]} style={{ minHeight: 38, padding: "0 14px", borderRadius: 8, fontSize: 13, fontWeight: 600, fontFamily: "inherit", cursor: "pointer", border: "1px solid " + (t === q[0] ? "#34d399" : "#1e2d45"), background: t === q[0] ? "#12322b" : "#080e1a", color: "#e2e8f0" }}>{q[1]}</button>; })}</div>
+      <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>{[["mid", "Midland Basin"], ["app", "Marcellus"]].map(function (q) { return <button key={q[0]} onClick={function () { ts[1](q[0]); }} aria-pressed={t === q[0]} style={{ minHeight: 38, padding: "0 14px", borderRadius: 8, fontSize: 13, fontWeight: 600, fontFamily: "inherit", cursor: "pointer", border: "1px solid " + (t === q[0] ? "#34d399" : "#2d3237"), background: t === q[0] ? "#12322b" : "#08090a", color: "#e4e8ea" }}>{q[1]}</button>; })}</div>
       <div style={{ display: "grid", gridTemplateColumns: COLS, gap: 16, alignItems: "start" }}>{t === "mid" ? <Midland d={d} /> : <Appalachia d={d} />}</div>
     </div>
   );

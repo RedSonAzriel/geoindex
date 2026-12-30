@@ -22,10 +22,10 @@ function Map(props) {
   var ref = useRef(null), d = props.d, p0 = M.toXY(d, BOX.la0, BOX.lo0), p1 = M.toXY(d, BOX.la1, BOX.lo1), w = 760, k = w / (p1[0] - p0[0]), h = Math.round((p1[1] - p0[1]) * k);
   useEffect(function () {
     var c = ref.current.getContext("2d"), X = function (x) { return (x - p0[0]) * k; }, Y = function (y) { return h - (y - p0[1]) * k; };
-    c.fillStyle = "#080e1a"; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#08090a"; c.fillRect(0, 0, w, h);
     props.wells.forEach(function (q) { c.fillStyle = q.gas ? BINS.find(function (b) { return q.gas < b[0]; })[1] : GREY; c.globalAlpha = q.gas ? 0.85 : 0.4; c.fillRect(X(q.x) - 1.3, Y(q.y) - 1.3, 2.6, 2.6); });
     c.globalAlpha = 1; c.font = "600 15px Inter, sans-serif";
-    TOWNS.forEach(function (t) { var q = M.toXY(d, t[1], t[2]); c.fillStyle = "#fff"; c.fillRect(X(q[0]) - 2, Y(q[1]) - 2, 5, 5); var end = X(q[0]) > w - 110, tx = X(q[0]) + (end ? -6 : 8); c.textAlign = end ? "right" : "left"; c.strokeStyle = "#080e1a"; c.lineWidth = 4; c.strokeText(t[0], tx, Y(q[1]) + 5); c.fillText(t[0], tx, Y(q[1]) + 5); });
+    TOWNS.forEach(function (t) { var q = M.toXY(d, t[1], t[2]); c.fillStyle = "#fff"; c.fillRect(X(q[0]) - 2, Y(q[1]) - 2, 5, 5); var end = X(q[0]) > w - 110, tx = X(q[0]) + (end ? -6 : 8); c.textAlign = end ? "right" : "left"; c.strokeStyle = "#08090a"; c.lineWidth = 4; c.strokeText(t[0], tx, Y(q[1]) + 5); c.fillText(t[0], tx, Y(q[1]) + 5); });
     if (!isNaN(props.at.lat) && !isNaN(props.at.lon)) { var s = M.toXY(d, props.at.lat, props.at.lon); c.beginPath(); c.arc(X(s[0]), Y(s[1]), 9, 0, 7); c.strokeStyle = "#fff"; c.lineWidth = 3; c.stroke(); }
   });
   return <canvas ref={ref} width={w} height={h} role="img" aria-label="Map of gas wells coloured by first-year gas. Select a point to move the planned well." style={{ width: "100%", height: "auto", borderRadius: 8, cursor: "crosshair", display: "block" }}
@@ -41,7 +41,7 @@ export default function MarcellusGas() {
     if (!wells || !ok) return null; var q = M.toXY(d, p.lat, p.lon);
     return { near: M.nearest(wells, q[0], q[1], 8).filter(function (w) { return w.miles <= 25; }), f: M.forecast(wells, q[0], q[1], { length: len, play: play }), depth: M.local(wells, q[0], q[1], "depth"), thick: M.local(wells, q[0], q[1], "thick") };
   }, [wells, p, len]);
-  var tabs = <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>{Object.keys(PLAYS).map(function (k) { return <button key={k} aria-pressed={k === play} onClick={function () { ys[1](k); ps[1]({ lat: PLAYS[k].places[0][1], lon: PLAYS[k].places[0][2] }); }} style={{ minHeight: 38, padding: "0 14px", borderRadius: 8, fontSize: 13, fontWeight: 600, fontFamily: "inherit", cursor: "pointer", border: "1px solid " + (k === play ? "#34d399" : "#1e2d45"), background: k === play ? "#12322b" : "#080e1a", color: "#e2e8f0" }}>{PLAYS[k].name}</button>; })}</div>;
+  var tabs = <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>{Object.keys(PLAYS).map(function (k) { return <button key={k} aria-pressed={k === play} onClick={function () { ys[1](k); ps[1]({ lat: PLAYS[k].places[0][1], lon: PLAYS[k].places[0][2] }); }} style={{ minHeight: 38, padding: "0 14px", borderRadius: 8, fontSize: 13, fontWeight: 600, fontFamily: "inherit", cursor: "pointer", border: "1px solid " + (k === play ? "#34d399" : "#2d3237"), background: k === play ? "#12322b" : "#08090a", color: "#e4e8ea" }}>{PLAYS[k].name}</button>; })}</div>;
   if (!wells) return <section style={ST.card}>{tabs}<p style={ST.p}>{es[0] === play ? "The gas well data could not be loaded. Reload the page to try again." : "Loading the gas wells."}</p></section>;
   var count = function (st) { return wells.filter(function (w) { return w.st === st; }).length; }, dated = function (st) { return wells.filter(function (w) { return w.st === st && w.gas; }).length; };
   var f = r && r.f, ages = f ? f.near.map(function (w) { return (M.NOW - w.first) / 12; }).sort(function (a, b) { return a - b; }) : [], old = f ? ages[10] : 0, foot = f && f.way === "foot", guess = r && r.depth && r.depth.states.some(function (x) { return x !== "WV"; });
@@ -50,7 +50,7 @@ export default function MarcellusGas() {
       <section style={Object.assign({}, ST.card, { gridColumn: "1 / -1" })}>
         <h2 style={ST.h}>{Q.name} gas wells in Pennsylvania, West Virginia and Ohio</h2>
         {tabs}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>{Q.places.map(function (q) { var on = p.lat === q[1] && p.lon === q[2]; return <button key={q[0]} onClick={function () { ps[1]({ lat: q[1], lon: q[2] }); }} aria-pressed={on} style={{ background: on ? "#12322b" : "#080e1a", border: "1px solid " + (on ? "#34d399" : "#1e2d45"), color: "#e2e8f0", borderRadius: 8, padding: "8px 12px", fontSize: 13, fontFamily: "inherit", cursor: "pointer", minHeight: 38 }}>{q[0]}</button>; })}</div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>{Q.places.map(function (q) { var on = p.lat === q[1] && p.lon === q[2]; return <button key={q[0]} onClick={function () { ps[1]({ lat: q[1], lon: q[2] }); }} aria-pressed={on} style={{ background: on ? "#12322b" : "#08090a", border: "1px solid " + (on ? "#34d399" : "#2d3237"), color: "#e4e8ea", borderRadius: 8, padding: "8px 12px", fontSize: 13, fontFamily: "inherit", cursor: "pointer", minHeight: 38 }}>{q[0]}</button>; })}</div>
         <Map d={d} wells={wells} at={p} pick={function (lat, lon) { ps[1]({ lat: lat, lon: lon }); }} />
         <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", marginTop: 8 }}><span style={ST.dim}>Gas in the first year:</span>{BINS.map(function (b) { return <span key={b[2]} style={ST.dim}><i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 2, background: b[1], marginRight: 6 }} />{b[2]}</span>; })}<span style={ST.dim}><i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 2, background: GREY, marginRight: 6 }} />No first-year figure</span></div>
       </section>

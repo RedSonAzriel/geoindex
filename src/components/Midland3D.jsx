@@ -12,7 +12,7 @@ var ROCK = { "Upper Spraberry": "#5b8bc4", "Lower Spraberry": "#3fa39b", Dean: "
 var VIEWS = [["Most of the basin", 32.01, -101.86, 34], ["Midland County, north", 32.05, -101.95, 5], ["Midland County, south", 31.9, -102.1, 5], ["Upton and Reagan", 31.5, -101.6, 5]];
 var FLOOR = 12500, NOW = 203;
 var OIL = [[8, "#3b6fb6", "Under 8 barrels a foot"], [14, "#34b89a", "8 to 14"], [20, "#d7c94a", "14 to 20"], [Infinity, "#fb923c", "Over 20"]], NONE = "#8a97ad";
-var AGE = [[60, "#fbbf24", "Under 5 years old"], [120, "#60a5fa", "5 to 10 years"], [Infinity, "#e2e8f0", "Over 10 years"]];
+var AGE = [[60, "#fbbf24", "Under 5 years old"], [120, "#60a5fa", "5 to 10 years"], [Infinity, "#e4e8ea", "Over 10 years"]];
 
 function paint(by, d, w) {
   if (by === "age") return AGE.find(function (a) { return NOW - w.month < a[0]; })[1];
@@ -105,10 +105,10 @@ function build(host, o) {
   var pickM = keep(new THREE.LineBasicMaterial({ color: 0xffffff, depthTest: false })), pickG = keep(new THREE.BufferGeometry()), pickL = new THREE.Line(pickG, pickM); pickL.visible = false; pickL.renderOrder = 9; pickL.frustumCulled = false; scene.add(pickL);
   var shown = wells.length, state = { live: true, at: null, wind: 0.02, cloudy: 0 };
   function month(m) { wake = 90; choose(null); shown = 0; while (shown < wells.length && wells[shown].month <= m) shown++; geo.setDrawRange(0, shown ? ends[shown - 1] : 0); dotG.setDrawRange(0, shown); var k = 0; while (k < pads.length && pads[k].month <= m) k++; [pad, post, beam, head].forEach(function (q) { q.count = k; }); lamp.setDrawRange(0, k); return shown; }
-  var skyC = new THREE.Color(), day = new THREE.Color("#7fa6cf"), dusk = new THREE.Color("#c9825b"), night = new THREE.Color("#0b1222"); scene.background = skyC;
+  var skyC = new THREE.Color(), day = new THREE.Color("#7fa6cf"), dusk = new THREE.Color("#c9825b"), night = new THREE.Color("#0b0c0e"); scene.background = skyC;
   function light() {
     var s = S.sun(state.at || new Date(), o.lat, o.lon), f = Math.max(0, Math.min(1, (s.up + 4) / 14)), low = Math.max(0, 1 - Math.abs(s.up) / 9), a = s.az * Math.PI / 180, e = Math.max(4, s.up) * Math.PI / 180;
-    sunLight.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); sunLight.intensity = 0.15 + 1.0 * f * (1 - 0.45 * state.cloudy); sunLight.color.set(low > 0.4 && s.up > -4 ? 0xffc48a : 0xffffff); sky.intensity = 0.28 + 0.5 * f; skyC.copy(night).lerp(day, f).lerp(dusk, low * 0.55 * (s.up > -6 ? 1 : 0)); if (state.cloudy) skyC.lerp(new THREE.Color(f > 0.5 ? "#8d99a8" : "#10151f"), 0.5 * state.cloudy); lampM.opacity = 1 - f; o.sun(s);
+    sunLight.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); sunLight.intensity = 0.15 + 1.0 * f * (1 - 0.45 * state.cloudy); sunLight.color.set(low > 0.4 && s.up > -4 ? 0xffc48a : 0xffffff); sky.intensity = 0.28 + 0.5 * f; skyC.copy(night).lerp(day, f).lerp(dusk, low * 0.55 * (s.up > -6 ? 1 : 0)); if (state.cloudy) skyC.lerp(new THREE.Color(f > 0.5 ? "#8d99a8" : "#121416"), 0.5 * state.cloudy); lampM.opacity = 1 - f; o.sun(s);
   }
   function size() { var w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   var ro = new ResizeObserver(size); ro.observe(host); size();
@@ -146,7 +146,7 @@ function build(host, o) {
   };
 }
 
-var btn = function (on) { return { background: on ? "#12322b" : "#080e1a", border: "1px solid " + (on ? "#34d399" : "#1e2d45"), color: "#e2e8f0", borderRadius: 8, padding: "8px 12px", fontSize: 13, fontFamily: "inherit", cursor: "pointer", minHeight: 38 }; };
+var btn = function (on) { return { background: on ? "#12322b" : "#08090a", border: "1px solid " + (on ? "#34d399" : "#2d3237"), color: "#e4e8ea", borderRadius: 8, padding: "8px 12px", fontSize: 13, fontFamily: "inherit", cursor: "pointer", minHeight: 38 }; };
 // Hour of day at Midland, US Central time.
 var hourNow = function () { var p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()), g = function (t) { return +p.find(function (q) { return q.type === t; }).value; }; return g("hour") + g("minute") / 60; };
 var clockText = function (h) { return String(Math.floor(h)).padStart(2, "0") + ":" + String(Math.floor(h % 1 * 60)).padStart(2, "0"); };
@@ -191,13 +191,13 @@ export default function Midland3D() {
       <section style={Object.assign({}, ST.card, { gridColumn: "1 / -1" })}>
         <h2 style={ST.h}>Midland Basin in 3D</h2>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>{VIEWS.map(function (x) { var on = v.lat === x[1] && v.lon === x[2] && v.half === x[3]; return <button key={x[0]} aria-pressed={on} style={btn(on)} onClick={function () { vs[1]({ lat: x[1], lon: x[2], half: x[3] }); li[1](x[3] > 20 ? 0.3 : 0); }}>{x[0]}</button>; })}</div>
-        <div style={{ position: "relative", height: "min(68vh, 640px)", minHeight: 380, borderRadius: 10, overflow: "hidden", background: "#0b1222" }}>
+        <div style={{ position: "relative", height: "min(68vh, 640px)", minHeight: 380, borderRadius: 10, overflow: "hidden", background: "#0b0c0e" }}>
           <div ref={host} tabIndex={0} role="application" aria-label="3D block of the Midland Basin with terrain, rock layers and horizontal wells. Arrow keys turn it, plus and minus zoom. Use the Next well button below to read about wells."
             onKeyDown={function (e) { var k = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.08], ArrowDown: [0, 0.08] }[e.key], r = run.current; if (!r) return; if (k) { e.preventDefault(); r.turn(k[0], k[1]); } else if (e.key === "+" || e.key === "=") r.zoom(0.85); else if (e.key === "-") r.zoom(1.18); }} style={{ position: "absolute", inset: 0 }} />
           {!d && <p style={Object.assign({}, ST.p, { position: "absolute", left: 16, top: 14 })}>Loading the wells and the ground.</p>}
-          {d && <div style={{ position: "absolute", left: 12, top: 10, pointerEvents: "none", fontSize: 12, lineHeight: 1.5, color: "#f1f5f9", textShadow: "0 1px 3px #000" }}>{q ? "Midland airport" + (q.at ? " at " + new Date(q.at).toLocaleTimeString("en-US", { timeZone: "America/Chicago", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "") + ": " + [q.f === null ? null : q.f + "°F", q.text, q.mph === null ? null : "wind " + q.mph + " mph"].filter(Boolean).join(", ") : "Live weather not available"}<br />{(hr[0] === null ? "Now, " + clockText(hourNow()) : clockText(hr[0])) + " in Midland" + (su[0] && su[0].up < -6 ? ", night" : "")}</div>}
-          {d && <div style={{ position: "absolute", right: 10, bottom: 10, display: "flex", gap: 6 }}>{finger && <button aria-pressed={tu[0]} onClick={function () { tu[1](!tu[0]); }} style={Object.assign(btn(tu[0]), { background: tu[0] ? "#12322b" : "rgba(8,14,26,.8)" })}>{tu[0] ? "Done turning" : "Turn it"}</button>}{[["+", 0.8, "Zoom in"], ["−", 1.25, "Zoom out"]].map(function (z) { return <button key={z[0]} aria-label={z[2]} onClick={function () { if (run.current) run.current.zoom(z[1]); }} style={Object.assign(btn(false), { width: 40, padding: 0, fontSize: 18, background: "rgba(8,14,26,.8)" })}>{z[0]}</button>; })}</div>}
-          {d && !us[0] && <div style={{ position: "absolute", left: 12, bottom: 12, right: finger ? 210 : 110, pointerEvents: "none", fontSize: 12, color: "#f1f5f9", textShadow: "0 1px 3px #000" }}>{finger ? (big ? "Tap the ground to go down into it." : "Tap a well to read about it.") : big ? "Drag to turn. Select a spot on the ground to go down into it." : "Drag to turn. Select a well to read about it."}</div>}
+          {d && <div style={{ position: "absolute", left: 12, top: 10, pointerEvents: "none", fontSize: 12, lineHeight: 1.5, color: "#f4f6f7", textShadow: "0 1px 3px #000" }}>{q ? "Midland airport" + (q.at ? " at " + new Date(q.at).toLocaleTimeString("en-US", { timeZone: "America/Chicago", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "") + ": " + [q.f === null ? null : q.f + "°F", q.text, q.mph === null ? null : "wind " + q.mph + " mph"].filter(Boolean).join(", ") : "Live weather not available"}<br />{(hr[0] === null ? "Now, " + clockText(hourNow()) : clockText(hr[0])) + " in Midland" + (su[0] && su[0].up < -6 ? ", night" : "")}</div>}
+          {d && <div style={{ position: "absolute", right: 10, bottom: 10, display: "flex", gap: 6 }}>{finger && <button aria-pressed={tu[0]} onClick={function () { tu[1](!tu[0]); }} style={Object.assign(btn(tu[0]), { background: tu[0] ? "#12322b" : "rgba(11,12,14,.8)" })}>{tu[0] ? "Done turning" : "Turn it"}</button>}{[["+", 0.8, "Zoom in"], ["−", 1.25, "Zoom out"]].map(function (z) { return <button key={z[0]} aria-label={z[2]} onClick={function () { if (run.current) run.current.zoom(z[1]); }} style={Object.assign(btn(false), { width: 40, padding: 0, fontSize: 18, background: "rgba(11,12,14,.8)" })}>{z[0]}</button>; })}</div>}
+          {d && !us[0] && <div style={{ position: "absolute", left: 12, bottom: 12, right: finger ? 210 : 110, pointerEvents: "none", fontSize: 12, color: "#f4f6f7", textShadow: "0 1px 3px #000" }}>{finger ? (big ? "Tap the ground to go down into it." : "Tap a well to read about it.") : big ? "Drag to turn. Select a spot on the ground to go down into it." : "Drag to turn. Select a well to read about it."}</div>}
         </div>
         {nt[0] && <p style={Object.assign({}, ST.dim, { marginTop: 8, color: "#fbbf24" })}>{nt[0]}</p>}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>

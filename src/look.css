@@ -1,0 +1,47 @@
+/* Shared look of the dark pages. Phone overrides are in mobile.css and win because they use !important. */
+:root { --mono: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+.g-root { background: #08090a radial-gradient(#1b1e21 1px, transparent 1.2px) 0 0 / 22px 22px; }
+.g-num, .g-root th, .g-label { font-family: var(--mono) !important; }
+.g-num { font-variant-numeric: tabular-nums; }
+.g-root td { font-variant-numeric: tabular-nums; }
+.g-root th { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; font-size: 11px !important; }
+.g-root :focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
+
+/* Menu: a slim strip of icons that opens over the page on hover or keyboard focus, or stays open when pinned. */
+.g-rail { width: 64px; flex-shrink: 0; }
+.g-rail.pin { width: 232px; }
+.g-sidebar { position: fixed; top: 0; bottom: 0; left: 0; width: 64px; overflow: hidden auto; scrollbar-width: none; z-index: 1900; transition: width .16s ease .08s, box-shadow .16s ease .08s; }
+.g-sidebar::-webkit-scrollbar { display: none; }
+.g-rail.pin .g-sidebar, .g-rail:not(.shut) .g-sidebar:hover, .g-rail:not(.shut) .g-sidebar:focus-within { width: 232px; }
+.g-rail:not(.pin):not(.shut) .g-sidebar:hover, .g-rail:not(.pin):not(.shut) .g-sidebar:focus-within { box-shadow: 16px 0 48px rgba(0, 0, 0, .55); }
+.g-sidebar .g-word { opacity: 0; transition: opacity .12s ease .08s; white-space: nowrap; }
+.g-rail.pin .g-word, .g-rail:not(.shut) .g-sidebar:hover .g-word, .g-rail:not(.shut) .g-sidebar:focus-within .g-word { opacity: 1; }
+.g-navi { position: relative; }
+.g-navi:hover { background: #171a1d !important; color: #f4f6f7 !important; }
+@media (hover: none) { .g-rail, .g-rail .g-sidebar { width: 232px !important; } .g-sidebar .g-word { opacity: 1 !important; } .g-pin { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .g-sidebar, .g-sidebar .g-word { transition: none; } }
+
+/* The map fills the page, and the header, layers and key float over it. */
+.g-main.full { position: relative; height: 100vh; overflow: hidden; }
+.g-main.full .g-header { position: absolute; left: 0; right: 0; top: 0; z-index: 2; background: linear-gradient(rgba(8, 9, 10, .9), rgba(8, 9, 10, 0)) !important; border: 0 !important; pointer-events: none; }
+.g-main.full .g-header > * { pointer-events: auto; }
+.g-main.full .g-body { padding: 0 !important; overflow: hidden !important; }
+.g-globe { background: radial-gradient(circle at var(--rx, 50%) 50%, transparent calc(var(--rim, 9999px) - 6px), rgba(94, 214, 200, .5) var(--rim, 9999px), rgba(64, 170, 190, .16) calc(var(--rim, 9999px) + 26px), transparent calc(var(--rim, 9999px) + 90px)), #08090a radial-gradient(#24282c 1px, transparent 1.2px) 0 0 / 22px 22px; }
+.g-float { background: rgba(15, 17, 19, .88); backdrop-filter: blur(14px); border: 1px solid #2d3237; border-radius: 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, .4); }
+
+.g-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; background: none; border: 0; padding: 8px 0; font: 500 12px Inter, sans-serif; color: #e4e8ea; cursor: pointer; text-align: left; }
+.g-switch i { width: 30px; height: 17px; border-radius: 9px; background: #2d3237; position: relative; flex-shrink: 0; transition: background .15s; }
+.g-switch i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 13px; height: 13px; border-radius: 50%; background: #e4e8ea; transition: transform .15s; }
+.g-switch[aria-checked="true"] i { background: #1f9d74; }
+.g-switch[aria-checked="true"] i::after { transform: translateX(13px); }
+.g-seg { display: flex; background: #08090a; border: 1px solid #24282c; border-radius: 9px; padding: 3px; }
+.g-seg button { flex: 1; border: 0; background: none; color: #9aa3aa; font: 500 12px Inter, sans-serif; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.g-seg button[aria-pressed="true"] { background: #e4e8ea; color: #0b0c0e; }
+
+@media (min-width: 821px) {
+  .g-drawer { top: 12px !important; right: 12px !important; bottom: 12px !important; border: 1px solid #2d3237 !important; border-radius: 16px; }
+}
+.g-stack select { width: 100%; max-width: none !important; height: 34px !important; font-size: 12px !important; }
+.g-key > div { border-top-color: #24282c !important; }
+.g-over > * { pointer-events: auto; }
+.g-main.full .g-crumb { display: none !important; }

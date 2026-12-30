@@ -19,7 +19,7 @@ export default function MobileNav(props) {
       {open && <div className="g-msheet-bg" onClick={function () { setOpen(false); }} />}
       {open && (
         <div className="g-msheet">
-          {props.groups.map(function (g) { return more.some(function (n) { return g[1].indexOf(n.id) >= 0; }) ? <div key={g[0]}><div style={{ fontSize: 11, fontWeight: 600, color: "#94a3b8", padding: "8px 14px 2px" }}>{g[0]}</div>
+          {props.groups.map(function (g) { return more.some(function (n) { return g[1].indexOf(n.id) >= 0; }) ? <div key={g[0]}><div style={{ fontSize: 11, fontWeight: 600, color: "#9aa3aa", padding: "8px 14px 2px" }}>{g[0]}</div>
             {more.filter(function (n) { return g[1].indexOf(n.id) >= 0; }).map(function (n) {
             return (
               <button key={n.id} className={"g-msheet-item" + (props.active === n.id ? " on" : "")} onClick={function () { go(n.id); }}>

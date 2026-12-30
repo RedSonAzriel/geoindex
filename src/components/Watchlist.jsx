@@ -49,7 +49,7 @@ export function Star(props) {
       title={on ? "Remove from watchlist" : "Add to watchlist"}
       aria-label={on ? "Remove from watchlist" : "Add to watchlist"}
       onClick={function (e) { e.stopPropagation(); props.onClick(); }}
-      style={{ background: "none", border: "none", cursor: "pointer", padding: 2, fontSize: props.size || 14, lineHeight: 1, color: on ? "#fbbf24" : "#94a3b8" }}>
+      style={{ background: "none", border: "none", cursor: "pointer", padding: 2, fontSize: props.size || 14, lineHeight: 1, color: on ? "#fbbf24" : "#9aa3aa" }}>
       {on ? "★" : "☆"}
     </button>
   );

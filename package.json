@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.2",
+    "@fontsource-variable/jetbrains-mono": "6.0.2",
     "compression": "^1.8.2",
     "express": "^4.22.3",
     "maplibre-gl": "^6.15.0",

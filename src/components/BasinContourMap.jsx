@@ -411,7 +411,7 @@ export default function BasinContourMap(props) {
 
     // ── Basin title
     ctx.font = "bold 13px Inter, system-ui, sans-serif";
-    ctx.fillStyle = "#e2e8f0";
+    ctx.fillStyle = "#e4e8ea";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText(basin.name + " — Isopach Map", margin.left, 8);
@@ -419,7 +419,7 @@ export default function BasinContourMap(props) {
     // Formation label
     var formLabel = basin.formations && basin.formations[0] ? basin.formations[0] : "Primary Formation";
     ctx.font = "10px Inter, system-ui, sans-serif";
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#9aa3aa";
     ctx.fillText("Formation: " + formLabel + "  |  Isopach CI: " + Math.round(thicknessMax / numContours) + "m", margin.left, 22);
 
     // ── Color bar legend (right side)
@@ -436,13 +436,13 @@ export default function BasinContourMap(props) {
     }
 
     // Legend border
-    ctx.strokeStyle = "#1a2338";
+    ctx.strokeStyle = "#24282c";
     ctx.lineWidth = 1;
     ctx.strokeRect(barX, barY, barW, barH);
 
     // Legend tick labels
     ctx.font = "9px Inter, system-ui, sans-serif";
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#9aa3aa";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     var numTicks = 6;
@@ -452,7 +452,7 @@ export default function BasinContourMap(props) {
       var tickVal = Math.round(tickT * thicknessMax);
 
       // Tick mark
-      ctx.strokeStyle = "#94a3b8";
+      ctx.strokeStyle = "#9aa3aa";
       ctx.lineWidth = 0.5;
       ctx.beginPath();
       ctx.moveTo(barX + barW, tickY);
@@ -467,7 +467,7 @@ export default function BasinContourMap(props) {
     ctx.translate(barX - 4, barY + barH / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.font = "bold 9px Inter, system-ui, sans-serif";
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#9aa3aa";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("THICKNESS", 0, 0);
@@ -475,7 +475,7 @@ export default function BasinContourMap(props) {
 
     // ── Footer info
     ctx.font = "9px Inter, system-ui, sans-serif";
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#9aa3aa";
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
     ctx.fillText(
@@ -497,7 +497,7 @@ export default function BasinContourMap(props) {
       display: "flex",
       flexDirection: "column",
       height: "100%",
-      background: "#080e1a",
+      background: "#08090a",
       borderRadius: 10,
       overflow: "hidden",
     }}>
@@ -514,17 +514,17 @@ export default function BasinContourMap(props) {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" strokeWidth="2">
             <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
           </svg>
-          <span style={{ fontSize: 12, fontWeight: 600, color: "#e2e8f0" }}>Isopach Contour Map</span>
+          <span style={{ fontSize: 12, fontWeight: 600, color: "#e4e8ea" }}>Isopach Contour Map</span>
         </div>
         <div style={{ display: "flex", gap: 16 }}>
-          <span style={{ fontSize: 11, color: "#94a3b8" }}>
-            <strong style={{ color: "#e2e8f0" }}>{formations.length}</strong> formations
+          <span style={{ fontSize: 11, color: "#9aa3aa" }}>
+            <strong style={{ color: "#e4e8ea" }}>{formations.length}</strong> formations
           </span>
-          <span style={{ fontSize: 11, color: "#94a3b8" }}>
-            <strong style={{ color: "#e2e8f0" }}>{basin.depth_m[0]}–{basin.depth_m[1]}m</strong> depth
+          <span style={{ fontSize: 11, color: "#9aa3aa" }}>
+            <strong style={{ color: "#e4e8ea" }}>{basin.depth_m[0]}–{basin.depth_m[1]}m</strong> depth
           </span>
-          <span style={{ fontSize: 11, color: "#94a3b8" }}>
-            <strong style={{ color: "#e2e8f0" }}>{basin.wells_drilled == null ? "\u2014" : basin.wells_drilled}</strong> wells
+          <span style={{ fontSize: 11, color: "#9aa3aa" }}>
+            <strong style={{ color: "#e4e8ea" }}>{basin.wells_drilled == null ? "\u2014" : basin.wells_drilled}</strong> wells
           </span>
         </div>
       </div>
@@ -534,7 +534,7 @@ export default function BasinContourMap(props) {
       </div>
 
       {/* Canvas area */}
-      <div style={{ flex: "1 1 0%", minHeight: 360, position: "relative", background: "#080e1a" }}>
+      <div style={{ flex: "1 1 0%", minHeight: 360, position: "relative", background: "#08090a" }}>
         <canvas
           ref={canvasRef}
           style={{ width: "100%", height: "100%", display: "block" }}
@@ -544,10 +544,10 @@ export default function BasinContourMap(props) {
       {/* Formations legend */}
       <div style={{
         padding: "10px 16px 12px",
-        borderTop: "1px solid #1a2338",
-        background: "#091019",
+        borderTop: "1px solid #24282c",
+        background: "#0b0c0e",
       }}>
-        <div style={{ fontSize: 10, fontWeight: 600, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
+        <div style={{ fontSize: 10, fontWeight: 600, color: "#9aa3aa", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
           Formations
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
@@ -556,7 +556,7 @@ export default function BasinContourMap(props) {
             return (
               <div key={f} style={{ display: "flex", alignItems: "center", gap: 4 }}>
                 <div style={{ width: 8, height: 8, borderRadius: 2, background: colors[idx % colors.length] }} />
-                <span style={{ fontSize: 10, color: "#94a3b8" }}>{f}</span>
+                <span style={{ fontSize: 10, color: "#9aa3aa" }}>{f}</span>
               </div>
             );
           })}

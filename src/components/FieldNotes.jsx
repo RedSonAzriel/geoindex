@@ -31,28 +31,28 @@ function timeAgo(iso) {
 
 var ST = {
   wrap: { display: "flex", flexDirection: "column", gap: 14, maxWidth: 920 },
-  banner: { background: "#0c1322", border: "1px solid #1a2338", borderLeft: "3px solid #fbbf24", borderRadius: 8, padding: "9px 12px", fontSize: 11, color: "#94a3b8" },
-  bannerLive: { background: "#0c1322", border: "1px solid #1a2338", borderLeft: "3px solid #34d399", borderRadius: 8, padding: "9px 12px", fontSize: 11, color: "#94a3b8" },
+  banner: { background: "#0f1113", border: "1px solid #24282c", borderLeft: "3px solid #fbbf24", borderRadius: 8, padding: "9px 12px", fontSize: 11, color: "#9aa3aa" },
+  bannerLive: { background: "#0f1113", border: "1px solid #24282c", borderLeft: "3px solid #34d399", borderRadius: 8, padding: "9px 12px", fontSize: 11, color: "#9aa3aa" },
   bar: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 },
   tabs: { display: "flex", flexWrap: "wrap", gap: 6 },
-  search: { marginLeft: "auto", background: "#0c1322", border: "1px solid #1a2338", borderRadius: 8, padding: "7px 12px", color: "#e2e8f0", fontSize: 12, width: 230, outline: "none", fontFamily: "inherit" },
-  card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: "14px 16px", cursor: "pointer" },
+  search: { marginLeft: "auto", background: "#0f1113", border: "1px solid #24282c", borderRadius: 8, padding: "7px 12px", color: "#e4e8ea", fontSize: 12, width: 230, outline: "none", fontFamily: "inherit" },
+  card: { background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: "14px 16px", cursor: "pointer" },
   top: { display: "flex", alignItems: "center", gap: 8, marginBottom: 6, flexWrap: "wrap" },
-  date: { fontSize: 11, color: "#94a3b8", marginLeft: "auto" },
+  date: { fontSize: 11, color: "#9aa3aa", marginLeft: "auto" },
   badge: { fontSize: 10, fontWeight: 600, color: "#34d399", background: "#34d3991f", padding: "2px 8px", borderRadius: 4 },
-  title: { fontSize: 14, fontWeight: 600, color: "#e2e8f0", lineHeight: 1.35 },
-  summary: { fontSize: 12.5, color: "#94a3b8", marginTop: 5, lineHeight: 1.5 },
-  detail: { fontSize: 12.5, color: "#cbd5e1", marginTop: 10, paddingTop: 10, borderTop: "1px solid #1a2338", lineHeight: 1.55 },
-  meta: { fontSize: 11, color: "#94a3b8", marginTop: 8 },
+  title: { fontSize: 14, fontWeight: 600, color: "#e4e8ea", lineHeight: 1.35 },
+  summary: { fontSize: 12.5, color: "#9aa3aa", marginTop: 5, lineHeight: 1.5 },
+  detail: { fontSize: 12.5, color: "#c8ced2", marginTop: 10, paddingTop: 10, borderTop: "1px solid #24282c", lineHeight: 1.55 },
+  meta: { fontSize: 11, color: "#9aa3aa", marginTop: 8 },
   link: { color: "#34d399", fontWeight: 600, textDecoration: "none" },
-  empty: { padding: 30, textAlign: "center", color: "#94a3b8", fontSize: 12 }
+  empty: { padding: 30, textAlign: "center", color: "#9aa3aa", fontSize: 12 }
 };
 
 function tabStyle(active) {
   return {
-    background: active ? "#34d399" : "#0c1322",
-    color: active ? "#06281d" : "#94a3b8",
-    border: "1px solid " + (active ? "#34d399" : "#1a2338"),
+    background: active ? "#34d399" : "#0f1113",
+    color: active ? "#06281d" : "#9aa3aa",
+    border: "1px solid " + (active ? "#34d399" : "#24282c"),
     borderRadius: 999,
     padding: "5px 13px",
     fontSize: 12,
@@ -178,8 +178,8 @@ export default function FieldNotes() {
             onClick={function () { setOpenId(open ? null : n.id); }}
           >
             <div style={ST.top}>
-              <span style={pillStyle(CAT_CLR[n.category] || "#94a3b8")}>{n.category}</span>
-              <span style={{ fontSize: 11, color: "#94a3b8" }}>{n.country}</span>
+              <span style={pillStyle(CAT_CLR[n.category] || "#9aa3aa")}>{n.category}</span>
+              <span style={{ fontSize: 11, color: "#9aa3aa" }}>{n.country}</span>
               {n.sourceCount > 1 && <span style={ST.badge}>{n.sourceCount} outlets</span>}
               <span style={ST.date}>{fmtDate(n.date)}</span>
             </div>

@@ -4,7 +4,7 @@
 
 export var INFRA_LAYERS = [
   { id: "ports", label: "Ports", color: "#60a5fa" },
-  { id: "airports", label: "Airports", color: "#e2e8f0" },
+  { id: "airports", label: "Airports", color: "#e4e8ea" },
   { id: "pipelines", label: "Pipelines", color: "#fbbf24" },
   { id: "power", label: "Power lines", color: "#f472b6" },
   { id: "roads", label: "Road corridors", color: "#34d399" },

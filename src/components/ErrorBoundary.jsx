@@ -18,9 +18,9 @@ export default class ErrorBoundary extends Component {
   render() {
     if (!this.state.err) return this.props.children;
     return (
-      <div role="alert" style={{ padding: 40, textAlign: "center", color: "#94a3b8", fontSize: 13 }}>
+      <div role="alert" style={{ padding: 40, textAlign: "center", color: "#9aa3aa", fontSize: 13 }}>
         <div style={{ marginBottom: 12 }}>This view did not load.</div>
-        <button onClick={function () { window.location.reload(); }} style={{ background: "#111b2e", border: "1px solid #1e2d45", color: "#e2e8f0", padding: "10px 18px", borderRadius: 8, cursor: "pointer" }}>Reload</button>
+        <button onClick={function () { window.location.reload(); }} style={{ background: "#171a1d", border: "1px solid #2d3237", color: "#e4e8ea", padding: "10px 18px", borderRadius: 8, cursor: "pointer" }}>Reload</button>
       </div>
     );
   }

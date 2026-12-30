@@ -3,13 +3,13 @@ import * as W from "../forecast/wellplan";
 import { makeRng } from "../forecast/montecarlo";
 
 export var ST = {
-  card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: 16 },
-  h: { fontSize: 15, fontWeight: 700, color: "#f1f5f9", marginBottom: 8 },
-  p: { fontSize: 13, color: "#cbd5e1", lineHeight: 1.55 },
-  dim: { fontSize: 12, color: "#94a3b8", lineHeight: 1.5 },
-  lab: { fontSize: 12, color: "#94a3b8", display: "block", marginBottom: 3 },
-  inp: { width: "100%", background: "#080e1a", border: "1px solid #1e2d45", color: "#e2e8f0", borderRadius: 6, padding: "7px 8px", fontSize: 13, fontFamily: "inherit" },
-  row: { display: "flex", justifyContent: "space-between", gap: 12, padding: "5px 0", borderBottom: "1px solid #111a2c", fontSize: 13, color: "#cbd5e1" }
+  card: { background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: 16 },
+  h: { fontSize: 15, fontWeight: 700, color: "#f4f6f7", marginBottom: 8 },
+  p: { fontSize: 13, color: "#c8ced2", lineHeight: 1.55 },
+  dim: { fontSize: 12, color: "#9aa3aa", lineHeight: 1.5 },
+  lab: { fontSize: 12, color: "#9aa3aa", display: "block", marginBottom: 3 },
+  inp: { width: "100%", background: "#08090a", border: "1px solid #2d3237", color: "#e4e8ea", borderRadius: 6, padding: "7px 8px", fontSize: 13, fontFamily: "inherit" },
+  row: { display: "flex", justifyContent: "space-between", gap: 12, padding: "5px 0", borderBottom: "1px solid #15181a", fontSize: 13, color: "#c8ced2" }
 };
 var n0 = function (v) { return Math.round(v).toLocaleString(); };
 export var sig = function (v) { var p = Math.pow(10, Math.max(0, Math.floor(Math.log10(v)) - 1)); return (Math.round(v / p) * p).toLocaleString(); };
@@ -23,7 +23,7 @@ export function Num(props) {
   );
 }
 export function Grid(props) { return <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 10, marginBottom: 12 }}>{props.children}</div>; }
-export function Row(props) { return <div style={ST.row}><span>{props.k}</span><b style={{ textAlign: "right", color: props.c || "#e2e8f0" }}>{props.children}</b></div>; }
+export function Row(props) { return <div style={ST.row}><span>{props.k}</span><b style={{ textAlign: "right", color: props.c || "#e4e8ea" }}>{props.children}</b></div>; }
 
 // Colour by predicted 12-month oil per foot. Cells with too few wells nearby stay blank: the mesh does not guess.
 var STEP = 2.5;
@@ -48,10 +48,10 @@ export function MeshMap(props) {
   var ref = useRef(null), mesh = props.mesh, w = 460, k = w / (mesh.x1 - mesh.x0), h = Math.round((mesh.y1 - mesh.y0) * k);
   var X = function (x) { return (x - mesh.x0) * k; }, Y = function (y) { return h - (y - mesh.y0) * k; };
   useEffect(function () {
-    var c = ref.current.getContext("2d"); c.clearRect(0, 0, w, h); c.fillStyle = "#080e1a"; c.fillRect(0, 0, w, h);
+    var c = ref.current.getContext("2d"); c.clearRect(0, 0, w, h); c.fillStyle = "#08090a"; c.fillRect(0, 0, w, h);
     mesh.cells.forEach(function (q) { c.fillStyle = ramp((q.v - 10) / 12); c.fillRect(X(q.x), Y(q.y + STEP), STEP * k + 0.5, STEP * k + 0.5); });
     if (props.brine) props.brine.forEach(function (b) { if (b[2] >= 200000) { var p = W.toMiles(b[0], b[1]); c.strokeStyle = "#f87171"; c.lineWidth = 1.5; c.strokeRect(X(p[0]) - 2.5, Y(p[1]) - 2.5, 5, 5); } });
-    c.font = "600 12px Inter, sans-serif"; CITIES.forEach(function (t) { var p = W.toMiles(t[1], t[2]); c.fillStyle = "#fff"; c.fillRect(X(p[0]) - 2, Y(p[1]) - 2, 4, 4); c.strokeStyle = "#080e1a"; c.lineWidth = 3; c.strokeText(t[0], X(p[0]) + 6, Y(p[1]) + 4); c.fillText(t[0], X(p[0]) + 6, Y(p[1]) + 4); });
+    c.font = "600 12px Inter, sans-serif"; CITIES.forEach(function (t) { var p = W.toMiles(t[1], t[2]); c.fillStyle = "#fff"; c.fillRect(X(p[0]) - 2, Y(p[1]) - 2, 4, 4); c.strokeStyle = "#08090a"; c.lineWidth = 3; c.strokeText(t[0], X(p[0]) + 6, Y(p[1]) + 4); c.fillText(t[0], X(p[0]) + 6, Y(p[1]) + 4); });
     var s = W.toMiles(props.at.lat, props.at.lon); c.beginPath(); c.arc(X(s[0]), Y(s[1]), props.radius ? props.radius * k : 7, 0, 7); c.strokeStyle = "#fff"; c.lineWidth = 2.5; c.stroke();
   });
   return <canvas ref={ref} width={w} height={h} role="img" aria-label="Predicted first-year oil per foot. Select a point to move the planned well." style={{ width: "100%", maxWidth: w, height: "auto", borderRadius: 8, cursor: "crosshair", display: "block" }}
@@ -151,9 +151,9 @@ export default function WellPlanner() {
           <Num label="Shared error (0 to 0.05)" value={z.rho} step="0.001" set={function (x) { if (x >= 0 && x < 1) sg[1](Object.assign({}, z, { rho: x })); }} />
         </Grid>
         <Row k="Wells needed in the group" c="#34d399">{wells === Infinity ? "Not reachable" : n0(wells)}</Row>
-        <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 12, fontSize: 12, color: "#cbd5e1" }}>
-          <thead><tr style={{ textAlign: "left", color: "#94a3b8" }}><th>Group size</th><th>New land, same years</th><th>Future wells</th></tr></thead>
-          <tbody>{[[1, 14, 14], [10, 40, 31], [25, 59, 38], [50, 77, 44], [100, 91, 47], [200, 98, 52]].map(function (r) { return <tr key={r[0]} style={{ borderTop: "1px solid #111a2c" }}><td style={{ padding: "5px 0" }}>{r[0]}</td><td>{r[1]}%</td><td>{r[2]}%</td></tr>; })}</tbody>
+        <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 12, fontSize: 12, color: "#c8ced2" }}>
+          <thead><tr style={{ textAlign: "left", color: "#9aa3aa" }}><th>Group size</th><th>New land, same years</th><th>Future wells</th></tr></thead>
+          <tbody>{[[1, 14, 14], [10, 40, 31], [25, 59, 38], [50, 77, 44], [100, 91, 47], [200, 98, 52]].map(function (r) { return <tr key={r[0]} style={{ borderTop: "1px solid #15181a" }}><td style={{ padding: "5px 0" }}>{r[0]}</td><td>{r[1]}%</td><td>{r[2]}%</td></tr>; })}</tbody>
         </table>
         <p style={Object.assign({}, ST.dim, { marginTop: 10 })}>Chance that a group's first-year oil lands within 5%, measured on wells the model had not seen. Future wells do worse because newer Midland wells yield less per foot, an error every well in the group shares.</p>
       </section>

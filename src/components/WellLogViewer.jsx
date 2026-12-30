@@ -103,7 +103,7 @@ function drawLog(canvas, data, basin) {
   var dTop = data.depth[0], dBot = data.depth[data.depth.length - 1];
   function yOf(d) { return plotTop + ((d - dTop) / (dBot - dTop)) * plotH; }
 
-  ctx.fillStyle = "#080e1a"; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#08090a"; ctx.fillRect(0, 0, w, h);
 
   // Formation zone shading (synthetic only — real wells have no zone picks here)
   if (data.synthetic && basin.formations) {
@@ -116,13 +116,13 @@ function drawLog(canvas, data, basin) {
   }
 
   // Depth track
-  ctx.fillStyle = "#0c1322"; ctx.fillRect(0, 0, depthW, headerH);
-  ctx.strokeStyle = "#1a2338"; ctx.lineWidth = 1; ctx.strokeRect(0, 0, depthW, headerH);
+  ctx.fillStyle = "#0f1113"; ctx.fillRect(0, 0, depthW, headerH);
+  ctx.strokeStyle = "#24282c"; ctx.lineWidth = 1; ctx.strokeRect(0, 0, depthW, headerH);
   ctx.fillStyle = "#0a1018"; ctx.fillRect(0, plotTop, depthW, plotH);
-  ctx.font = "bold 9px Inter, system-ui, sans-serif"; ctx.fillStyle = "#94a3b8";
+  ctx.font = "bold 9px Inter, system-ui, sans-serif"; ctx.fillStyle = "#9aa3aa";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText("DEPTH", depthW / 2, 16);
-  ctx.font = "8px Inter, system-ui, sans-serif"; ctx.fillStyle = "#94a3b8";
+  ctx.font = "8px Inter, system-ui, sans-serif"; ctx.fillStyle = "#9aa3aa";
   ctx.fillText(data.synthetic ? "(m)" : "MD (m)", depthW / 2, 32);
 
   var span = dBot - dTop;
@@ -130,9 +130,9 @@ function drawLog(canvas, data, basin) {
   for (var d = Math.ceil(dTop / step) * step; d <= dBot; d += step) {
     var y = yOf(d);
     var major = (d / step) % 2 === 0;
-    ctx.strokeStyle = major ? "#1a2338" : "#111827"; ctx.lineWidth = major ? 0.8 : 0.4;
+    ctx.strokeStyle = major ? "#24282c" : "#111315"; ctx.lineWidth = major ? 0.8 : 0.4;
     ctx.beginPath(); ctx.moveTo(depthW, y); ctx.lineTo(w, y); ctx.stroke();
-    ctx.fillStyle = major ? "#94a3b8" : "#94a3b8";
+    ctx.fillStyle = major ? "#9aa3aa" : "#9aa3aa";
     ctx.font = (major ? "bold " : "") + "9px Inter, system-ui, sans-serif";
     ctx.fillText(String(d), depthW / 2, y);
   }
@@ -141,19 +141,19 @@ function drawLog(canvas, data, basin) {
     var st = TRACK_STYLE[c], spec = CURVE_SPECS[c];
     var lo = spec[1], hi = spec[2];
     var tx = depthW + ti * trackW;
-    ctx.fillStyle = "#0c1322"; ctx.fillRect(tx, 0, trackW, headerH);
-    ctx.strokeStyle = "#1a2338"; ctx.lineWidth = 0.5; ctx.strokeRect(tx, 0, trackW, headerH);
+    ctx.fillStyle = "#0f1113"; ctx.fillRect(tx, 0, trackW, headerH);
+    ctx.strokeStyle = "#24282c"; ctx.lineWidth = 0.5; ctx.strokeRect(tx, 0, trackW, headerH);
     ctx.textAlign = "center";
     ctx.font = "bold 10px Inter, system-ui, sans-serif"; ctx.fillStyle = st.color;
     ctx.fillText(st.label, tx + trackW / 2, 14);
-    ctx.font = "8px Inter, system-ui, sans-serif"; ctx.fillStyle = "#94a3b8";
+    ctx.font = "8px Inter, system-ui, sans-serif"; ctx.fillStyle = "#9aa3aa";
     ctx.fillText(lo + " — " + hi + " " + spec[0], tx + trackW / 2, 30);
-    ctx.font = "7px Inter, system-ui, sans-serif"; ctx.fillStyle = "#94a3b8";
+    ctx.font = "7px Inter, system-ui, sans-serif"; ctx.fillStyle = "#9aa3aa";
     ctx.fillText(st.fullName, tx + trackW / 2, 42);
     ctx.beginPath(); ctx.moveTo(tx, plotTop); ctx.lineTo(tx, plotTop + plotH); ctx.stroke();
 
     // vertical grid
-    ctx.strokeStyle = "#0f1726"; ctx.lineWidth = 0.5;
+    ctx.strokeStyle = "#121416"; ctx.lineWidth = 0.5;
     for (var g = 1; g < 4; g++) {
       var gx = tx + 3 + (g / 4) * (trackW - 6);
       ctx.beginPath(); ctx.moveTo(gx, plotTop); ctx.lineTo(gx, plotTop + plotH); ctx.stroke();
@@ -213,23 +213,23 @@ export default function WellLogViewer(props) {
     return (
       <button key={label} onClick={onClick} style={{
         padding: "4px 10px", borderRadius: 6, fontSize: 10, fontWeight: 600, fontFamily: "inherit",
-        cursor: "pointer", border: "1px solid " + (active ? accent + "60" : "#1e2d45"),
-        background: active ? accent + "18" : "#111b2e", color: active ? accent : "#94a3b8",
+        cursor: "pointer", border: "1px solid " + (active ? accent + "60" : "#2d3237"),
+        background: active ? accent + "18" : "#171a1d", color: active ? accent : "#9aa3aa",
       }}>{label}</button>
     );
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "#080e1a", borderRadius: 10, overflow: "hidden" }}>
-      <div style={{ padding: "10px 14px", borderBottom: "1px solid #1a2338", background: "#0c1322" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100%", background: "#08090a", borderRadius: 10, overflow: "hidden" }}>
+      <div style={{ padding: "10px 14px", borderBottom: "1px solid #24282c", background: "#0f1113" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" strokeWidth="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-            <span style={{ fontSize: 12, fontWeight: 600, color: "#e2e8f0" }}>Well Log</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: "#e4e8ea" }}>Well Log</span>
           </div>
-          <span style={{ fontSize: 11, color: "#94a3b8" }}>
+          <span style={{ fontSize: 11, color: "#9aa3aa" }}>
             {data.synthetic ? "Depth " : "Interval "}
-            <strong style={{ color: "#e2e8f0" }}>{Math.round(data.depth[0])}–{Math.round(data.depth[data.depth.length - 1])} m</strong>
+            <strong style={{ color: "#e4e8ea" }}>{Math.round(data.depth[0])}–{Math.round(data.depth[data.depth.length - 1])} m</strong>
           </span>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
@@ -244,7 +244,7 @@ export default function WellLogViewer(props) {
           {realWells.length === 0 && " No published well logs are available for this basin yet."}
         </div>
       ) : (
-        <div style={{ padding: "8px 14px", background: "#34d3990d", borderBottom: "1px solid #34d39930", fontSize: 11, color: "#94a3b8", lineHeight: 1.5 }}>
+        <div style={{ padding: "8px 14px", background: "#34d3990d", borderBottom: "1px solid #34d39930", fontSize: 11, color: "#9aa3aa", lineHeight: 1.5 }}>
           <strong style={{ color: "#34d399" }}>Digitized from a published figure.</strong>{" "}
           Traced from {data.source.figure}, <a href={data.source.url} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{data.source.title}</a>, p. {data.source.page}.
           {" "}Approximate: ~0.5 m per sample from a low-resolution image, gaps under 3 m interpolated, longer gaps left blank. Not the operator's LAS data.
@@ -255,12 +255,12 @@ export default function WellLogViewer(props) {
         <canvas ref={canvasRef} style={{ width: "100%", height: "100%", display: "block" }} />
       </div>
 
-      <div style={{ padding: "8px 14px 10px", borderTop: "1px solid #1a2338", background: "#091019", display: "flex", flexWrap: "wrap", gap: 12 }}>
+      <div style={{ padding: "8px 14px 10px", borderTop: "1px solid #24282c", background: "#0b0c0e", display: "flex", flexWrap: "wrap", gap: 12 }}>
         {TRACK_ORDER.map(function (c) {
           return (
             <div key={c} style={{ display: "flex", alignItems: "center", gap: 4 }}>
               <div style={{ width: 14, height: 2, background: TRACK_STYLE[c].color, borderRadius: 1 }} />
-              <span style={{ fontSize: 10, color: "#94a3b8" }}>{TRACK_STYLE[c].fullName}</span>
+              <span style={{ fontSize: 10, color: "#9aa3aa" }}>{TRACK_STYLE[c].fullName}</span>
             </div>
           );
         })}

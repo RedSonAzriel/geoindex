@@ -4,8 +4,8 @@ export var EST = {
   undiscovered: { label: "USGS undiscovered", color: "#34d399", text: "USGS estimate of undiscovered, technically recoverable resources (F95 / F50 / F5). Excludes volumes already found." },
   in_place: { label: "Gas in place", color: "#fbbf24", text: "Gas in place from discoveries. Recoverable volume is lower." },
   contingent: { label: "Discovered, recoverable", color: "#60a5fa", text: "Contingent resources (1C / 2C / 3C): already discovered and recoverable, but not yet booked as reserves. Excludes anything still undiscovered." },
-  screening: { label: "Screening range", color: "#94a3b8", text: "GeoIndex screening range, not traced to a published assessment table. Treat as indicative only." },
-  none: { label: "No estimate", color: "#94a3b8", text: "No published low, mid and high range was found for this basin as a whole. Figures for single fields or licences are listed below where we have them. Blank means unknown, not zero." }
+  screening: { label: "Screening range", color: "#9aa3aa", text: "GeoIndex screening range, not traced to a published assessment table. Treat as indicative only." },
+  none: { label: "No estimate", color: "#9aa3aa", text: "No published low, mid and high range was found for this basin as a whole. Figures for single fields or licences are listed below where we have them. Blank means unknown, not zero." }
 };
 
 export function estOf(b) { return EST[b.est] || EST.screening; }

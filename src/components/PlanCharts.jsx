@@ -19,17 +19,17 @@ export function Bars(props) {
   return (
     <div ref={box}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", marginBottom: 8 }}>
-        {props.parts.map(function (p) { return <span key={p.name} style={{ fontSize: 12, color: "#cbd5e1" }}><i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 2, background: p.color, marginRight: 6 }} />{p.name}</span>; })}
-        {props.line && <span style={{ fontSize: 12, color: "#cbd5e1" }}><i style={{ display: "inline-block", width: 14, height: 3, background: "#fff", marginRight: 6, verticalAlign: "middle" }} />{props.line.name}</span>}
+        {props.parts.map(function (p) { return <span key={p.name} style={{ fontSize: 12, color: "#c8ced2" }}><i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 2, background: p.color, marginRight: 6 }} />{p.name}</span>; })}
+        {props.line && <span style={{ fontSize: 12, color: "#c8ced2" }}><i style={{ display: "inline-block", width: 14, height: 3, background: "#fff", marginRight: 6, verticalAlign: "middle" }} />{props.line.name}</span>}
       </div>
       <svg viewBox={"0 0 " + W + " " + H} role="img" aria-label={props.label} style={{ width: "100%", height: "auto", display: "block" }}>
-        {ticks.map(function (v) { return <g key={v}><line x1={l} x2={W} y1={Y(v)} y2={Y(v)} stroke="#1a2338" /><text x={l - 6} y={Y(v) + 4} textAnchor="end" fontSize="12" fill="#94a3b8">{v >= 1000 ? (v / 1000).toLocaleString() + "k" : v}</text></g>; })}
+        {ticks.map(function (v) { return <g key={v}><line x1={l} x2={W} y1={Y(v)} y2={Y(v)} stroke="#24282c" /><text x={l - 6} y={Y(v) + 4} textAnchor="end" fontSize="12" fill="#9aa3aa">{v >= 1000 ? (v / 1000).toLocaleString() + "k" : v}</text></g>; })}
         {years.map(function (y, i) {
           var at = 0;
           return <g key={y}><title>{y + ": " + n0(sum(props.parts.map(function (p) { return p.values[i] || 0; }))) + " barrels a day"}</title>
             {props.parts.map(function (p) { var q = p.values[i] || 0, y1 = Y(at + q), h = Y(at) - y1; at += q; return h > 0 ? <rect key={p.name} x={l + i * w + 1.5} y={y1} width={Math.max(1, w - 3)} height={h} fill={p.color} /> : null; })}
             {props.line && props.line.values[i] ? <line x1={l + i * w} x2={l + (i + 1) * w} y1={Y(props.line.values[i])} y2={Y(props.line.values[i])} stroke="#fff" strokeWidth="3" /> : null}
-            {i % every === 0 && <text x={l + (i + 0.5) * w} y={H - 6} textAnchor="middle" fontSize="12" fill="#94a3b8">{y}</text>}
+            {i % every === 0 && <text x={l + (i + 0.5) * w} y={H - 6} textAnchor="middle" fontSize="12" fill="#9aa3aa">{y}</text>}
           </g>;
         })}
       </svg>
@@ -40,10 +40,10 @@ export function Bars(props) {
 export function Table(props) {
   return (
     <details style={{ marginTop: 12 }}>
-      <summary style={{ cursor: "pointer", fontSize: 13, color: "#cbd5e1" }}>Year by year</summary>
-      <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", marginTop: 8, fontSize: 12, color: "#cbd5e1" }}>
-        <thead><tr style={{ color: "#94a3b8" }}>{props.head.map(function (h, i) { return <th key={h} style={{ textAlign: i ? "right" : "left", padding: "4px 6px 4px 0" }}>{h}</th>; })}</tr></thead>
-        <tbody>{props.rows.map(function (r) { return <tr key={r[0]} style={{ borderTop: "1px solid #111a2c" }}>{r.map(function (c, i) { return <td key={i} style={{ textAlign: i ? "right" : "left", padding: "4px 6px 4px 0" }}>{c}</td>; })}</tr>; })}</tbody>
+      <summary style={{ cursor: "pointer", fontSize: 13, color: "#c8ced2" }}>Year by year</summary>
+      <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", marginTop: 8, fontSize: 12, color: "#c8ced2" }}>
+        <thead><tr style={{ color: "#9aa3aa" }}>{props.head.map(function (h, i) { return <th key={h} style={{ textAlign: i ? "right" : "left", padding: "4px 6px 4px 0" }}>{h}</th>; })}</tr></thead>
+        <tbody>{props.rows.map(function (r) { return <tr key={r[0]} style={{ borderTop: "1px solid #15181a" }}>{r.map(function (c, i) { return <td key={i} style={{ textAlign: i ? "right" : "left", padding: "4px 6px 4px 0" }}>{c}</td>; })}</tr>; })}</tbody>
       </table></div>
     </details>
   );
@@ -52,7 +52,7 @@ export function Table(props) {
 export function Slide(props) {
   return (
     <label style={{ display: "block", marginBottom: 12 }}>
-      <span style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#94a3b8" }}><span>{props.label}</span><b style={{ color: "#e2e8f0" }}>{props.show}</b></span>
+      <span style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#9aa3aa" }}><span>{props.label}</span><b style={{ color: "#e4e8ea" }}>{props.show}</b></span>
       <input type="range" min={props.min} max={props.max} step={props.step} value={props.value} onChange={function (e) { props.set(+e.target.value); }} style={{ width: "100%", accentColor: "#34d399", minHeight: 28 }} />
     </label>
   );
@@ -72,13 +72,13 @@ export function Cash(props) {
   for (var v = bot; v <= top + step / 2; v += step) ticks.push(v);
   return (
     <div ref={box}>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", marginBottom: 8 }}>{props.parts.map(function (p) { return <span key={p.name} style={{ fontSize: 12, color: "#cbd5e1" }}><i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 2, background: p.color, marginRight: 6 }} />{p.name}</span>; })}</div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", marginBottom: 8 }}>{props.parts.map(function (p) { return <span key={p.name} style={{ fontSize: 12, color: "#c8ced2" }}><i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 2, background: p.color, marginRight: 6 }} />{p.name}</span>; })}</div>
       <svg viewBox={"0 0 " + W + " " + H} role="img" aria-label={props.label} style={{ width: "100%", height: "auto", display: "block" }}>
-        {ticks.map(function (v) { var zero = Math.abs(v) < step / 1000; return <g key={v}><line x1={l} x2={W} y1={Y(v)} y2={Y(v)} stroke={zero ? "#94a3b8" : "#1a2338"} /><text x={l - 6} y={Y(v) + 4} textAnchor="end" fontSize="12" fill="#94a3b8">{zero ? "0" : Number(v.toFixed(6)).toLocaleString()}</text></g>; })}
+        {ticks.map(function (v) { var zero = Math.abs(v) < step / 1000; return <g key={v}><line x1={l} x2={W} y1={Y(v)} y2={Y(v)} stroke={zero ? "#9aa3aa" : "#24282c"} /><text x={l - 6} y={Y(v) + 4} textAnchor="end" fontSize="12" fill="#9aa3aa">{zero ? "0" : Number(v.toFixed(6)).toLocaleString()}</text></g>; })}
         {props.years.map(function (y, i) {
           return <g key={y}><title>{y + ": " + props.parts.map(function (p) { return p.name + " " + bn(p.values[i]); }).join(", ")}</title>
             {props.parts.map(function (p, j) { var q = p.values[i] / 1e6; return <rect key={p.name} x={l + i * w + 1.5 + j * bw} y={Y(Math.max(q, 0))} width={bw} height={Math.abs(Y(0) - Y(q))} fill={p.color} />; })}
-            {i % every === 0 && <text x={l + (i + 0.5) * w} y={H - 6} textAnchor="middle" fontSize="12" fill="#94a3b8">{y}</text>}
+            {i % every === 0 && <text x={l + (i + 0.5) * w} y={H - 6} textAnchor="middle" fontSize="12" fill="#9aa3aa">{y}</text>}
           </g>;
         })}
       </svg>

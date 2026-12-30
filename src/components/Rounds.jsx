@@ -3,12 +3,12 @@ import { STATUS, sortedRounds, daysTo, fmtDay, isStale, toIcs } from "../data/ro
 import { safeHref } from "./safeUrl";
 
 var ST = {
-  banner: { background: "#0c1322", border: "1px solid #1a2338", borderLeft: "3px solid #fbbf24", borderRadius: 8, padding: "10px 12px", fontSize: 12, color: "#94a3b8", lineHeight: 1.5 },
-  card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: 16 },
-  label: { fontSize: 11, fontWeight: 600, color: "#94a3b8", margin: "14px 0 6px" },
-  text: { fontSize: 13, color: "#cbd5e1", lineHeight: 1.55 },
+  banner: { background: "#0f1113", border: "1px solid #24282c", borderLeft: "3px solid #fbbf24", borderRadius: 8, padding: "10px 12px", fontSize: 12, color: "#9aa3aa", lineHeight: 1.5 },
+  card: { background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: 16 },
+  label: { fontSize: 11, fontWeight: 600, color: "#9aa3aa", margin: "14px 0 6px" },
+  text: { fontSize: 13, color: "#c8ced2", lineHeight: 1.55 },
   link: { color: "#60a5fa", fontSize: 12 },
-  btn: { background: "#111b2e", border: "1px solid #1e2d45", color: "#cbd5e1", padding: "8px 12px", borderRadius: 8, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }
+  btn: { background: "#171a1d", border: "1px solid #2d3237", color: "#c8ced2", padding: "8px 12px", borderRadius: 8, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }
 };
 
 function saveIcs(rounds, name) {
@@ -44,8 +44,8 @@ function RoundCard(props) {
     <article style={ST.card}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
         <div style={{ minWidth: 0 }}>
-          <h2 style={{ fontSize: 16, fontWeight: 700, color: "#f1f5f9" }}>{r.name}</h2>
-          <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 3 }}>{r.agency}{r.blocks ? " · " + r.blocks + (r.blocksPlus ? "+" : "") + (r.id === "libya-tunisia-2026" ? " packages" : " blocks") : ""}</div>
+          <h2 style={{ fontSize: 16, fontWeight: 700, color: "#f4f6f7" }}>{r.name}</h2>
+          <div style={{ fontSize: 12, color: "#9aa3aa", marginTop: 3 }}>{r.agency}{r.blocks ? " · " + r.blocks + (r.blocksPlus ? "+" : "") + (r.id === "libya-tunisia-2026" ? " packages" : " blocks") : ""}</div>
         </div>
         <Pill color={st.color}>{st.label}</Pill>
       </div>
@@ -53,10 +53,10 @@ function RoundCard(props) {
       {r.next && (
         <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap", margin: "14px 0 2px" }}>
           <span style={{ fontSize: 24, fontWeight: 800, color: urgency(r.next.date) }}>{left(r.next.date)}</span>
-          <span style={{ fontSize: 13, color: "#e2e8f0" }}>{r.next.label}: {fmtDay(r.next.date)}{r.next.time ? ", " + r.next.time : ""}</span>
+          <span style={{ fontSize: 13, color: "#e4e8ea" }}>{r.next.label}: {fmtDay(r.next.date)}{r.next.time ? ", " + r.next.time : ""}</span>
         </div>
       )}
-      {r.when && <div style={{ fontSize: 14, fontWeight: 600, color: "#e2e8f0", margin: "12px 0 2px" }}>{r.when}</div>}
+      {r.when && <div style={{ fontSize: 14, fontWeight: 600, color: "#e4e8ea", margin: "12px 0 2px" }}>{r.when}</div>}
       <p style={Object.assign({}, ST.text, { marginTop: 8 })}>{r.offer}</p>
 
       {r.steps.length > 0 && (
@@ -65,7 +65,7 @@ function RoundCard(props) {
           {r.steps.map(function (s) {
             var past = daysTo(s.date) < 0;
             return (
-              <div key={s.date + s.label} style={{ display: "flex", gap: 12, fontSize: 13, padding: "4px 0", color: past ? "#7d8ba1" : "#cbd5e1" }}>
+              <div key={s.date + s.label} style={{ display: "flex", gap: 12, fontSize: 13, padding: "4px 0", color: past ? "#7d8ba1" : "#c8ced2" }}>
                 <span style={{ width: 92, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{fmtDay(s.date)}</span>
                 <span style={{ fontWeight: s === r.next ? 700 : 400 }}>{s.label}{s.time ? " (" + s.time + ")" : ""}</span>
               </div>
@@ -97,12 +97,12 @@ function RoundCard(props) {
         </div>
       )}
 
-      <div style={{ borderTop: "1px solid #1a2338", marginTop: 14, paddingTop: 12, display: "flex", flexWrap: "wrap", gap: "8px 14px", alignItems: "center", justifyContent: "space-between" }}>
+      <div style={{ borderTop: "1px solid #24282c", marginTop: 14, paddingTop: 12, display: "flex", flexWrap: "wrap", gap: "8px 14px", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
           {r.sources.map(function (s) {
             return <span key={s.url}><a href={safeHref(s.url)} target="_blank" rel="noopener noreferrer" style={ST.link}>{s.label}</a>{s.official ? <span style={{ fontSize: 11, color: "#34d399" }}> official</span> : null}</span>;
           })}
-          <span style={{ fontSize: 11, color: isStale(r) ? "#f87171" : "#94a3b8" }}>
+          <span style={{ fontSize: 11, color: isStale(r) ? "#f87171" : "#9aa3aa" }}>
             Checked {fmtDay(r.checked)}. {isStale(r) ? "This may be out of date." : r.proof === "official" ? "Dates read from the regulator." : "Dates from press reports, not the regulator."}
           </span>
         </div>
@@ -139,7 +139,7 @@ export default function Rounds(props) {
       <div className="g-cards" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(420px,1fr))", gap: 16, alignItems: "start" }}>
         {rows.map(function (r) { return <RoundCard key={r.id} round={r} basins={props.basins} onBasin={props.onBasin} />; })}
       </div>
-      {rows.length === 0 && <div style={{ padding: 30, textAlign: "center", color: "#94a3b8", fontSize: 13 }}>No rounds here right now.</div>}
+      {rows.length === 0 && <div style={{ padding: 30, textAlign: "center", color: "#9aa3aa", fontSize: 13 }}>No rounds here right now.</div>}
     </div>
   );
 }
@@ -150,10 +150,10 @@ export function RoundList(props) {
     <div>
       {props.rounds.map(function (r) {
         return (
-          <button key={r.id} onClick={props.onOpen} style={{ display: "flex", width: "100%", alignItems: "center", gap: 10, padding: "10px 0", background: "none", border: "none", borderBottom: "1px solid #111a2c", cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}>
+          <button key={r.id} onClick={props.onOpen} style={{ display: "flex", width: "100%", alignItems: "center", gap: 10, padding: "10px 0", background: "none", border: "none", borderBottom: "1px solid #15181a", cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#e2e8f0" }}>{r.name}</span>
-              <span style={{ display: "block", fontSize: 11, color: "#94a3b8", marginTop: 2 }}>{r.next ? r.next.label + " " + fmtDay(r.next.date) : r.when || STATUS[r.status].label}</span>
+              <span style={{ display: "block", fontSize: 12, fontWeight: 600, color: "#e4e8ea" }}>{r.name}</span>
+              <span style={{ display: "block", fontSize: 11, color: "#9aa3aa", marginTop: 2 }}>{r.next ? r.next.label + " " + fmtDay(r.next.date) : r.when || STATUS[r.status].label}</span>
             </span>
             {r.next ? <span style={{ fontSize: 13, fontWeight: 700, whiteSpace: "nowrap", color: urgency(r.next.date) }}>{left(r.next.date)}</span> : <Pill color={STATUS[r.status].color}>{STATUS[r.status].label}</Pill>}
           </button>

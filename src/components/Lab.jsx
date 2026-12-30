@@ -16,11 +16,11 @@ export default function Lab(props) {
   var st = useState("well"), tab = st[0];
   return (
     <div>
-      <div style={{ background: "#0c1322", border: "1px solid #1a2338", borderLeft: "3px solid #fbbf24", borderRadius: 8, padding: "10px 12px", fontSize: 12, color: "#cbd5e1", lineHeight: 1.5 }}>Experimental and not reviewed by an engineer. Do not use for drilling, equipment or investment decisions.</div>
+      <div style={{ background: "#0f1113", border: "1px solid #24282c", borderLeft: "3px solid #fbbf24", borderRadius: 8, padding: "10px 12px", fontSize: 12, color: "#c8ced2", lineHeight: 1.5 }}>Experimental and not reviewed by an engineer. Do not use for drilling, equipment or investment decisions.</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "14px 0" }}>
-        {TABS.map(function (t) { var on = tab === t[0]; return <button key={t[0]} aria-pressed={on} onClick={function () { st[1](t[0]); }} style={{ minHeight: 38, padding: "0 14px", borderRadius: 999, fontSize: 12, fontWeight: 600, fontFamily: "inherit", cursor: "pointer", border: "1px solid " + (on ? "#34d399" : "#1e2d45"), background: on ? "#34d399" : "#111b2e", color: on ? "#06281d" : "#cbd5e1" }}>{t[1]}</button>; })}
+        {TABS.map(function (t) { var on = tab === t[0]; return <button key={t[0]} aria-pressed={on} onClick={function () { st[1](t[0]); }} style={{ minHeight: 38, padding: "0 14px", borderRadius: 999, fontSize: 12, fontWeight: 600, fontFamily: "inherit", cursor: "pointer", border: "1px solid " + (on ? "#34d399" : "#2d3237"), background: on ? "#34d399" : "#171a1d", color: on ? "#06281d" : "#c8ced2" }}>{t[1]}</button>; })}
       </div>
-      <Suspense fallback={<p style={{ color: "#94a3b8" }}>Loading.</p>}>{tab === "well" ? <WellPlanner /> : tab === "draw" ? <WellDiagram /> : tab === "cut" ? <CrossSection /> : tab === "three" ? <Midland3D /> : tab === "gas" ? <MarcellusGas /> : tab === "por" ? <Porosity /> : tab === "dev" ? <DevPlanner /> : tab === "plan" ? <PlanGuide basins={props.basins} /> : <Correlation basins={props.basins} />}</Suspense>
+      <Suspense fallback={<p style={{ color: "#9aa3aa" }}>Loading.</p>}>{tab === "well" ? <WellPlanner /> : tab === "draw" ? <WellDiagram /> : tab === "cut" ? <CrossSection /> : tab === "three" ? <Midland3D /> : tab === "gas" ? <MarcellusGas /> : tab === "por" ? <Porosity /> : tab === "dev" ? <DevPlanner /> : tab === "plan" ? <PlanGuide basins={props.basins} /> : <Correlation basins={props.basins} />}</Suspense>
     </div>
   );
 }

@@ -6,15 +6,15 @@ import { rateLocation, prepareLog, alignLogs, matchReservoirs } from "../lib/cor
 import { safeHref } from "./safeUrl";
 
 var ST = {
-  banner: { background: "#0c1322", border: "1px solid #1a2338", borderLeft: "3px solid #fbbf24", borderRadius: 8, padding: "10px 12px", fontSize: 13, color: "#cbd5e1", lineHeight: 1.5 },
-  card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: 16, marginTop: 16 },
-  h2: { fontSize: 16, fontWeight: 700, color: "#f1f5f9" },
-  text: { fontSize: 13, color: "#cbd5e1", lineHeight: 1.55 },
-  small: { fontSize: 12, color: "#94a3b8", lineHeight: 1.5 },
-  label: { display: "block", fontSize: 12, color: "#94a3b8", marginBottom: 4 },
-  input: { width: "100%", boxSizing: "border-box", background: "#080e1a", border: "1px solid #1e2d45", color: "#e2e8f0", borderRadius: 8, padding: "9px 10px", fontSize: 14, fontFamily: "inherit" },
+  banner: { background: "#0f1113", border: "1px solid #24282c", borderLeft: "3px solid #fbbf24", borderRadius: 8, padding: "10px 12px", fontSize: 13, color: "#c8ced2", lineHeight: 1.5 },
+  card: { background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: 16, marginTop: 16 },
+  h2: { fontSize: 16, fontWeight: 700, color: "#f4f6f7" },
+  text: { fontSize: 13, color: "#c8ced2", lineHeight: 1.55 },
+  small: { fontSize: 12, color: "#9aa3aa", lineHeight: 1.5 },
+  label: { display: "block", fontSize: 12, color: "#9aa3aa", marginBottom: 4 },
+  input: { width: "100%", boxSizing: "border-box", background: "#08090a", border: "1px solid #2d3237", color: "#e4e8ea", borderRadius: 8, padding: "9px 10px", fontSize: 14, fontFamily: "inherit" },
   cols: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(300px,100%),1fr))", gap: 20, marginTop: 14 },
-  cell: { padding: "7px 10px 7px 0", borderBottom: "1px solid #1a2338", textAlign: "left", fontSize: 12, color: "#cbd5e1", fontWeight: 400 }
+  cell: { padding: "7px 10px 7px 0", borderBottom: "1px solid #24282c", textAlign: "left", fontSize: 12, color: "#c8ced2", fontWeight: 400 }
 };
 
 var FOUND = "#34d399", NOT = "#f87171";
@@ -37,23 +37,23 @@ function WellMap(props) {
   var km10 = 10 / 111.2 / (MAP.lng1 - MAP.lng0) * MAP.w;
   return (
     <div style={{ maxWidth: 380 }}>
-      <svg viewBox={"0 0 " + MAP.w + " " + MAP.h} onClick={pick} role="img" aria-label="Map of South Lokichar wells. Click to choose a location, or type it in the form." style={{ width: "100%", height: "auto", display: "block", background: "#080e1a", border: "1px solid #1a2338", borderRadius: 8, cursor: "crosshair" }}>
+      <svg viewBox={"0 0 " + MAP.w + " " + MAP.h} onClick={pick} role="img" aria-label="Map of South Lokichar wells. Click to choose a location, or type it in the form." style={{ width: "100%", height: "auto", display: "block", background: "#08090a", border: "1px solid #24282c", borderRadius: 8, cursor: "crosshair" }}>
         {placed.filter(function (w) { return w.kind === "Appraisal"; }).map(function (w) {
-          return <circle key={w.name} cx={mapX(w.lng)} cy={mapY(w.lat)} r="2.5" fill="#94a3b8"><title>{w.name + ", appraisal: " + w.result}</title></circle>;
+          return <circle key={w.name} cx={mapX(w.lng)} cy={mapY(w.lat)} r="2.5" fill="#9aa3aa"><title>{w.name + ", appraisal: " + w.result}</title></circle>;
         })}
         {placed.filter(function (w) { return w.kind === "Exploration"; }).map(function (w) {
           var x = mapX(w.lng), y = mapY(w.lat), left = ["Etiir-1", "Emong-1", "Etuko-1"].indexOf(w.name) >= 0;
           return (
             <g key={w.name}>
               {w.success ? <circle cx={x} cy={y} r="5" fill={FOUND} /> : <path d={"M" + (x - 5) + " " + (y - 5) + "l10 10m0 -10l-10 10"} stroke={NOT} strokeWidth="2.5" />}
-              <text x={left ? x - 9 : x + 9} y={y + 4} textAnchor={left ? "end" : "start"} fontSize="12" fill="#cbd5e1">{w.name}</text>
+              <text x={left ? x - 9 : x + 9} y={y + 4} textAnchor={left ? "end" : "start"} fontSize="12" fill="#c8ced2">{w.name}</text>
               <title>{w.name + ": " + w.result + (w.note ? ". " + w.note : "")}</title>
             </g>
           );
         })}
         {inside && <g stroke="#fbbf24" fill="none" strokeWidth="2"><circle cx={mapX(props.lng)} cy={mapY(props.lat)} r="8" /><path d={"M" + mapX(props.lng) + " " + (mapY(props.lat) - 14) + "v28m-14 -14h28"} /></g>}
-        <g stroke="#94a3b8"><path d={"M12 " + (MAP.h - 14) + "h" + km10} strokeWidth="2" /></g>
-        <text x="12" y={MAP.h - 20} fontSize="12" fill="#94a3b8">10 km</text>
+        <g stroke="#9aa3aa"><path d={"M12 " + (MAP.h - 14) + "h" + km10} strokeWidth="2" /></g>
+        <text x="12" y={MAP.h - 20} fontSize="12" fill="#9aa3aa">10 km</text>
       </svg>
       <div style={Object.assign({}, ST.small, { marginTop: 6 })}>
         <span style={{ color: FOUND }}>●</span> exploration find, <span style={{ color: NOT }}>✕</span> no find, <span>•</span> appraisal well (not counted). Click to move the yellow marker.
@@ -64,8 +64,8 @@ function WellMap(props) {
 
 function Figure(props) {
   return (
-    <div style={{ flex: "1 1 130px", background: "#080e1a", border: "1px solid #1a2338", borderRadius: 8, padding: 12 }}>
-      <div style={{ fontSize: 24, fontWeight: 700, color: "#f1f5f9" }}>{props.value}</div>
+    <div style={{ flex: "1 1 130px", background: "#08090a", border: "1px solid #24282c", borderRadius: 8, padding: 12 }}>
+      <div style={{ fontSize: 24, fontWeight: 700, color: "#f4f6f7" }}>{props.value}</div>
       <div style={ST.small}>{props.label}</div>
     </div>
   );
@@ -100,7 +100,7 @@ function RatingResult(props) {
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 8 }}>
             <caption style={Object.assign({}, ST.small, { textAlign: "left", paddingBottom: 4 })}>Nearest known wells</caption>
-            <thead><tr>{["Well", "Distance", "Type", "Result", "Depth"].map(function (h) { return <th key={h} scope="col" style={Object.assign({}, ST.cell, { color: "#94a3b8" })}>{h}</th>; })}</tr></thead>
+            <thead><tr>{["Well", "Distance", "Type", "Result", "Depth"].map(function (h) { return <th key={h} scope="col" style={Object.assign({}, ST.cell, { color: "#9aa3aa" })}>{h}</th>; })}</tr></thead>
             <tbody>
               {near.map(function (w) {
                 return <tr key={w.name}><td style={ST.cell}>{w.name}</td><td style={ST.cell}>{w.km.toFixed(1)} km</td><td style={ST.cell}>{w.kind}</td><td style={ST.cell}>{w.result}{w.disputed ? " (disputed, not counted as a find)" : ""}</td><td style={ST.cell}>{w.tvd_m.toLocaleString()} m</td></tr>;
@@ -116,7 +116,7 @@ function RatingResult(props) {
 function verdict(x) {
   if (x.pAdjusted <= 0.05) return { color: FOUND, text: "Better than chance" };
   if (x.p <= 0.05) return { color: "#fbbf24", text: "Weak hint only" };
-  return { color: "#94a3b8", text: "No better than chance" };
+  return { color: "#9aa3aa", text: "No better than chance" };
 }
 
 function Tracks(props) {
@@ -130,25 +130,25 @@ function Tracks(props) {
       d += (pen ? "L" : "M") + (x0 + v * tw).toFixed(1) + " " + y(i).toFixed(1);
       pen = true;
     });
-    return <path d={d} fill="none" stroke="#cbd5e1" strokeWidth="1.2" />;
+    return <path d={d} fill="none" stroke="#c8ced2" strokeWidth="1.2" />;
   }
   function track(log, x0, sands, labelLeft) {
     var ticks = [];
     for (var m = Math.ceil(log.depth[0] / 50) * 50; m <= log.depth[log.n - 1]; m += 50) ticks.push(m);
     return (
       <g>
-        <text x={x0 + tw / 2} y="15" textAnchor="middle" fontSize="13" fontWeight="600" fill="#f1f5f9">{log.well}</text>
-        <rect x={x0} y={T} width={tw} height={log.n * scale} fill="#080e1a" stroke="#1a2338" />
+        <text x={x0 + tw / 2} y="15" textAnchor="middle" fontSize="13" fontWeight="600" fill="#f4f6f7">{log.well}</text>
+        <rect x={x0} y={T} width={tw} height={log.n * scale} fill="#08090a" stroke="#24282c" />
         {sands.map(function (s) { return <rect key={s.top} x={x0} y={y(s.i0)} width={tw} height={s.thick * scale} fill={FOUND} opacity="0.3" />; })}
         {curve(log, x0)}
-        {ticks.map(function (m2) { return <text key={m2} x={labelLeft ? x0 - 4 : x0 + tw + 4} y={y(m2 - log.depth[0]) + 4} textAnchor={labelLeft ? "end" : "start"} fontSize="11" fill="#94a3b8">{m2}</text>; })}
+        {ticks.map(function (m2) { return <text key={m2} x={labelLeft ? x0 - 4 : x0 + tw + 4} y={y(m2 - log.depth[0]) + 4} textAnchor={labelLeft ? "end" : "start"} fontSize="11" fill="#9aa3aa">{m2}</text>; })}
       </g>
     );
   }
   var ax = 40, ties = props.path.filter(function (p, i) { return i % 25 === 0; });
   return (
     <svg viewBox={"0 0 " + W + " " + H} role="img" aria-label={"Shale curves of " + a.well + " and " + b.well + " with the best alignment drawn between them"} style={{ width: "100%", maxWidth: 440, height: "auto", display: "block" }}>
-      {ties.map(function (p, i) { return <line key={i} x1={ax + tw} y1={y(p[0])} x2={bx} y2={y(p[1])} stroke="#94a3b8" strokeDasharray="3 3" />; })}
+      {ties.map(function (p, i) { return <line key={i} x1={ax + tw} y1={y(p[0])} x2={bx} y2={y(p[1])} stroke="#9aa3aa" strokeDasharray="3 3" />; })}
       {track(a, ax, props.sands.a, true)}
       {track(b, bx, props.sands.b, false)}
     </svg>

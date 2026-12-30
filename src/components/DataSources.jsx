@@ -37,6 +37,14 @@ var DATASETS = [
     caveat: "Provinces are broader than basins and several basins can share one. Many stop near the shelf edge, so deepwater basins can sit outside their outline."
   },
   {
+    name: "Coastlines and borders",
+    status: "Reference",
+    records: "World, 1:50 million near Africa",
+    where: "Basin Map outlines",
+    origin: "Natural Earth (public domain).",
+    caveat: "Drawn for orientation. Natural Earth shows who controls an area in practice, which is not a view on any disputed border."
+  },
+  {
     name: "Digitized well logs",
     status: "Approximate",
     records: "4 Lokichar wells",
@@ -144,12 +152,12 @@ var DATASETS = [
 
 var ST = {
   wrap: { display: "flex", flexDirection: "column", gap: 14 },
-  banner: { background: "#0c1322", border: "1px solid #1a2338", borderLeft: "3px solid #34d399", borderRadius: 8, padding: "9px 12px", fontSize: 11, color: "#94a3b8" },
-  card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: "14px 16px" },
+  banner: { background: "#0f1113", border: "1px solid #24282c", borderLeft: "3px solid #34d399", borderRadius: 8, padding: "9px 12px", fontSize: 11, color: "#9aa3aa" },
+  card: { background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: "14px 16px" },
   head: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 8 },
-  name: { fontSize: 14, fontWeight: 600, color: "#e2e8f0" },
-  label: { fontSize: 10, color: "#94a3b8", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", marginTop: 8 },
-  text: { fontSize: 12, color: "#94a3b8", marginTop: 2, lineHeight: 1.5 }
+  name: { fontSize: 14, fontWeight: 600, color: "#e4e8ea" },
+  label: { fontSize: 10, color: "#9aa3aa", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", marginTop: 8 },
+  text: { fontSize: 12, color: "#9aa3aa", marginTop: 2, lineHeight: 1.5 }
 };
 
 function Pill(props) {
@@ -181,7 +189,7 @@ export default function DataSources() {
       <div style={ST.card}>
         <div style={ST.name}>When we last checked the information kept by hand</div>
         <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, marginTop: 8 }}><tbody>
-          {Object.keys(CHECKED).map(function (k) { var c = CHECKED[k], date = c.date || ROUNDS.map(function (r) { return r.checked; }).sort()[0]; return <tr key={k} style={{ borderTop: "1px solid #1a2338" }}><td style={{ padding: "7px 10px 7px 0", color: "#e2e8f0" }}>{c.what}<div style={{ color: "#94a3b8" }}>{c.where}</div></td><td style={{ padding: "7px 0" }}><Fresh of={k} date={date} /></td></tr>; })}
+          {Object.keys(CHECKED).map(function (k) { var c = CHECKED[k], date = c.date || ROUNDS.map(function (r) { return r.checked; }).sort()[0]; return <tr key={k} style={{ borderTop: "1px solid #24282c" }}><td style={{ padding: "7px 10px 7px 0", color: "#e4e8ea" }}>{c.what}<div style={{ color: "#9aa3aa" }}>{c.where}</div></td><td style={{ padding: "7px 0" }}><Fresh of={k} date={date} /></td></tr>; })}
         </tbody></table></div>
         <div style={ST.text}>Each set turns red here and on its own page once it is older than it should be. For licensing rounds, the oldest check is shown.</div>
       </div>
@@ -199,7 +207,7 @@ export default function DataSources() {
               <span style={ST.name}>{d.name}</span>
               <Pill status={d.status} />
             </div>
-            <div style={{ fontSize: 11, color: "#94a3b8" }}>{records} {"·"} {updated}</div>
+            <div style={{ fontSize: 11, color: "#9aa3aa" }}>{records} {"·"} {updated}</div>
             <div style={ST.label}>Origin</div>
             <div style={ST.text}>{d.origin}</div>
             <div style={ST.label}>Limits</div>

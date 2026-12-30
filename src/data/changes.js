@@ -23,6 +23,7 @@ export const EVENTS = [
 ];
 
 export const DATA = [
+  { date: "2026-12-30", kind: "data", title: "A new look, with the globe filling the map page", text: "A slim menu that opens when you point at it, a grey relief globe so the basins stand out, and a dial on each basin showing its place and stage." },
   { date: "2026-12-30", kind: "data", title: "Field and licence figures for 16 basins that had none", text: "Each shows who made it, when, and whether the oil or gas has been found yet. They are kept out of totals and forecasts." },
   { date: "2026-12-30", kind: "data", title: "A page for every country", text: "48 countries, each with its basins, open licensing, projects, contract terms, service work, ports, power, flares and news in one place." },
   { date: "2026-12-30", kind: "data", title: "Your questions stay with us", text: "Written answers on the Specialists page will come only from a model we run ourselves, never from an AI company. The site no longer loads its font from Google." },

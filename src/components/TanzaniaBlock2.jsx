@@ -1,16 +1,16 @@
 import { WELLS_TZ_BLOCK2 } from "../data/wellsTanzania";
 
 var ST = {
-  card: { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: "14px 16px" },
-  th: { textAlign: "left", fontSize: 10, color: "#94a3b8", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", padding: "8px 10px", borderBottom: "1px solid #1a2338", whiteSpace: "nowrap" },
-  td: { padding: "8px 10px", borderBottom: "1px solid #111a2c", fontSize: 12, color: "#cbd5e1", whiteSpace: "nowrap" }
+  card: { background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: "14px 16px" },
+  th: { textAlign: "left", fontSize: 10, color: "#9aa3aa", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", padding: "8px 10px", borderBottom: "1px solid #24282c", whiteSpace: "nowrap" },
+  td: { padding: "8px 10px", borderBottom: "1px solid #15181a", fontSize: 12, color: "#c8ced2", whiteSpace: "nowrap" }
 };
 
 export default function TanzaniaBlock2() {
   return (
     <div style={ST.card}>
-      <div style={{ fontSize: 13, fontWeight: 600, color: "#e2e8f0", marginBottom: 4 }}>Tanzania Block 2 discoveries</div>
-      <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 12, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 13, fontWeight: 600, color: "#e4e8ea", marginBottom: 4 }}>Tanzania Block 2 discoveries</div>
+      <div style={{ fontSize: 11, color: "#9aa3aa", marginBottom: 12, lineHeight: 1.5 }}>
         Offshore gas wells operated by Statoil (now Equinor) for TPDC, from Equinor and trade-press announcements. Volumes are gas in place as announced, not reserves. Blank means the source did not state it.
         Block 1/4 and other Tanzanian wells are not yet included. Dates are announcement dates.
       </div>
@@ -23,7 +23,7 @@ export default function TanzaniaBlock2() {
             {WELLS_TZ_BLOCK2.map(function (w) {
               return (
                 <tr key={w.name}>
-                  <td style={Object.assign({}, ST.td, { color: "#e2e8f0", fontWeight: 600 })}>{w.name}</td>
+                  <td style={Object.assign({}, ST.td, { color: "#e4e8ea", fontWeight: 600 })}>{w.name}</td>
                   <td style={ST.td}>{w.date || "—"}</td>
                   <td style={Object.assign({}, ST.td, { color: "#34d399" })}>{w.outcome}</td>
                   <td style={ST.td}>{w.wd_m ? w.wd_m.toLocaleString() : "—"}</td>

@@ -6,7 +6,7 @@ import { Slide, COLS, n0 } from "./PlanCharts";
 import * as S from "../forecast/section";
 
 var FILL = ["#1c2f4a", "#24505a", "#5a4a24", "#3a2c55", "#4a2430", "#1f4a36", "#4a3a24"];
-var AGES = [[60, "#fbbf24", "Under 5 years old"], [120, "#60a5fa", "5 to 10 years"], [Infinity, "#cbd5e1", "Over 10 years"]];
+var AGES = [[60, "#fbbf24", "Under 5 years old"], [120, "#60a5fa", "5 to 10 years"], [Infinity, "#c8ced2", "Over 10 years"]];
 var NOW = 203; // December 2026, the last month in the well file
 export var ageOf = function (m) { return AGES.find(function (a) { return NOW - m < a[0]; }); };
 var first = function (w) { var a = []; if (w.oil) a.push(w.oil + " barrels"); if (w.gas) a.push(n0(w.gas) + " thousand cubic feet"); return a.length ? a.join(" and ") + " per foot in year one" : ""; };
@@ -37,13 +37,13 @@ function Section(props) {
     <div ref={box}>
       <svg viewBox={"0 0 " + W + " " + H} role="img" aria-label={"Cross-section with " + r.wells.length + " horizontal wells. Select a point to place the planned well."} style={{ width: "100%", height: "auto", display: "block", cursor: "crosshair" }}
         onClick={function (e) { var q = e.currentTarget.getBoundingClientRect(), z = W / q.width, x = (e.clientX - q.left) * z, y = (e.clientY - q.top) * z; if (x < l || y > H - b) return; props.place(Math.round(((x - l) / (W - l - 6) * 2 - 1) * half / 10) * 10, Math.round((d0 + (y - t) / (H - t - b) * (d1 - d0)) / 10) * 10); }}>
-        {bands.map(function (q) { return <path key={q.n} d={q.d} fill={q.c} fillOpacity={q.gap ? 0.4 : 1} stroke="#94a3b8" strokeOpacity=".35" />; })}
-        {ticks.map(function (d) { return <g key={d}><line x1={l - 4} x2={l} y1={Y(d)} y2={Y(d)} stroke="#94a3b8" /><text x={l - 7} y={Y(d) + 4} textAnchor="end" fontSize="12" fill="#94a3b8">{n0(d)}</text></g>; })}
-        {bands.map(function (q) { return q.show ? <text key={q.n} x={l + 6} y={q.y} fontSize="12" fontWeight="600" fill="#e2e8f0">{q.n + (q.gap ? " or deeper" : "")}</text> : null; })}
-        {r.wells.map(function (w, i) { return <circle key={i} cx={X(w.at)} cy={Y(w.tvd)} r={W < 500 ? 4 : 5} fill={ageOf(w.month)[1]} stroke="#080e1a" strokeWidth="1.5"><title>{S.monthLabel(w.month) + ", " + n0(w.tvd) + (props.sea ? " ft below sea level" : " ft deep") + (first(w) ? ", " + first(w) : "")}</title></circle>; })}
+        {bands.map(function (q) { return <path key={q.n} d={q.d} fill={q.c} fillOpacity={q.gap ? 0.4 : 1} stroke="#9aa3aa" strokeOpacity=".35" />; })}
+        {ticks.map(function (d) { return <g key={d}><line x1={l - 4} x2={l} y1={Y(d)} y2={Y(d)} stroke="#9aa3aa" /><text x={l - 7} y={Y(d) + 4} textAnchor="end" fontSize="12" fill="#9aa3aa">{n0(d)}</text></g>; })}
+        {bands.map(function (q) { return q.show ? <text key={q.n} x={l + 6} y={q.y} fontSize="12" fontWeight="600" fill="#e4e8ea">{q.n + (q.gap ? " or deeper" : "")}</text> : null; })}
+        {r.wells.map(function (w, i) { return <circle key={i} cx={X(w.at)} cy={Y(w.tvd)} r={W < 500 ? 4 : 5} fill={ageOf(w.month)[1]} stroke="#08090a" strokeWidth="1.5"><title>{S.monthLabel(w.month) + ", " + n0(w.tvd) + (props.sea ? " ft below sea level" : " ft deep") + (first(w) ? ", " + first(w) : "")}</title></circle>; })}
         <circle cx={X(props.at)} cy={Y(clamp(props.depth))} r="8" fill="none" stroke="#34d399" strokeWidth="3" /><circle cx={X(props.at)} cy={Y(clamp(props.depth))} r="2.5" fill="#34d399" />
-        {[-half, 0, half].map(function (s, i) { return <text key={i} x={X(s)} y={H - 18} textAnchor={["start", "middle", "end"][i]} fontSize="12" fill="#94a3b8">{i === 1 ? "middle" : n0(Math.abs(s)) + " ft " + (i ? "east" : "west")}</text>; })}
-        <text x={X(0)} y={H - 3} textAnchor="middle" fontSize="12" fill="#94a3b8">{(props.sea ? "Feet below sea level" : "Depth in feet") + ". Height stretched " + (exag < 10 ? exag.toFixed(1) : Math.round(exag)) + " times."}</text>
+        {[-half, 0, half].map(function (s, i) { return <text key={i} x={X(s)} y={H - 18} textAnchor={["start", "middle", "end"][i]} fontSize="12" fill="#9aa3aa">{i === 1 ? "middle" : n0(Math.abs(s)) + " ft " + (i ? "east" : "west")}</text>; })}
+        <text x={X(0)} y={H - 3} textAnchor="middle" fontSize="12" fill="#9aa3aa">{(props.sea ? "Feet below sea level" : "Depth in feet") + ". Height stretched " + (exag < 10 ? exag.toFixed(1) : Math.round(exag)) + " times."}</text>
       </svg>
     </div>
   );
@@ -85,7 +85,7 @@ export default function CrossSection() {
       <section style={Object.assign({}, ST.card, { gridColumn: "1 / -1" })}>
         <h2 style={ST.h}>{a.name}, cut across the wells</h2>
         {pick}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>{a.places.map(function (q) { var on = p.lat === q[1] && p.lon === q[2]; return <button key={q[0]} onClick={function () { go(q[1], q[2]); }} aria-pressed={on} style={{ background: on ? "#12322b" : "#080e1a", border: "1px solid " + (on ? "#34d399" : "#1e2d45"), color: "#e2e8f0", borderRadius: 8, padding: "8px 12px", fontSize: 13, fontFamily: "inherit", cursor: "pointer", minHeight: 38 }}>{q[0]}</button>; })}</div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>{a.places.map(function (q) { var on = p.lat === q[1] && p.lon === q[2]; return <button key={q[0]} onClick={function () { go(q[1], q[2]); }} aria-pressed={on} style={{ background: on ? "#12322b" : "#08090a", border: "1px solid " + (on ? "#34d399" : "#2d3237"), color: "#e4e8ea", borderRadius: 8, padding: "8px 12px", fontSize: 13, fontFamily: "inherit", cursor: "pointer", minHeight: 38 }}>{q[0]}</button>; })}</div>
         {!r ? <p style={ST.p}>Enter a latitude and a longitude.</p> : layers || r.wells.length ? <Section slice={r} layers={names} sea={sea} half={half} at={w.at} depth={w.depth} place={function (at, depth) { ws[1]({ at: at, depth: depth }); }} /> : <p style={Object.assign({}, ST.p, { color: "#fbbf24" })}>No horizontal wells or formation tops near this point. Try a place above or another area.</p>}
         <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", marginTop: 8 }}>{AGES.map(function (a) { return <span key={a[2]} style={ST.dim}><i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 5, background: a[1], marginRight: 6 }} />{a[2]}</span>; })}<span style={ST.dim}><i style={{ display: "inline-block", width: 7, height: 7, borderRadius: 6, border: "2px solid #34d399", marginRight: 6 }} />Planned well</span></div>
         <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>Each dot is a horizontal well seen end-on. Select a point to place the planned well there.</p>

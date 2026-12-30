@@ -24,28 +24,28 @@ export default function GovernmentShare(props) {
       <p style={Object.assign({}, ST.p, { marginBottom: 12 })}>What is left after building and running costs, over each project's life, at the prices you set below. Select a project for its yearly split and contract terms.</p>
       {rows.map(function (x) {
         var on = x.p.id === os[0], g = x.r.take, lost = g === null || x.r.companyTotal <= 0;
-        return <button key={x.p.id} aria-pressed={on} onClick={function () { os[1](x.p.id); }} style={{ display: "block", width: "100%", textAlign: "left", background: on ? "#111b2e" : "transparent", border: "1px solid " + (on ? "#34d399" : "#1a2338"), borderRadius: 8, padding: "10px 12px", marginBottom: 8, cursor: "pointer", fontFamily: "inherit", color: "#e2e8f0" }}>
+        return <button key={x.p.id} aria-pressed={on} onClick={function () { os[1](x.p.id); }} style={{ display: "block", width: "100%", textAlign: "left", background: on ? "#171a1d" : "transparent", border: "1px solid " + (on ? "#34d399" : "#24282c"), borderRadius: 8, padding: "10px 12px", marginBottom: 8, cursor: "pointer", fontFamily: "inherit", color: "#e4e8ea" }}>
           <span style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "2px 12px", fontSize: 13 }}><b>{x.p.name}, {x.p.country}</b><span style={{ color: MATCH_CLR[x.t.match], fontSize: 12 }}>{MATCH_TEXT[x.t.match]}</span></span>
           {lost ? <span style={{ display: "block", fontSize: 13, color: RED, margin: "8px 0 4px" }}>The companies do not earn back their spending at this price.</span> :
-            <span style={{ display: "flex", height: 26, borderRadius: 4, overflow: "hidden", margin: "8px 0 6px", fontSize: 12, fontWeight: 700, color: "#080e1a" }}><span style={{ width: g * 100 + "%", background: GOV, padding: "5px 8px", whiteSpace: "nowrap", overflow: "hidden" }}>{Math.round(g * 100)}% government</span><span style={{ flex: 1, background: CO, padding: "5px 8px", whiteSpace: "nowrap", overflow: "hidden" }}>{100 - Math.round(g * 100)}%</span></span>}
-          <span style={{ fontSize: 12, color: "#94a3b8" }}>Companies need {price(x, x.r.breakEven)} {x.p.kind === "oil" ? "a barrel" : "per MMBtu"} to earn {Math.round(v.rate * 100)}% a year</span>
+            <span style={{ display: "flex", height: 26, borderRadius: 4, overflow: "hidden", margin: "8px 0 6px", fontSize: 12, fontWeight: 700, color: "#08090a" }}><span style={{ width: g * 100 + "%", background: GOV, padding: "5px 8px", whiteSpace: "nowrap", overflow: "hidden" }}>{Math.round(g * 100)}% government</span><span style={{ flex: 1, background: CO, padding: "5px 8px", whiteSpace: "nowrap", overflow: "hidden" }}>{100 - Math.round(g * 100)}%</span></span>}
+          <span style={{ fontSize: 12, color: "#9aa3aa" }}>Companies need {price(x, x.r.breakEven)} {x.p.kind === "oil" ? "a barrel" : "per MMBtu"} to earn {Math.round(v.rate * 100)}% a year</span>
         </button>;
       })}
       <h3 style={Object.assign({}, ST.h, { fontSize: 14, marginTop: 18 })}>{o.p.name}: money each year, $ million</h3>
       <Cash years={years.slice(0, n)} parts={[{ name: "Government", color: GOV, values: gov.slice(0, n) }, { name: "Companies", color: CO, values: r.company.slice(0, n) }]} label={"Yearly money to government and companies from " + o.p.name} />
       <Table head={["Year", "Royalty", "Share of profit", "Tax", "Government", "Companies"]} rows={years.slice(0, n).map(function (y, i) { return [y, pad(r.royalty)[i], pad(r.profit)[i], pad(r.tax)[i], gov[i], r.company[i]].map(function (q, k) { return k ? Math.round(q / 1e6).toLocaleString() : q; }); })} />
-      <div style={{ marginTop: 14, padding: 12, background: "#080e1a", border: "1px solid #1a2338", borderRadius: 8 }}>
+      <div style={{ marginTop: 14, padding: 12, background: "#08090a", border: "1px solid #24282c", borderRadius: 8 }}>
         <Row k="Terms used">{o.t.label}</Row>
         <Row k="Government, whole life" c={GOV}>{bn(r.governmentTotal)}</Row>
         <Row k="Companies, whole life" c={r.companyTotal < 0 ? RED : CO}>{bn(r.companyTotal)}</Row>
         <Row k={"Value to companies at " + Math.round(v.rate * 100) + "%, from the start of building"} c={r.companyValue < 0 ? RED : GREEN}>{bn(r.companyValue)}</Row>
-        {risk && <div style={{ borderTop: "1px solid #1a2338", marginTop: 10, paddingTop: 10 }}>
-          <h4 style={{ fontSize: 13, fontWeight: 700, color: "#f1f5f9", marginBottom: 6 }}>If prices move, value to companies</h4>
+        {risk && <div style={{ borderTop: "1px solid #24282c", marginTop: 10, paddingTop: 10 }}>
+          <h4 style={{ fontSize: 13, fontWeight: 700, color: "#f4f6f7", marginBottom: 6 }}>If prices move, value to companies</h4>
           <Row k="Low case (1 in 10 is worse)" c={risk.company.low < 0 ? RED : GREEN}>{bn(risk.company.low)}</Row>
           <Row k="Middle case" c={risk.company.mid < 0 ? RED : GREEN}>{bn(risk.company.mid)}</Row>
           <Row k="High case (1 in 10 is better)" c={risk.company.high < 0 ? RED : GREEN}>{bn(risk.company.high)}</Row>
           <Row k={"Paths that miss " + Math.round(v.rate * 100) + "% a year"}>{Math.round(risk.loss * 100)}%</Row>
-          <label style={{ display: "block", fontSize: 12, color: "#94a3b8", marginTop: 8 }}>Typical yearly price surprise: <b style={{ color: "#e2e8f0" }}>{Math.round(base.shock * ms[0] * 100)}%</b><input type="range" min="0" max="2" step="0.25" value={ms[0]} onChange={function (e) { ms[1](+e.target.value); }} style={{ width: "100%", display: "block" }} /></label>
+          <label style={{ display: "block", fontSize: 12, color: "#9aa3aa", marginTop: 8 }}>Typical yearly price surprise: <b style={{ color: "#e4e8ea" }}>{Math.round(base.shock * ms[0] * 100)}%</b><input type="range" min="0" max="2" step="0.25" value={ms[0]} onChange={function (e) { ms[1](+e.target.value); }} style={{ width: "100%", display: "block" }} /></label>
           <p style={Object.assign({}, ST.dim, { marginTop: 6 })}>{risk.runs} price paths around the price you set. The starting size of the swings comes from real yearly prices since 1986 (World Bank, CC BY 4.0). Only the price moves here: cost, delay and output risk would widen the range.</p>
         </div>}
         <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>{o.t.note} {o.t.stake}</p>

@@ -29,18 +29,26 @@ var HOME = { center: [19, 1], zoom: 2.3 };
 // Fits the globe to a phone, and more tightly to a phone held sideways.
 function homeZoom(mobile) { return !mobile ? HOME.zoom : window.innerHeight < 500 ? 1.1 : 1.5; }
 
+// The same NASA picture drawn in grey, so the basins carry the only colour. It eases back to natural colour close up.
+var RELIEF = { "raster-saturation": ["interpolate", ["linear"], ["zoom"], 6, -0.97, 10, 0], "raster-brightness-min": ["interpolate", ["linear"], ["zoom"], 6, 0.13, 10, 0], "raster-brightness-max": ["interpolate", ["linear"], ["zoom"], 6, 0.72, 10, 1] };
+var NATURAL = { "raster-saturation": 0, "raster-brightness-min": 0, "raster-brightness-max": 1 };
+// A soft rim of light around the globe. It is gone before the camera tilts, where cityLayers.js draws a sky of its own.
+var RIM = { "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 0.22, 5, 0.15, 7, 0] };
+
 function buildStyle() {
   return {
     version: 8,
     projection: { type: "globe" },
+    sky: RIM,
+    light: { anchor: "viewport", position: [1.5, 330, 40] },
     glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
     sources: {
       sat: { type: "raster", tiles: SAT_TILES, tileSize: 256, maxzoom: 8, attribution: "Imagery: NASA GIBS / Blue Marble" },
       topo: { type: "raster", tiles: TOPO_TILES, tileSize: 256, maxzoom: 15, attribution: "© OpenTopoMap · © OpenStreetMap contributors" }
     },
     layers: [
-      { id: "bg", type: "background", paint: { "background-color": "#07101f" } },
-      { id: "sat", type: "raster", source: "sat" },
+      { id: "bg", type: "background", paint: { "background-color": "#0b0c0e" } },
+      { id: "sat", type: "raster", source: "sat", paint: RELIEF },
       { id: "topo", type: "raster", source: "topo", layout: { visibility: "none" } }
     ]
   };
@@ -54,7 +62,7 @@ function basinFeatures(data, sel) {
       return {
         type: "Feature",
         geometry: { type: "Point", coordinates: [b.lng, b.lat] },
-        properties: { id: b.id, name: b.name, color: STATUS_CLR[b.status] || "#94a3b8", r: r, sel: sel && sel.id === b.id ? 1 : 0 }
+        properties: { id: b.id, name: b.name, color: STATUS_CLR[b.status] || "#9aa3aa", r: r, sel: sel && sel.id === b.id ? 1 : 0 }
       };
     })
   };
@@ -76,7 +84,7 @@ function planeIcon() {
   g.beginPath();
   [[0, -21], [3, -14], [3, -5], [20, 6], [20, 10], [3, 5], [2.5, 14], [8, 18], [8, 21], [0, 19], [-8, 21], [-8, 18], [-2.5, 14], [-3, 5], [-20, 10], [-20, 6], [-3, -5], [-3, -14]].forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
   g.closePath();
-  g.fillStyle = "#ffffff"; g.strokeStyle = "#0b1120"; g.lineWidth = 2.5; g.stroke(); g.fill();
+  g.fillStyle = "#ffffff"; g.strokeStyle = "#0b0c0e"; g.lineWidth = 2.5; g.stroke(); g.fill();
   return g.getImageData(0, 0, n, n);
 }
 
@@ -110,7 +118,7 @@ function popupNode(title, lines) {
   box.style.fontSize = "12px";
   box.style.lineHeight = "1.5";
   var strong = document.createElement("strong");
-  strong.style.color = "#f1f5f9";
+  strong.style.color = "#f4f6f7";
   strong.textContent = title;
   box.appendChild(strong);
   lines.forEach(function (l) {
@@ -123,7 +131,7 @@ function popupNode(title, lines) {
   return box;
 }
 
-var BTN = { width: 34, height: 34, borderRadius: 8, background: "rgba(15,23,42,0.88)", border: "1px solid #1e293b", color: "#94a3b8", cursor: "pointer", fontSize: 15, fontFamily: "inherit", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 };
+var BTN = { width: 34, height: 34, borderRadius: 8, background: "rgba(17,19,21,0.88)", border: "1px solid #24282c", color: "#9aa3aa", cursor: "pointer", fontSize: 15, fontFamily: "inherit", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 };
 
 function GlobeMap(props) {
   var data = props.data;
@@ -142,7 +150,7 @@ function GlobeMap(props) {
   var spinState = useState(true);
   var spinning = spinState[0];
   var setSpinning = spinState[1];
-  var baseState = useState("sat");
+  var baseState = useState("relief");
   var base = baseState[0];
   var setBase = baseState[1];
   var globeState = useState(true);
@@ -169,7 +177,7 @@ function GlobeMap(props) {
   globeRef.current = globe;
   var onCityRef = useRef(null);
   onCityRef.current = props.onCity || function () {};
-  var modelOn = base === "sat" || satDown;
+  var modelOn = base !== "topo" || satDown;
   var modelRef = useRef(modelOn);
   modelRef.current = modelOn;
   var planes = useLive(city && band ? city.id : null, "aircraft", 20000);
@@ -223,6 +231,14 @@ function GlobeMap(props) {
     var leant = false;
     function measure() { var z = map.getZoom(); setBand(!modelRef.current || z < FADE[0] ? 0 : z < TILT_OUT ? 1 : 2); }
     map.on("zoom", measure);
+    // The rim of light sits just outside the globe's edge, so it needs the globe's size on screen: radius R seen from a distance.
+    function rim() {
+      if (!box.current) return;
+      var c = map.getCenter(), R = 512 * Math.pow(2, map.getZoom()) / (2 * Math.PI) / Math.cos(c.lat * Math.PI / 180), f = 1.5 * box.current.clientHeight, D = f + R, p = map.getPadding();
+      box.current.style.setProperty("--rim", (globeRef.current && map.getZoom() < 6 ? f * R / Math.sqrt(D * D - R * R) : 9999).toFixed(1) + "px");
+      box.current.style.setProperty("--rx", "calc(50% - " + ((p.right || 0) - (p.left || 0)) / 2 + "px)");
+    }
+    map.on("move", rim); map.on("resize", rim); map.on("projectiontransition", rim); rim();
     function settle() {
       var z = map.getZoom(), c = map.getCenter(), on = modelRef.current;
       measure();
@@ -244,6 +260,8 @@ function GlobeMap(props) {
     map.on("wheel", stopSpin);
 
     map.on("load", function () {
+      map.addSource("borders", { type: "geojson", data: "/borders.json", attribution: "Borders: Natural Earth" });
+      map.addLayer({ id: "borders", type: "line", source: "borders", maxzoom: 7, paint: { "line-color": "#d7dde1", "line-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.6, 5, 1.1], "line-opacity": ["interpolate", ["linear"], ["zoom"], 1.5, 0.55, 5, 0.35, 7, 0] } });
       // USGS geologic provinces: real outlines, but coarser than basins. Several basins can share one.
       map.addSource("provinces", { type: "geojson", data: "/provinces.geojson", promoteId: "code", attribution: "Provinces: USGS OFR 97-470A" });
       map.addLayer({ id: "prov-fill", type: "fill", source: "provinces", maxzoom: FADE[1], paint: {
@@ -251,26 +269,26 @@ function GlobeMap(props) {
         "fill-opacity": ["case", ["boolean", ["feature-state", "sel"], false], 0.28, [">", ["get", "basins"], 0], 0.12, 0]
       } });
       map.addLayer({ id: "prov-line", type: "line", source: "provinces", maxzoom: 12, paint: {
-        "line-color": ["case", ["boolean", ["feature-state", "sel"], false], "#fbbf24", [">", ["get", "basins"], 0], "#5eead4", "#94a3b8"],
+        "line-color": ["case", ["boolean", ["feature-state", "sel"], false], "#fbbf24", [">", ["get", "basins"], 0], "#5eead4", "#9aa3aa"],
         "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 2.5, 1],
-        "line-opacity": ["case", ["boolean", ["feature-state", "sel"], false], 1, [">", ["get", "basins"], 0], 0.75, 0.3]
+        "line-opacity": ["case", ["boolean", ["feature-state", "sel"], false], 1, [">", ["get", "basins"], 0], 0.55, 0.2]
       } });
       map.on("click", "prov-fill", function (e) {
         if (map.queryRenderedFeatures(e.point, { layers: ["basins-dot", "city-dot"] }).length) return;
         var f = e.features && e.features[0];
         if (!f) return;
         var inside = dataRef.current.filter(function (b) { return b.prov === f.properties.code; });
-        var lines = inside.slice(0, 8).map(function (b) { return [b.name, STATUS_CLR[b.status] || "#94a3b8"]; });
-        if (!inside.length) lines.push(["No basin in the current view", "#94a3b8"]);
-        lines.push(["USGS geologic province " + f.properties.code, "#94a3b8"]);
+        var lines = inside.slice(0, 8).map(function (b) { return [b.name, STATUS_CLR[b.status] || "#9aa3aa"]; });
+        if (!inside.length) lines.push(["No basin in the current view", "#9aa3aa"]);
+        lines.push(["USGS geologic province " + f.properties.code, "#9aa3aa"]);
         new maplibregl.Popup({ closeButton: false, closeOnClick: true, className: "geo-popup", offset: 6, maxWidth: "260px" }).setLngLat(e.lngLat).setDOMContent(popupNode(f.properties.name, lines)).addTo(map);
       });
       map.addSource("cities", { type: "geojson", data: { type: "FeatureCollection", features: CITIES.map(function (c) { return { type: "Feature", geometry: { type: "Point", coordinates: [c.lng, c.lat] }, properties: { id: c.id, name: c.name, pop: c.pop || 0 } }; }) } });
-      map.addLayer({ id: "city-dot", type: "circle", source: "cities", minzoom: 4.8, maxzoom: 10, paint: { "circle-radius": 4, "circle-color": "#f8fafc", "circle-stroke-color": "#0b1120", "circle-stroke-width": 1.5 } });
-      map.addLayer({ id: "city-label", type: "symbol", source: "cities", minzoom: 5.2, maxzoom: FADE[0], layout: { "text-field": ["get", "name"], "text-font": ["Open Sans Semibold"], "text-size": 11, "text-offset": [0.7, 0], "text-anchor": "left", "symbol-sort-key": ["-", 0, ["get", "pop"]] }, paint: { "text-color": "#f8fafc", "text-halo-color": "#0b1120", "text-halo-width": 1.5 } });
+      map.addLayer({ id: "city-dot", type: "circle", source: "cities", minzoom: 4.8, maxzoom: 10, paint: { "circle-radius": 4, "circle-color": "#f8fafc", "circle-stroke-color": "#0b0c0e", "circle-stroke-width": 1.5 } });
+      map.addLayer({ id: "city-label", type: "symbol", source: "cities", minzoom: 5.2, maxzoom: FADE[0], layout: { "text-field": ["get", "name"], "text-font": ["Open Sans Semibold"], "text-size": 11, "text-offset": [0.7, 0], "text-anchor": "left", "symbol-sort-key": ["-", 0, ["get", "pop"]] }, paint: { "text-color": "#f8fafc", "text-halo-color": "#0b0c0e", "text-halo-width": 1.5 } });
       map.addImage("plane", planeIcon(), { pixelRatio: 2 });
       map.addSource("planes", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      map.addLayer({ id: "planes", type: "symbol", source: "planes", minzoom: FADE[0], layout: { "icon-image": "plane", "icon-rotate": ["get", "track"], "icon-rotation-alignment": "map", "icon-allow-overlap": true, "text-field": ["get", "label"], "text-font": ["Open Sans Semibold"], "text-size": 10.5, "text-offset": [0, 1.5], "text-anchor": "top", "text-optional": true }, paint: { "text-color": "#f8fafc", "text-halo-color": "#0b1120", "text-halo-width": 1.5 } });
+      map.addLayer({ id: "planes", type: "symbol", source: "planes", minzoom: FADE[0], layout: { "icon-image": "plane", "icon-rotate": ["get", "track"], "icon-rotation-alignment": "map", "icon-allow-overlap": true, "text-field": ["get", "label"], "text-font": ["Open Sans Semibold"], "text-size": 10.5, "text-offset": [0, 1.5], "text-anchor": "top", "text-optional": true }, paint: { "text-color": "#f8fafc", "text-halo-color": "#0b0c0e", "text-halo-width": 1.5 } });
       addCityLayers(map, "prov-fill");
       map.on("click", "city-dot", function (e) {
         var f = e.features && e.features[0];
@@ -294,7 +312,7 @@ function GlobeMap(props) {
       map.addLayer({
         id: "basins-label", type: "symbol", source: "basins", minzoom: 4.5, maxzoom: 12,
         layout: { "text-field": ["get", "name"], "text-font": ["Open Sans Semibold"], "text-size": 11, "text-offset": [0, 1.6], "text-anchor": "top" },
-        paint: { "text-color": "#e2e8f0", "text-halo-color": "#0b1120", "text-halo-width": 1.5 }
+        paint: { "text-color": "#e4e8ea", "text-halo-color": "#0b0c0e", "text-halo-width": 1.5 }
       });
 
       var popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: "geo-popup", offset: 12 });
@@ -309,7 +327,7 @@ function GlobeMap(props) {
         for (var i = 0; i < list.length; i++) { if (list[i].id === f.properties.id) { b = list[i]; break; } }
         if (!b) return;
         popup.setLngLat([b.lng, b.lat]).setDOMContent(popupNode(b.name, [
-          [b.country + " · " + b.status, "#94a3b8"],
+          [b.country + " · " + b.status, "#9aa3aa"],
           ["Oil: " + num(b.estimated_oil_mmbo.p50) + " MMBO", "#fbbf24"],
           ["Gas: " + num(b.estimated_gas_tcf.p50) + " Tcf", "#60a5fa"],
           [estOf(b).label, estOf(b).color]
@@ -337,7 +355,7 @@ function GlobeMap(props) {
         hits.sort(function (a, b) { return E_CLICK.indexOf(a.layer.id) - E_CLICK.indexOf(b.layer.id); });
         var d = describe(hits[0].sourceLayer, hits[0].properties);
         // A new box each time: the old one closes itself on this same click.
-        new maplibregl.Popup({ closeButton: false, closeOnClick: true, className: "geo-popup", offset: 8, maxWidth: "260px" }).setLngLat(e.lngLat).setDOMContent(popupNode(d[0], d[1].concat("Mapped by OpenStreetMap volunteers").map(function (t) { return [t, "#94a3b8"]; }))).addTo(map);
+        new maplibregl.Popup({ closeButton: false, closeOnClick: true, className: "geo-popup", offset: 8, maxWidth: "260px" }).setLngLat(e.lngLat).setDOMContent(popupNode(d[0], d[1].concat("Mapped by OpenStreetMap volunteers").map(function (t) { return [t, "#9aa3aa"]; }))).addTo(map);
       });
       setReady(true);
       spin();
@@ -412,7 +430,7 @@ function GlobeMap(props) {
     function set() { var c = map.getCenter(); phaseRef.current = daylight(map, lightDate(light, c.lng), c.lat, c.lng, band === 2); }
     set();
     var t = setInterval(set, 60000);
-    return function () { clearInterval(t); if (mapRef.current) map.setSky({ "atmosphere-blend": 0 }); };
+    return function () { clearInterval(t); if (mapRef.current) { map.setSky(RIM); map.setLight({ anchor: "viewport", position: [1.5, 330, 40], color: "#ffffff", intensity: 0.5 }); } };
   }, [ready, band, light]);
 
   // Hills and traffic only once standing in the scene.
@@ -460,12 +478,12 @@ function GlobeMap(props) {
     }).catch(function () {});
     map.addLayer({ id: "infra-solid", type: "line", source: "infra", maxzoom: 12, filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "planned"], 0]], paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.8, 3, 1.5, 5, 2.5], "line-opacity": 0.9 } }, "basins-halo");
     map.addLayer({ id: "infra-dash", type: "line", source: "infra", maxzoom: 12, filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "planned"], 1]], paint: { "line-color": ["get", "color"], "line-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.8, 3, 1.5, 5, 2.5], "line-opacity": 0.9, "line-dasharray": [2, 2] } }, "basins-halo");
-    map.addLayer({ id: "infra-pts", type: "circle", source: "infra", maxzoom: 12, filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 1.5, ["*", 1.5, ["coalesce", ["get", "size"], 1]], 3, ["*", 3, ["coalesce", ["get", "size"], 1]], 5, ["*", 5, ["coalesce", ["get", "size"], 1]]], "circle-color": ["get", "color"], "circle-stroke-color": "#0b1120", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.5, 5, 1.5] } }, "basins-halo");
+    map.addLayer({ id: "infra-pts", type: "circle", source: "infra", maxzoom: 12, filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 1.5, ["*", 1.5, ["coalesce", ["get", "size"], 1]], 3, ["*", 3, ["coalesce", ["get", "size"], 1]], 5, ["*", 5, ["coalesce", ["get", "size"], 1]]], "circle-color": ["get", "color"], "circle-stroke-color": "#0b0c0e", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 1.5, 0.5, 5, 1.5] } }, "basins-halo");
     var tip = new maplibregl.Popup({ closeButton: false, closeOnClick: false, className: "geo-popup", offset: 8 });
     function over(e) {
       var f = e.features && e.features[0];
       if (!f) return;
-      tip.setLngLat(f.geometry.coordinates).setDOMContent(popupNode(f.properties.name, [[f.properties.kind + (f.properties.country ? " \u00B7 " + f.properties.country : ""), "#94a3b8"]].concat(f.properties.facts ? [[f.properties.facts, "#e2e8f0"]] : []))).addTo(map);
+      tip.setLngLat(f.geometry.coordinates).setDOMContent(popupNode(f.properties.name, [[f.properties.kind + (f.properties.country ? " \u00B7 " + f.properties.country : ""), "#9aa3aa"]].concat(f.properties.facts ? [[f.properties.facts, "#e4e8ea"]] : []))).addTo(map);
     }
     function out() { tip.remove(); }
     map.on("mouseenter", "infra-pts", over);
@@ -493,12 +511,14 @@ function GlobeMap(props) {
     var map = mapRef.current;
     if (map) map.flyTo({ center: HOME.center, zoom: homeZoom(mobileRef.current), pitch: 0, bearing: 0, duration: 1400, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
   }
-  function switchBase() {
+  // relief: the grey globe. sat: the same picture in natural colour. topo: contour map.
+  function pickBase(next) {
     var map = mapRef.current;
     if (!map) return;
-    var next = base === "sat" ? "topo" : "sat";
-    map.setLayoutProperty("sat", "visibility", next === "sat" ? "visible" : "none");
+    map.setLayoutProperty("sat", "visibility", next === "topo" ? "none" : "visible");
     map.setLayoutProperty("topo", "visibility", next === "topo" ? "visible" : "none");
+    var look = next === "sat" ? NATURAL : RELIEF;
+    Object.keys(look).forEach(function (k) { map.setPaintProperty("sat", k, look[k]); });
     setBase(next);
     setSatDown(false);
     setNote("");
@@ -511,60 +531,75 @@ function GlobeMap(props) {
     setGlobe(next);
   }
 
-  var card = { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, overflow: "hidden" };
+  var full = props.full, layState = useState(true), layers = layState[0];
+  var card = full ? { position: "relative", height: "100%" } : { background: "#0f1113", border: "1px solid #24282c", borderRadius: 14, overflow: "hidden" };
   return (
     <div style={card}>
       <style>{`
-        .geo-popup .maplibregl-popup-content{background:rgba(15,23,42,.94);border:1px solid rgba(51,65,85,.6);border-radius:8px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.4);color:#e2e8f0}
+        .geo-popup .maplibregl-popup-content{background:rgba(17,19,21,.94);border:1px solid rgba(70,78,84,.6);border-radius:8px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.4);color:#e4e8ea}
         .geo-lens{position:absolute;left:0;right:0;pointer-events:none;z-index:1;backdrop-filter:blur(3px)}
         .geo-lens{top:0;height:22%;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
         .geo-popup .maplibregl-popup-tip{display:none}
-        .maplibregl-ctrl-attrib{background:rgba(15,23,42,.7)!important;color:#94a3b8!important;font-size:9px}
-        .maplibregl-ctrl-attrib a{color:#94a3b8!important}
+        .maplibregl-ctrl-attrib{background:rgba(17,19,21,.7)!important;color:#9aa3aa!important;font-size:9px}
+        .maplibregl-ctrl-attrib a{color:#9aa3aa!important}
       `}</style>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "13px 18px", borderBottom: "1px solid #1a2338" }}>
-        <span className="g-hide" style={{ fontSize: 14, fontWeight: 600, color: "#e2e8f0" }}>Basin Map</span>
+      {full ? <section className="g-float" aria-label="Map layers" style={{ position: "absolute", right: 16, top: 92, width: 236, zIndex: 2, padding: "10px 14px" }}>
+        <button type="button" aria-expanded={layers} onClick={function () { layState[1](!layers); }} style={{ display: "flex", justifyContent: "space-between", width: "100%", background: "none", border: 0, padding: 0, color: "#f4f6f7", font: "600 13px Inter, sans-serif", cursor: "pointer" }}><span>Layers</span><span className="g-num" style={{ color: "#9aa3aa", fontSize: 11, fontWeight: 500 }}>{data.length} basins {layers ? "\u2212" : "+"}</span></button>
+        {layers && <div style={{ marginTop: 10 }}>
+          <div className="g-seg" role="group" aria-label="Background">{[["relief", "Relief"], ["sat", "Satellite"], ["topo", "Terrain"]].map(function (x) { return <button key={x[0]} type="button" aria-pressed={base === x[0]} onClick={function () { pickBase(x[0]); }}>{x[1]}</button>; })}</div>
+          <div style={{ margin: "6px 0" }}>
+            <button type="button" role="switch" aria-checked={showProv} className="g-switch" onClick={function () { setShowProv(!showProv); }}><span>Geologic provinces</span><i /></button>
+            {!band && <button type="button" role="switch" aria-checked={globe} className="g-switch" onClick={switchProjection}><span>Globe</span><i /></button>}
+            {!band && <button type="button" role="switch" aria-checked={spinning} className="g-switch" onClick={toggleSpin}><span>Turn slowly</span><i /></button>}
+          </div>
+          <div className="g-stack" style={{ display: "grid", gap: 7 }}><InfraSelect value={infraLayer} onChange={setInfraLayer} /><CitySelect value={city ? city.id : ""} onChange={onCityRef.current} /></div>
+        </div>}
+      </section> :
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "13px 18px", borderBottom: "1px solid #24282c" }}>
+        <span className="g-hide" style={{ fontSize: 14, fontWeight: 600, color: "#e4e8ea" }}>Basin Map</span>
         <div className="g-mapbar" style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <button aria-pressed={showProv} onClick={function () { setShowProv(!showProv); }} style={Object.assign({}, BTN, { width: "auto", padding: "0 10px", height: 30, fontSize: 11 }, showProv ? { color: "#5eead4", borderColor: "#5eead450" } : {})}>Provinces</button>
           <CitySelect value={city ? city.id : ""} onChange={onCityRef.current} />
           <InfraSelect value={infraLayer} onChange={setInfraLayer} />
           <span className="g-hide" style={{ fontSize: 10, whiteSpace: "nowrap", fontWeight: 600, color: "#34d399", background: "#34d39912", padding: "3px 9px", borderRadius: 6, border: "1px solid #34d39920" }}>{data.length} results</span>
         </div>
-      </div>
+      </div>}
       <div style={{ position: "relative" }}>
-        <div ref={box} style={{ width: "100%", height: height || 520, background: "#07101f", isolation: "isolate", position: "relative", zIndex: 0 }} />
+        <div ref={box} className="g-globe" style={{ width: "100%", height: height || 520, isolation: "isolate", position: "relative", zIndex: 0 }} />
         <div className="g-mapbtns" style={{ position: "absolute", right: 12, bottom: 44, display: "flex", flexDirection: "column", gap: 6, zIndex: 1 }}>
           <button style={BTN} title="Zoom in" onClick={function () { if (mapRef.current) mapRef.current.zoomIn(); }}>+</button>
           <button style={BTN} title="Zoom out" onClick={function () { if (mapRef.current) mapRef.current.zoomOut(); }}>{"−"}</button>
-          <button style={Object.assign({}, BTN, spinning ? { color: "#34d399", borderColor: "#34d39950" } : {})} title={band ? "Turn slowly, or stop" : spinning ? "Stop rotation" : "Rotate globe"} onClick={toggleSpin}>{"↻"}</button>
+          {(!full || band > 0) && <button style={Object.assign({}, BTN, spinning ? { color: "#34d399", borderColor: "#34d39950" } : {})} title={band ? "Turn slowly, or stop" : spinning ? "Stop rotation" : "Rotate globe"} onClick={toggleSpin}>{"↻"}</button>}
           <button style={BTN} title="Reset view" onClick={goHome}>{"⌂"}</button>
           {band > 0 && <button style={Object.assign({}, BTN, { fontSize: 9, fontWeight: 600 })} title={"Light: " + LIGHTS[light] + ". Tap to change"} onClick={function () { setLight(light === "day" ? "now" : light === "now" ? "night" : "day"); }}>{light === "now" ? "LIVE" : light.toUpperCase()}</button>}
-          {!band && <button style={BTN} title={globe ? "Switch to flat map" : "Switch to globe"} onClick={switchProjection}>{globe ? "□" : "○"}</button>}
-          <button style={Object.assign({}, BTN, { fontSize: 10, fontWeight: 600 })} title="Switch basemap" onClick={switchBase}>{base === "sat" ? "TOPO" : "SAT"}</button>
+          {!full && !band && <button style={BTN} title={globe ? "Switch to flat map" : "Switch to globe"} onClick={switchProjection}>{globe ? "□" : "○"}</button>}
+          {!full && <button style={Object.assign({}, BTN, { fontSize: 10, fontWeight: 600 })} title={"Background: " + base + ". Tap to change"} onClick={function () { pickBase(base === "relief" ? "sat" : base === "sat" ? "topo" : "relief"); }}>{base === "relief" ? "GREY" : base === "sat" ? "SAT" : "TOPO"}</button>}
         </div>
         {band === 2 && !props.mobile && <div aria-hidden="true" className="geo-lens" />}
-        {city && band > 0 && <CityCard key={city.id} city={city} mobile={props.mobile} basins={props.all || data} planes={planes} onCity={onCityRef.current} onBasin={props.onSel} />}
-        {note && <div style={{ position: "absolute", left: 12, bottom: 12, background: "rgba(15,23,42,.9)", border: "1px solid #1e293b", color: "#fbbf24", fontSize: 11, padding: "6px 10px", borderRadius: 8, zIndex: 1 }}>{note}</div>}
+        {city && band > 0 && <div style={full ? { position: "absolute", left: 4, top: 80, bottom: 150, width: 300, zIndex: 1, pointerEvents: "none" } : undefined} className={full ? "g-over" : undefined}><CityCard key={city.id} city={city} mobile={props.mobile} basins={props.all || data} planes={planes} onCity={onCityRef.current} onBasin={props.onSel} /></div>}
+        {note && <div style={{ position: "absolute", left: 12, bottom: 12, background: "rgba(17,19,21,.9)", border: "1px solid #24282c", color: "#fbbf24", fontSize: 11, padding: "6px 10px", borderRadius: 8, zIndex: 1 }}>{note}</div>}
       </div>
-      <div style={{ display: "flex", gap: 16, padding: "10px 18px", borderTop: "1px solid #1a2338", flexWrap: "wrap" }}>
+      <div className={full ? "g-float g-key" : undefined} style={full ? { position: "absolute", left: 16, bottom: 40, zIndex: 1, maxWidth: "min(560px, calc(100% - 420px))" } : undefined}>
+      {(!full || band < 2) && <div style={{ display: "flex", gap: 16, padding: "10px 18px", borderTop: full ? 0 : "1px solid #24282c", flexWrap: "wrap" }}>
         {Object.keys(STATUS_CLR).map(function (s) {
           var c = STATUS_CLR[s];
           return (
             <div key={s} title={s + ": " + STATUS_TEXT[s]} style={{ display: "flex", alignItems: "center", gap: 5 }}>
               <div style={{ width: 7, height: 7, borderRadius: "50%", background: c, boxShadow: "0 0 6px " + c + "50" }} />
-              <span style={{ fontSize: 10, color: "#94a3b8" }}>{s}</span>
+              <span style={{ fontSize: 11, color: "#c8ced2" }}>{s}</span>
             </div>
           );
         })}
-      </div>
-      {band > 0 && <div style={{ display: "flex", gap: 14, padding: "0 18px 10px", flexWrap: "wrap", fontSize: 11, color: "#94a3b8" }}>
+      </div>}
+      {band > 0 && <div style={{ display: "flex", gap: 14, padding: full ? "10px 18px" : "0 18px 10px", flexWrap: "wrap", fontSize: 11, color: "#9aa3aa" }}>
         {[["Oil pipeline", PIPE.oil], ["Gas pipeline", PIPE.gas], ["Fuel pipeline", PIPE.fuel], ["Pipeline, contents unknown", PIPE.other]].map(function (x) {
           return <span key={x[0]} style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 16, height: 3, borderRadius: 2, background: x[1] }} />{x[0]}</span>;
         })}
         <span>Dashed: underground. White drums: storage tanks. Tap one for details. Mapped by volunteers, so gaps are likely.</span>
       </div>}
-      {showProv && !band && <div style={{ padding: "0 18px 10px", fontSize: 10, color: "#94a3b8", lineHeight: 1.5 }}>Outlines are USGS geologic provinces, not exact basin limits. Dots mark approximate basin centres.</div>}
+      {showProv && !band && <div style={{ padding: "0 18px 10px", fontSize: 10, color: "#9aa3aa", lineHeight: 1.5 }}>Outlines are USGS geologic provinces, not exact basin limits. Dots mark approximate basin centres.</div>}
       <InfraLegend activeLayer={infraLayer} />
+      </div>
     </div>
   );
 }
@@ -574,5 +609,5 @@ var can3d = null;
 function has3d() { if (can3d === null) { try { can3d = !!document.createElement("canvas").getContext("webgl2"); } catch (e) { can3d = false; } } return can3d; }
 export default function MapGL(props) {
   if (has3d()) return <GlobeMap {...props} />;
-  return <div role="alert" style={{ padding: 28, maxWidth: 560 }}><h2 style={{ fontSize: 16, fontWeight: 700, color: "#f1f5f9", marginBottom: 8 }}>The map cannot run in this browser</h2><p style={{ fontSize: 14, color: "#cbd5e1", lineHeight: 1.6 }}>It needs 3D graphics (WebGL 2), which are switched off or missing here. Turn on hardware or graphics acceleration in the browser's settings, or open this page in another browser. Every basin is also in the <a href="/library" style={{ color: "#60a5fa" }}>Data Library</a>, which does not need it.</p></div>;
+  return <div role="alert" style={{ padding: 28, maxWidth: 560 }}><h2 style={{ fontSize: 16, fontWeight: 700, color: "#f4f6f7", marginBottom: 8 }}>The map cannot run in this browser</h2><p style={{ fontSize: 14, color: "#c8ced2", lineHeight: 1.6 }}>It needs 3D graphics (WebGL 2), which are switched off or missing here. Turn on hardware or graphics acceleration in the browser's settings, or open this page in another browser. Every basin is also in the <a href="/library" style={{ color: "#60a5fa" }}>Data Library</a>, which does not need it.</p></div>;
 }

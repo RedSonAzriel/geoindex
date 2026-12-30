@@ -30,7 +30,7 @@ function LokicharMoney(props) {
         <Slide label="Past spending still to be recovered" show={bn(v.pastCosts)} min={0} max={5e9} step={1e8} value={v.pastCosts} set={set("pastCosts")} />
         <Slide label="Discount rate" show={Math.round(v.rate * 100) + "%"} min={0} max={0.2} step={0.01} value={v.rate} set={set("rate")} />
         <div role="group" aria-label="Contract terms"><span style={ST.lab}>Contract terms</span>
-          <div style={{ display: "flex", gap: 6 }}>{[["approved", "Approved in 2026"], ["old", "Before that"]].map(function (t) { var on = v.terms === t[0]; return <button key={t[0]} aria-pressed={on} onClick={function () { set("terms")(t[0]); }} style={{ flex: 1, minHeight: 36, borderRadius: 6, cursor: "pointer", fontFamily: "inherit", fontSize: 13, border: "1px solid " + (on ? "#34d399" : "#1e2d45"), background: on ? "#34d399" : "#080e1a", color: on ? "#06281d" : "#cbd5e1" }}>{t[1]}</button>; })}</div>
+          <div style={{ display: "flex", gap: 6 }}>{[["approved", "Approved in 2026"], ["old", "Before that"]].map(function (t) { var on = v.terms === t[0]; return <button key={t[0]} aria-pressed={on} onClick={function () { set("terms")(t[0]); }} style={{ flex: 1, minHeight: 36, borderRadius: 6, cursor: "pointer", fontFamily: "inherit", fontSize: 13, border: "1px solid " + (on ? "#34d399" : "#2d3237"), background: on ? "#34d399" : "#08090a", color: on ? "#06281d" : "#c8ced2" }}>{t[1]}</button>; })}</div>
         </div>
       </section>
       <section style={ST.card}>
@@ -76,12 +76,12 @@ function Lokichar() {
         <h2 style={ST.h}>Change the plan</h2>
         <div role="group" aria-label="Recoverable oil" style={{ marginBottom: 14 }}>
           <span style={ST.lab}>Recoverable oil (the plan's own low, middle and high)</span>
-          <div style={{ display: "flex", gap: 6 }}>{["Low", "Middle", "High"].map(function (t, i) { var on = v.size === i; return <button key={t} aria-pressed={on} onClick={function () { set("size")(i); }} style={{ flex: 1, minHeight: 36, borderRadius: 6, cursor: "pointer", fontFamily: "inherit", fontSize: 13, border: "1px solid " + (on ? "#34d399" : "#1e2d45"), background: on ? "#34d399" : "#080e1a", color: on ? "#06281d" : "#cbd5e1" }}>{t}</button>; })}</div>
+          <div style={{ display: "flex", gap: 6 }}>{["Low", "Middle", "High"].map(function (t, i) { var on = v.size === i; return <button key={t} aria-pressed={on} onClick={function () { set("size")(i); }} style={{ flex: 1, minHeight: 36, borderRadius: 6, cursor: "pointer", fontFamily: "inherit", fontSize: 13, border: "1px solid " + (on ? "#34d399" : "#2d3237"), background: on ? "#34d399" : "#08090a", color: on ? "#06281d" : "#c8ced2" }}>{t}</button>; })}</div>
         </div>
         <Slide label="Phase 2 drilling pace" show={Math.round(v.pace * 100) + "% of plan"} min={0.4} max={1.6} step={0.1} value={v.pace} set={set("pace")} />
         <Slide label="Phase 2 starts late by" show={v.slip + (v.slip === 1 ? " year" : " years")} min={0} max={5} step={1} value={v.slip} set={set("slip")} />
         <Slide label="Phase 2 plant limit" show={n0(v.cap2) + " barrels a day"} min={20000} max={100000} step={5000} value={v.cap2} set={set("cap2")} />
-        <button disabled={isPlan} onClick={function () { s[1](PLAN); }} style={{ minHeight: 36, padding: "0 14px", borderRadius: 6, border: "1px solid #1e2d45", background: "#111b2e", color: "#cbd5e1", fontFamily: "inherit", fontSize: 13, cursor: isPlan ? "default" : "pointer", opacity: isPlan ? 0.5 : 1 }}>Back to the field plan</button>
+        <button disabled={isPlan} onClick={function () { s[1](PLAN); }} style={{ minHeight: 36, padding: "0 14px", borderRadius: 6, border: "1px solid #2d3237", background: "#171a1d", color: "#c8ced2", fontFamily: "inherit", fontSize: 13, cursor: isPlan ? "default" : "pointer", opacity: isPlan ? 0.5 : 1 }}>Back to the field plan</button>
       </section>
       <section style={ST.card}>
         <h2 style={ST.h}>What it means</h2>
@@ -127,7 +127,7 @@ function Midland() {
     three = sum(old.slice(1, 4)) + sum(add.slice(1, 4));
     var wellsIn = {}; r.perYear.forEach(function (q) { wellsIn[q[0]] = q[1]; });
     chart = <div>
-      <Bars years={years} label="Yearly oil output in the area, past and forecast" parts={[{ name: "Reported", color: "#94a3b8", values: hist }, { name: "Existing wells, forecast", color: "#60a5fa", values: ex }, { name: "New wells", color: "#34d399", values: nw }]} />
+      <Bars years={years} label="Yearly oil output in the area, past and forecast" parts={[{ name: "Reported", color: "#9aa3aa", values: hist }, { name: "Existing wells, forecast", color: "#60a5fa", values: ex }, { name: "New wells", color: "#34d399", values: nw }]} />
       <Table head={["Year", "New wells", "Existing, bbl a day", "New, bbl a day"]} rows={years.filter(function (y) { return y >= 2027; }).map(function (y) { var i = y - 2017; return [y, n0(wellsIn[y] || 0), n0(ex[i]), n0(nw[i])]; })} />
     </div>;
   }
@@ -203,7 +203,7 @@ export default function DevPlanner() {
     <div>
       <p style={Object.assign({}, ST.p, { marginBottom: 10 })}>See how many wells, when, and what they add up to.</p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
-        {[["africa", "Africa's projects"], ["lok", "South Lokichar, Kenya"], ["mid", "Midland, Texas"]].map(function (t) { var on = at === t[0]; return <button key={t[0]} aria-pressed={on} onClick={function () { s[1](t[0]); }} style={{ minHeight: 36, padding: "0 12px", borderRadius: 6, fontSize: 13, fontFamily: "inherit", cursor: "pointer", border: "1px solid " + (on ? "#34d399" : "#1e2d45"), background: "#0c1322", color: on ? "#34d399" : "#cbd5e1" }}>{t[1]}</button>; })}
+        {[["africa", "Africa's projects"], ["lok", "South Lokichar, Kenya"], ["mid", "Midland, Texas"]].map(function (t) { var on = at === t[0]; return <button key={t[0]} aria-pressed={on} onClick={function () { s[1](t[0]); }} style={{ minHeight: 36, padding: "0 12px", borderRadius: 6, fontSize: 13, fontFamily: "inherit", cursor: "pointer", border: "1px solid " + (on ? "#34d399" : "#2d3237"), background: "#0f1113", color: on ? "#34d399" : "#c8ced2" }}>{t[1]}</button>; })}
       </div>
       {at === "africa" ? <AfricaProjects /> : at === "lok" ? <Lokichar /> : <Midland />}
     </div>

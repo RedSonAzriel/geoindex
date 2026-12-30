@@ -244,7 +244,7 @@ export default function BasinViewer3D(props) {
         ctx.fillStyle = "transparent";
         ctx.fillRect(0, 0, 256, 32);
         ctx.font = "bold 14px Inter, sans-serif";
-        ctx.fillStyle = "#e2e8f0";
+        ctx.fillStyle = "#e4e8ea";
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
         var labelText = formations[li];
@@ -328,7 +328,7 @@ export default function BasinViewer3D(props) {
       depthCanvas.height = 24;
       var dctx = depthCanvas.getContext("2d");
       dctx.font = "bold 12px Inter, monospace";
-      dctx.fillStyle = "#94a3b8";
+      dctx.fillStyle = "#9aa3aa";
       dctx.textAlign = "left";
       dctx.textBaseline = "middle";
       dctx.fillText(depthVal + "m", 2, 12);
@@ -352,7 +352,7 @@ export default function BasinViewer3D(props) {
     titleCanvas.height = 48;
     var tctx = titleCanvas.getContext("2d");
     tctx.font = "bold 22px Inter, sans-serif";
-    tctx.fillStyle = "#f1f5f9";
+    tctx.fillStyle = "#f4f6f7";
     tctx.textAlign = "center";
     tctx.textBaseline = "middle";
     tctx.fillText(basin.name, 256, 24);
@@ -477,18 +477,18 @@ var VS = {
     display: "flex",
     flexDirection: "column",
     height: "100%",
-    background: "#080e1a",
+    background: "#08090a",
     borderRadius: 10,
     overflow: "hidden",
-    border: "1px solid #1a2338",
+    border: "1px solid #24282c",
   },
   header: {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
     padding: "10px 16px",
-    borderBottom: "1px solid #1a2338",
-    background: "#0c1322",
+    borderBottom: "1px solid #24282c",
+    background: "#0f1113",
   },
   headerLeft: {
     display: "flex",
@@ -498,7 +498,7 @@ var VS = {
   headerTitle: {
     fontSize: 13,
     fontWeight: 600,
-    color: "#e2e8f0",
+    color: "#e4e8ea",
   },
   headerRight: {
     display: "flex",
@@ -507,18 +507,18 @@ var VS = {
   },
   stat: {
     fontSize: 11,
-    color: "#94a3b8",
+    color: "#9aa3aa",
     fontWeight: 500,
   },
   statDivider: {
-    color: "#94a3b8",
+    color: "#9aa3aa",
     fontSize: 10,
   },
   canvas: {
     flex: 1,
     minHeight: 360,
     position: "relative",
-    background: "#080e1a",
+    background: "#08090a",
     cursor: "grab",
   },
   loadingOverlay: {
@@ -529,20 +529,20 @@ var VS = {
     alignItems: "center",
     justifyContent: "center",
     gap: 12,
-    background: "#080e1a",
+    background: "#08090a",
     zIndex: 10,
   },
   spinner: {
     width: 28,
     height: 28,
-    border: "2px solid #1a2338",
+    border: "2px solid #24282c",
     borderTopColor: "#34d399",
     borderRadius: "50%",
     animation: "spin 0.8s linear infinite",
   },
   loadingText: {
     fontSize: 12,
-    color: "#94a3b8",
+    color: "#9aa3aa",
   },
   controls: {
     display: "flex",
@@ -550,27 +550,27 @@ var VS = {
     alignItems: "center",
     gap: 8,
     padding: "8px 16px",
-    borderTop: "1px solid #1a2338",
-    background: "#0c1322",
+    borderTop: "1px solid #24282c",
+    background: "#0f1113",
   },
   controlHint: {
     fontSize: 10,
-    color: "#94a3b8",
+    color: "#9aa3aa",
     fontWeight: 500,
   },
   controlDot: {
-    color: "#94a3b8",
+    color: "#9aa3aa",
     fontSize: 10,
   },
   legend: {
     padding: "10px 16px 12px",
-    borderTop: "1px solid #1a2338",
-    background: "#091019",
+    borderTop: "1px solid #24282c",
+    background: "#0b0c0e",
   },
   legendTitle: {
     fontSize: 10,
     fontWeight: 600,
-    color: "#94a3b8",
+    color: "#9aa3aa",
     textTransform: "uppercase",
     letterSpacing: "0.06em",
     marginBottom: 8,
@@ -583,6 +583,6 @@ var VS = {
   },
   legendLabel: {
     fontSize: 11,
-    color: "#94a3b8",
+    color: "#9aa3aa",
   },
 };

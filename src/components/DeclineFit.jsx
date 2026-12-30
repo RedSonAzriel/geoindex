@@ -3,8 +3,8 @@ import { analyse, parseTable, monthly, dateOrder, monthName, rate, exampleCsv } 
 import { MAX_BYTES } from "../lib/las";
 import { useIsMobile } from "./useIsMobile";
 
-var lab = { display: "grid", gap: 4, fontSize: 12, color: "#94a3b8" }, p = { fontSize: 13, color: "#94a3b8", lineHeight: 1.55, marginBottom: 12 };
-var inp = { background: "#111b2e", border: "1px solid #1e2d45", color: "#e2e8f0", padding: "10px 12px", borderRadius: 8, fontSize: 13, fontFamily: "inherit", width: "100%", minWidth: 0 };
+var lab = { display: "grid", gap: 4, fontSize: 12, color: "#9aa3aa" }, p = { fontSize: 13, color: "#9aa3aa", lineHeight: 1.55, marginBottom: 12 };
+var inp = { background: "#171a1d", border: "1px solid #2d3237", color: "#e4e8ea", padding: "10px 12px", borderRadius: 8, fontSize: 13, fontFamily: "inherit", width: "100%", minWidth: 0 };
 var btn = Object.assign({}, inp, { width: "auto", minHeight: 40, cursor: "pointer" });
 // Three figures are plenty for a forecast.
 var r3 = function (v) { var e = Math.pow(10, Math.max(0, Math.floor(Math.log10(v || 1)) - 2)); return (Math.round(v / e) * e).toLocaleString("en-US"); };
@@ -23,11 +23,11 @@ function Chart(props) {
     area = edge(Math.max, a.marginLong).concat(edge(Math.min, 1 / a.marginLong).reverse()).map(function (q, i) { return (i ? "L" : "M") + x(q[0]).toFixed(1) + " " + y(Math.min(Math.pow(10, e1), Math.max(Math.pow(10, e0), q[1]))).toFixed(1); }).join("") + "Z";
   }
   return (
-    <svg viewBox={"0 0 " + W + " " + H} style={{ width: "100%", height: "auto", background: "#080e1a", borderRadius: 8 }} role="img" aria-label="Monthly production on a log scale, with the fitted decline">
-      {ticks.map(function (v) { return <g key={v}><line x1={L} x2={W - 8} y1={y(v)} y2={y(v)} stroke="#16213a" /><text x={L - 6} y={y(v) + 4} fontSize="11" fill="#94a3b8" textAnchor="end">{v >= 1 ? v.toLocaleString("en-US") : +v.toPrecision(1)}</text></g>; })}
-      {marks.map(function (k) { return <text key={k} x={x(k)} y={H - 8} fontSize="11" fill="#94a3b8" textAnchor="middle">{m.first[0] + Math.ceil(k / 12)}</text>; })}
+    <svg viewBox={"0 0 " + W + " " + H} style={{ width: "100%", height: "auto", background: "#08090a", borderRadius: 8 }} role="img" aria-label="Monthly production on a log scale, with the fitted decline">
+      {ticks.map(function (v) { return <g key={v}><line x1={L} x2={W - 8} y1={y(v)} y2={y(v)} stroke="#1c2023" /><text x={L - 6} y={y(v) + 4} fontSize="11" fill="#9aa3aa" textAnchor="end">{v >= 1 ? v.toLocaleString("en-US") : +v.toPrecision(1)}</text></g>; })}
+      {marks.map(function (k) { return <text key={k} x={x(k)} y={H - 8} fontSize="11" fill="#9aa3aa" textAnchor="middle">{m.first[0] + Math.ceil(k / 12)}</text>; })}
       {area && <path d={area} fill="#34d399" opacity="0.18" />}
-      {m.q.map(function (v, k) { return v > 0 ? <circle key={k} cx={x(k)} cy={y(v)} r={mobile ? 2 : 2.6} fill={a.spikes.indexOf(k) >= 0 ? "#f87171" : a.start !== undefined && k >= a.start ? "#60a5fa" : "#64748b"} /> : null; })}
+      {m.q.map(function (v, k) { return v > 0 ? <circle key={k} cx={x(k)} cy={y(v)} r={mobile ? 2 : 2.6} fill={a.spikes.indexOf(k) >= 0 ? "#f87171" : a.start !== undefined && k >= a.start ? "#60a5fa" : "#7d868d"} /> : null; })}
       {!a.refuse && <><path d={line(a, 1, a.start, last)} stroke="#34d399" strokeWidth="2" fill="none" /><path d={line(a, 1, last, last + ahead)} stroke="#34d399" strokeWidth="2" strokeDasharray="5 4" fill="none" /></>}
     </svg>
   );
@@ -45,10 +45,10 @@ export default function DeclineFit() {
   var got = useMemo(function () { if (!ready) return null; try { return { m: monthly(t, c) }; } catch (e) { return { error: e.message }; } }, [t, c]);
   var limit = +lim[0] > 0 ? +lim[0] : 0;
   var a = useMemo(function () { return got && got.m ? analyse(got.m.q, { limit: limit, start: ss[0] }) : null; }, [got, limit, ss[0]]);
-  var stat = function (k, v, n) { return <div style={{ background: "#111b2e", borderRadius: 8, padding: 12, minWidth: 0 }}><div style={{ fontSize: 11, color: "#94a3b8" }}>{k}</div><div style={{ fontSize: 18, fontWeight: 700, color: "#f1f5f9", margin: "3px 0" }}>{v}</div><div style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.45 }}>{n}</div></div>; };
+  var stat = function (k, v, n) { return <div style={{ background: "#171a1d", borderRadius: 8, padding: 12, minWidth: 0 }}><div style={{ fontSize: 11, color: "#9aa3aa" }}>{k}</div><div style={{ fontSize: 18, fontWeight: 700, color: "#f4f6f7", margin: "3px 0" }}>{v}</div><div style={{ fontSize: 11, color: "#9aa3aa", lineHeight: 1.45 }}>{n}</div></div>; };
   return (
-    <section style={{ background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: 18, minWidth: 0 }} onDragOver={function (e) { e.preventDefault(); }} onDrop={function (e) { e.preventDefault(); open(e.dataTransfer.files[0]); }}>
-      <h2 style={{ fontSize: 15, fontWeight: 700, color: "#f1f5f9", marginBottom: 6 }}>Forecast a well from its own production</h2>
+    <section style={{ background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: 18, minWidth: 0 }} onDragOver={function (e) { e.preventDefault(); }} onDrop={function (e) { e.preventDefault(); open(e.dataTransfer.files[0]); }}>
+      <h2 style={{ fontSize: 15, fontWeight: 700, color: "#f4f6f7", marginBottom: 6 }}>Forecast a well from its own production</h2>
       <p style={p}>Choose a CSV file for one well, with one row a month: a date and a production figure. It is read inside your browser and never sent to us.</p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <label style={Object.assign({}, btn, { background: "#34d399", borderColor: "#34d399", color: "#06281d", fontWeight: 700, position: "relative" })}>Choose a CSV file<input type="file" accept=".csv,.txt,text/csv,text/plain" onChange={function (e) { open(e.target.files[0]); e.target.value = ""; }} style={{ position: "absolute", width: 1, height: 1, opacity: 0 }} /></label>
@@ -66,10 +66,10 @@ export default function DeclineFit() {
       {t && !ready && <p role="status" style={Object.assign({}, p, { color: "#fbbf24" })}>{!c.kind ? "Choose whether each figure is the month's total or a daily average." : "The dates could be read two ways. Choose which."}</p>}
       {got && got.error && <p role="alert" style={Object.assign({}, p, { color: "#f87171" })}>{got.error}</p>}
       {a && got.m.q.some(function (v) { return v > 0; }) && <>
-        <h3 style={{ fontSize: 13, fontWeight: 600, color: "#e2e8f0", marginBottom: 8 }}>{ex[0] ? "Made-up well: " : ""}{us[0]} a day</h3>
+        <h3 style={{ fontSize: 13, fontWeight: 600, color: "#e4e8ea", marginBottom: 8 }}>{ex[0] ? "Made-up well: " : ""}{us[0]} a day</h3>
         <Chart data={got.m} result={a} />
         <p style={Object.assign({}, p, { margin: "8px 0 12px" })}>Blue points are used in the fit, grey ones come before it{a.spikes.length ? ", and red ones look like errors and are left out" : ""}. The scale is logarithmic. The dashed line and band run three years ahead.</p>
-        {got.m.q.length > 14 && <label style={Object.assign({}, lab, { marginBottom: 14 })}><span>Fit from <b style={{ color: "#e2e8f0" }}>{monthName(got.m.first, a.start === undefined ? 0 : a.start)}</b>{ss[0] === null ? ", found automatically" : ""}. This choice changes the answer more than any other.{ss[0] !== null && <button type="button" onClick={function () { ss[1](null); }} style={{ background: "none", border: 0, color: "#60a5fa", cursor: "pointer", font: "inherit" }}>Find it again</button>}</span>
+        {got.m.q.length > 14 && <label style={Object.assign({}, lab, { marginBottom: 14 })}><span>Fit from <b style={{ color: "#e4e8ea" }}>{monthName(got.m.first, a.start === undefined ? 0 : a.start)}</b>{ss[0] === null ? ", found automatically" : ""}. This choice changes the answer more than any other.{ss[0] !== null && <button type="button" onClick={function () { ss[1](null); }} style={{ background: "none", border: 0, color: "#60a5fa", cursor: "pointer", font: "inherit" }}>Find it again</button>}</span>
           <input type="range" min="0" max={got.m.q.length - 12} value={Math.min(got.m.q.length - 12, ss[0] === null ? a.start || 0 : ss[0])} onChange={function (e) { ss[1](+e.target.value); }} style={{ width: "100%" }} /></label>}
         {a.refuse ? <p role="status" style={{ fontSize: 14, color: "#fbbf24", lineHeight: 1.55 }}>No forecast. {a.refuse}</p> : <>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 10 }}>

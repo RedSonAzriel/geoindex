@@ -6,11 +6,11 @@ import { safeHref } from "./safeUrl";
 import CopyLink from "./CopyLink";
 
 var KEY = "geoindex.follow";
-var card = { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: 18, minWidth: 0 };
-var h = { fontSize: 15, fontWeight: 700, color: "#f1f5f9", marginBottom: 6 }, p = { fontSize: 13, color: "#94a3b8", lineHeight: 1.55, marginBottom: 12 };
-var field = { width: "100%", background: "#111b2e", border: "1px solid #1e2d45", color: "#e2e8f0", padding: "10px 12px", borderRadius: 8, fontSize: 13, fontFamily: "inherit" };
+var card = { background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: 18, minWidth: 0 };
+var h = { fontSize: 15, fontWeight: 700, color: "#f4f6f7", marginBottom: 6 }, p = { fontSize: 13, color: "#9aa3aa", lineHeight: 1.55, marginBottom: 12 };
+var field = { width: "100%", background: "#171a1d", border: "1px solid #2d3237", color: "#e4e8ea", padding: "10px 12px", borderRadius: 8, fontSize: 13, fontFamily: "inherit" };
 var btn = { display: "inline-flex", alignItems: "center", minHeight: 40, padding: "0 16px", borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: "none", border: "1px solid #34d399", background: "#34d399", color: "#06281d", cursor: "pointer", fontFamily: "inherit" };
-var quiet = Object.assign({}, btn, { background: "#111b2e", borderColor: "#1e2d45", color: "#cbd5e1", fontWeight: 600 });
+var quiet = Object.assign({}, btn, { background: "#171a1d", borderColor: "#2d3237", color: "#c8ced2", fontWeight: 600 });
 
 function first(basins, watched) {
   try { var o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.countries) && Array.isArray(o.basins)) return o; } catch (e) { /* start from the watchlist */ }
@@ -42,7 +42,7 @@ export default function Alerts(props) {
         <h2 style={h}>What to follow</h2>
         <p style={p}>{n ? n + " chosen. Kept in this browser." : "Choose countries or basins. Basins on your watchlist are added for you."}</p>
         <input aria-label="Find a country or basin" value={qs[0]} onChange={function (e) { qs[1](e.target.value); }} placeholder="Find a country or basin" style={field} />
-        <div style={{ maxHeight: 380, overflowY: "auto", marginTop: 8 }}>{shown.map(function (r) { return <label key={r.k + r.v} style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 36, fontSize: 13, color: "#cbd5e1", cursor: "pointer" }}><input type="checkbox" checked={on(r)} onChange={function () { flip(r.k, r.v); }} />{r.name}<span style={{ color: "#94a3b8", fontSize: 12 }}>{r.sub}</span></label>; })}</div>
+        <div style={{ maxHeight: 380, overflowY: "auto", marginTop: 8 }}>{shown.map(function (r) { return <label key={r.k + r.v} style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 36, fontSize: 13, color: "#c8ced2", cursor: "pointer" }}><input type="checkbox" checked={on(r)} onChange={function () { flip(r.k, r.v); }} />{r.name}<span style={{ color: "#9aa3aa", fontSize: 12 }}>{r.sub}</span></label>; })}</div>
       </section>
       <div style={{ display: "grid", gap: 16, minWidth: 0 }}>
         {ms[0] && <section style={card}>
@@ -64,7 +64,7 @@ export default function Alerts(props) {
         </section>
         {n > 0 && <section style={card}>
           <h2 style={h}>What you would get today</h2>
-          {items.length === 0 ? <p style={p}>Nothing in the last three weeks, and no bid date in the next 14 days.</p> : items.map(function (x) { return <div key={x.key} style={{ borderTop: "1px solid #1a2338", padding: "10px 0", fontSize: 13, lineHeight: 1.5, color: "#cbd5e1" }}><b style={{ color: x.due ? "#fbbf24" : "#e2e8f0" }}>{x.title}</b><div style={{ color: "#94a3b8" }}>{x.due ? "" : fmtDay(x.date) + ". "}{x.text} {x.url && <a href={safeHref(x.url)} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{x.source}</a>}</div></div>; })}
+          {items.length === 0 ? <p style={p}>Nothing in the last three weeks, and no bid date in the next 14 days.</p> : items.map(function (x) { return <div key={x.key} style={{ borderTop: "1px solid #24282c", padding: "10px 0", fontSize: 13, lineHeight: 1.5, color: "#c8ced2" }}><b style={{ color: x.due ? "#fbbf24" : "#e4e8ea" }}>{x.title}</b><div style={{ color: "#9aa3aa" }}>{x.due ? "" : fmtDay(x.date) + ". "}{x.text} {x.url && <a href={safeHref(x.url)} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{x.source}</a>}</div></div>; })}
         </section>}
       </div>
     </div>

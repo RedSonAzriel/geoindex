@@ -3,7 +3,7 @@
 .g-mnav { display: none; }
 
 @media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
-  .g-sidebar { display: none !important; }
+  .g-rail { display: none !important; }
   .g-root { -webkit-text-size-adjust: 100%; }
 
   /* 16px stops iOS Safari zooming the page when a field gets focus */
@@ -34,7 +34,7 @@
 
   /* Wide tables scroll sideways with the first column pinned */
   .g-tw { -webkit-overflow-scrolling: touch; }
-  .g-tw th:first-child, .g-tw td:first-child { position: sticky; left: 0; background: #0c1322; z-index: 1; max-width: 140px; white-space: normal !important; }
+  .g-tw th:first-child, .g-tw td:first-child { position: sticky; left: 0; background: #0f1113; z-index: 1; max-width: 140px; white-space: normal !important; }
 
   .g-tabs { flex-wrap: nowrap !important; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
   .g-tabs::-webkit-scrollbar { display: none; }
@@ -46,11 +46,11 @@
   .g-tlabel { width: 110px !important; }
 
   .g-mnav { display: block; }
-  .g-mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1500; display: flex; background: #0c1322; border-top: 1px solid #1a2338; padding-bottom: env(safe-area-inset-bottom); }
-  .g-mtab { flex: 1; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; color: #94a3b8; font: 500 11px Inter, sans-serif; cursor: pointer; }
+  .g-mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1500; display: flex; background: #0f1113; border-top: 1px solid #24282c; padding-bottom: env(safe-area-inset-bottom); }
+  .g-mtab { flex: 1; height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: none; border: none; color: #9aa3aa; font: 500 11px Inter, sans-serif; cursor: pointer; }
   .g-mtab.on { color: #34d399; }
   .g-msheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .5); z-index: 1400; }
-  .g-msheet { position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 1450; background: #0c1322; border-top: 1px solid #1a2338; border-radius: 14px 14px 0 0; padding: 8px 0; max-height: calc(100dvh - 70px - env(safe-area-inset-bottom)); overflow-y: auto; }
-  .g-msheet-item { display: inline-flex; align-items: center; gap: 10px; width: 50%; padding: 12px 14px; vertical-align: top; background: none; border: none; color: #cbd5e1; font: 500 15px Inter, sans-serif; cursor: pointer; text-align: left; }
+  .g-msheet { position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 1450; background: #0f1113; border-top: 1px solid #24282c; border-radius: 14px 14px 0 0; padding: 8px 0; max-height: calc(100dvh - 70px - env(safe-area-inset-bottom)); overflow-y: auto; }
+  .g-msheet-item { display: inline-flex; align-items: center; gap: 10px; width: 50%; padding: 12px 14px; vertical-align: top; background: none; border: none; color: #c8ced2; font: 500 15px Inter, sans-serif; cursor: pointer; text-align: left; }
   .g-msheet-item.on { color: #34d399; }
 }

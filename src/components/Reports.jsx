@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { countriesOf, reportPath, MAX_BASINS } from "../data/report";
 
-var card = { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: 18, flex: "1 1 320px", minWidth: 0 };
-var field = { width: "100%", background: "#111b2e", border: "1px solid #1e2d45", color: "#e2e8f0", padding: "10px 12px", borderRadius: 8, fontSize: 13, fontFamily: "inherit" };
-function go(on) { return { display: "inline-flex", alignItems: "center", minHeight: 42, padding: "0 18px", borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: "none", marginTop: 14, background: on ? "#34d399" : "#1a2338", color: on ? "#06281d" : "#94a3b8" }; }
-var h = { fontSize: 16, fontWeight: 700, color: "#f1f5f9", marginBottom: 6 }, p = { fontSize: 13, color: "#94a3b8", lineHeight: 1.55, marginBottom: 14 };
+var card = { background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: 18, flex: "1 1 320px", minWidth: 0 };
+var field = { width: "100%", background: "#171a1d", border: "1px solid #2d3237", color: "#e4e8ea", padding: "10px 12px", borderRadius: 8, fontSize: 13, fontFamily: "inherit" };
+function go(on) { return { display: "inline-flex", alignItems: "center", minHeight: 42, padding: "0 18px", borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: "none", marginTop: 14, background: on ? "#34d399" : "#24282c", color: on ? "#06281d" : "#9aa3aa" }; }
+var h = { fontSize: 16, fontWeight: 700, color: "#f4f6f7", marginBottom: 6 }, p = { fontSize: 13, color: "#9aa3aa", lineHeight: 1.55, marginBottom: 14 };
 
 // Chooses what goes in a report. The report itself is a white print page at /report.
 export default function Reports(props) {
@@ -30,7 +30,7 @@ export default function Reports(props) {
           <div style={{ maxHeight: 300, overflowY: "auto", marginTop: 8 }}>
             {shown.map(function (b) {
               var ticked = on.indexOf(b.id) >= 0, full = !ticked && on.length >= MAX_BASINS;
-              return <label key={b.id} style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 36, fontSize: 13, color: full ? "#94a3b8" : "#cbd5e1", cursor: full ? "default" : "pointer" }}><input type="checkbox" checked={ticked} disabled={full} onChange={function () { flip(b.id); }} />{b.name}<span style={{ color: "#94a3b8", fontSize: 12 }}>{b.country}</span></label>;
+              return <label key={b.id} style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 36, fontSize: 13, color: full ? "#9aa3aa" : "#c8ced2", cursor: full ? "default" : "pointer" }}><input type="checkbox" checked={ticked} disabled={full} onChange={function () { flip(b.id); }} />{b.name}<span style={{ color: "#9aa3aa", fontSize: 12 }}>{b.country}</span></label>;
             })}
           </div>
           {on.length ? <a href={reportPath({ basins: on })} target="_blank" rel="noopener" style={go(true)}>Open basin report</a> : <span style={go(false)}>Choose a basin first</span>}

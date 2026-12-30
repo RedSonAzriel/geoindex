@@ -14,6 +14,7 @@ Live at **[ulwazidata.com](https://ulwazidata.com)**
 - **Licensing rounds:** open and planned bid rounds with countdowns, deadline changes, sources and calendar export. Edit `src/data/rounds.js` to update one.
 - **Basin briefs:** a one-page summary of each basin at `/brief/<basin id>`, made to be saved as a PDF from the browser.
 - **Reports:** country and basin reports to save as a PDF, with your own logo.
+- **Look:** colours, menu and the full-page map are in `src/look.css`; phone rules in `src/mobile.css`. Figures use JetBrains Mono, text uses Inter, both served from this site. Borders on the globe are Natural Earth, built by `tools/borders/build.mjs`.
 - **Country pages:** `/countries` and `/country/<name>`, built from the data files, with a sitemap at `/sitemap.xml` for search engines.
 - **Field and licence figures:** cited figures for part of a basin where no basin-wide range exists. See `docs/published-figures.md`.
 - **Compare:** two to four basins side by side.

@@ -25,7 +25,7 @@ export default function AfricaProjects() {
   var oil = [{ name: "Lokichar (its field plan)", color: OIL_CLR.lokichar, values: kenya }].concat(dated("oil").map(function (x) { return { name: x.p.name.replace(/ \(.*/, ""), color: OIL_CLR[x.p.id], values: line(x, 365.25) }; }));
   var lng = dated("lng").map(function (x) { return { name: x.p.name, color: LNG_CLR[x.p.id], values: line(x, 1e6) }; });
   var cell = { padding: "8px 10px 8px 0", textAlign: "right", whiteSpace: "nowrap" };
-  var none = <span style={{ color: "#94a3b8" }}>not published</span>;
+  var none = <span style={{ color: "#9aa3aa" }}>not published</span>;
   return (
     <div style={{ display: "grid", gridTemplateColumns: COLS, gap: 16, alignItems: "start" }}>
       <section style={Object.assign({}, ST.card, { gridColumn: "1 / -1" })}>
@@ -40,13 +40,13 @@ export default function AfricaProjects() {
       </section>
       <section style={Object.assign({}, ST.card, { gridColumn: "1 / -1" })}>
         <h2 style={ST.h}>Compare the projects</h2>
-        <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, color: "#cbd5e1" }}>
-          <thead><tr style={{ color: "#94a3b8", fontSize: 12 }}><th style={{ textAlign: "left", padding: "4px 10px 4px 0" }}>Project</th><th style={cell}>Price needed</th><th style={cell}>Start</th><th style={cell}>Full output</th><th style={cell}>Cost</th><th style={cell}>Most it could cost</th></tr></thead>
+        <div style={{ overflowX: "auto" }}><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13, color: "#c8ced2" }}>
+          <thead><tr style={{ color: "#9aa3aa", fontSize: 12 }}><th style={{ textAlign: "left", padding: "4px 10px 4px 0" }}>Project</th><th style={cell}>Price needed</th><th style={cell}>Start</th><th style={cell}>Full output</th><th style={cell}>Cost</th><th style={cell}>Most it could cost</th></tr></thead>
           <tbody>{rows.map(function (x) {
             var p = x.p, r = x.r, isOil = p.kind === "oil", on = open === p.id;
-            return <tr key={p.id} style={{ borderTop: "1px solid #1a2338", background: on ? "#111b2e" : "transparent" }}>
-              <td style={{ padding: "8px 10px 8px 0", minWidth: 140 }}><button aria-expanded={on} onClick={function () { os[1](on ? null : p.id); }} style={{ background: "none", border: "none", padding: 0, color: "#34d399", fontFamily: "inherit", fontSize: 13, textAlign: "left", cursor: "pointer", textDecoration: "underline" }}>{p.name}</button><div style={{ fontSize: 12, color: "#94a3b8" }}>{p.country}, {p.stage.toLowerCase()}</div></td>
-              <td style={Object.assign({}, cell, { color: r.breakEven == null ? "#94a3b8" : r.value < 0 ? RED : GREEN, fontWeight: 700 })}>{r.breakEven == null ? "–" : isOil ? "$" + Math.round(r.breakEven) + " a barrel" : "$" + r.breakEven.toFixed(1) + " per MMBtu"}</td>
+            return <tr key={p.id} style={{ borderTop: "1px solid #24282c", background: on ? "#171a1d" : "transparent" }}>
+              <td style={{ padding: "8px 10px 8px 0", minWidth: 140 }}><button aria-expanded={on} onClick={function () { os[1](on ? null : p.id); }} style={{ background: "none", border: "none", padding: 0, color: "#34d399", fontFamily: "inherit", fontSize: 13, textAlign: "left", cursor: "pointer", textDecoration: "underline" }}>{p.name}</button><div style={{ fontSize: 12, color: "#9aa3aa" }}>{p.country}, {p.stage.toLowerCase()}</div></td>
+              <td style={Object.assign({}, cell, { color: r.breakEven == null ? "#9aa3aa" : r.value < 0 ? RED : GREEN, fontWeight: 700 })}>{r.breakEven == null ? "–" : isOil ? "$" + Math.round(r.breakEven) + " a barrel" : "$" + r.breakEven.toFixed(1) + " per MMBtu"}</td>
               <td style={cell}>{p.start ? p.start + v.delay : none}</td>
               <td style={cell}>{isOil ? n0(p.output) + " bbl a day" : p.output + " Mt a year"}</td>
               <td style={cell}>{p.capex ? "$" + p.capex + "bn" : none}</td>
@@ -56,7 +56,7 @@ export default function AfricaProjects() {
         </table></div>
         {open && (function () {
           var x = rows.find(function (q) { return q.p.id === open; }), p = x.p;
-          return <div style={{ marginTop: 12, padding: 12, background: "#080e1a", border: "1px solid #1a2338", borderRadius: 8 }}>
+          return <div style={{ marginTop: 12, padding: 12, background: "#08090a", border: "1px solid #24282c", borderRadius: 8 }}>
             <h3 style={Object.assign({}, ST.h, { fontSize: 14, marginBottom: 6 })}>{p.name}</h3>
             <p style={ST.p}>{p.note}</p>
             {p.recoverable && <Row k="Recoverable">{n0(p.recoverable)} million bbl</Row>}

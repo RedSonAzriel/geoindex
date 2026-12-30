@@ -6,12 +6,12 @@ import DeclineFit from "./DeclineFit";
 import GaugeCheck from "./GaugeCheck";
 import { useIsMobile } from "./useIsMobile";
 
-var card = { background: "#0c1322", border: "1px solid #1a2338", borderRadius: 12, padding: 18, minWidth: 0 };
-var h = { fontSize: 15, fontWeight: 700, color: "#f1f5f9", marginBottom: 6 }, p = { fontSize: 13, color: "#94a3b8", lineHeight: 1.55, marginBottom: 12 };
-var field = { background: "#111b2e", border: "1px solid #1e2d45", color: "#e2e8f0", padding: "10px 12px", borderRadius: 8, fontSize: 13, fontFamily: "inherit", minHeight: 40, maxWidth: "100%" };
+var card = { background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: 18, minWidth: 0 };
+var h = { fontSize: 15, fontWeight: 700, color: "#f4f6f7", marginBottom: 6 }, p = { fontSize: 13, color: "#9aa3aa", lineHeight: 1.55, marginBottom: 12 };
+var field = { background: "#171a1d", border: "1px solid #2d3237", color: "#e4e8ea", padding: "10px 12px", borderRadius: 8, fontSize: 13, fontFamily: "inherit", minHeight: 40, maxWidth: "100%" };
 var btn = Object.assign({}, field, { background: "#34d399", borderColor: "#34d399", color: "#06281d", fontWeight: 700, cursor: "pointer" });
 var quiet = Object.assign({}, field, { cursor: "pointer" });
-var bare = { background: "none", border: 0, padding: 0, color: "#94a3b8", font: "500 12px Inter,sans-serif", cursor: "pointer" };
+var bare = { background: "none", border: 0, padding: 0, color: "#9aa3aa", font: "500 12px Inter,sans-serif", cursor: "pointer" };
 var CLR = ["#34d399", "#60a5fa", "#fbbf24", "#a78bfa", "#fb923c", "#f472b6"];
 
 function LogView(props) {
@@ -25,14 +25,14 @@ function LogView(props) {
     <div>
       <h2 style={h}>{wellName(l)}</h2>
       <p style={p}>{names.length} curves, {d.length.toLocaleString("en-US")} readings from {d0.toLocaleString("en-US")} to {d1.toLocaleString("en-US")} {l.depth.unit}. {l.warnings.join(" ")}</p>
-      <div style={{ display: "flex", gap: "4px 14px", flexWrap: "wrap", marginBottom: 10 }}>{names.map(function (c, i) { return <label key={c.name + i} title={c.note} style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 12, color: "#cbd5e1", minHeight: 30 }}><input type="checkbox" checked={ss[0].indexOf(c.name) >= 0} onChange={function () { ss[1](ss[0].indexOf(c.name) >= 0 ? ss[0].filter(function (x) { return x !== c.name; }) : ss[0].concat(c.name).slice(-6)); }} />{c.name}</label>; })}</div>
-      {on.length > 0 && <div style={{ overflowX: "auto" }}><svg viewBox={"0 0 " + W + " " + H} style={{ width: W, maxWidth: "none", height: H, background: "#080e1a", borderRadius: 8 }} role="img" aria-label={"Well log of " + wellName(l)}>
-        {ticks.map(function (v) { return <g key={v}><line x1={left} x2={W} y1={y(v)} y2={y(v)} stroke="#16213a" /><text x={left - 6} y={y(v) + 4} fontSize="11" fill="#94a3b8" textAnchor="end">{v.toLocaleString("en-US")}</text></g>; })}
+      <div style={{ display: "flex", gap: "4px 14px", flexWrap: "wrap", marginBottom: 10 }}>{names.map(function (c, i) { return <label key={c.name + i} title={c.note} style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 12, color: "#c8ced2", minHeight: 30 }}><input type="checkbox" checked={ss[0].indexOf(c.name) >= 0} onChange={function () { ss[1](ss[0].indexOf(c.name) >= 0 ? ss[0].filter(function (x) { return x !== c.name; }) : ss[0].concat(c.name).slice(-6)); }} />{c.name}</label>; })}</div>
+      {on.length > 0 && <div style={{ overflowX: "auto" }}><svg viewBox={"0 0 " + W + " " + H} style={{ width: W, maxWidth: "none", height: H, background: "#08090a", borderRadius: 8 }} role="img" aria-label={"Well log of " + wellName(l)}>
+        {ticks.map(function (v) { return <g key={v}><line x1={left} x2={W} y1={y(v)} y2={y(v)} stroke="#1c2023" /><text x={left - 6} y={y(v) + 4} fontSize="11" fill="#9aa3aa" textAnchor="end">{v.toLocaleString("en-US")}</text></g>; })}
         {on.map(function (c, i) {
           var r = limits(c.data), x0 = left + i * w, x = function (v) { return x0 + 6 + Math.max(0, Math.min(1, (v - r[0]) / (r[1] - r[0]))) * (w - 12); }, path = "", pen = false;
           thin(d, c.data).forEach(function (q) { if (!q) { pen = false; return; } path += (pen ? "L" : "M") + x(q[1]).toFixed(1) + " " + y(q[0]).toFixed(1) + "L" + x(q[2]).toFixed(1) + " " + y(q[0]).toFixed(1); pen = true; });
           var n = function (v) { return Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(2); };
-          return <g key={c.name}><rect x={x0} y={top} width={w} height={H - top - 10} fill="none" stroke="#26365a" /><text x={x0 + w / 2} y={16} fontSize="12" fontWeight="700" fill={CLR[i % 6]} textAnchor="middle">{c.name}{c.unit ? " (" + c.unit + ")" : ""}</text><text x={x0 + 4} y={36} fontSize="10" fill="#94a3b8">{n(r[0])}</text><text x={x0 + w - 4} y={36} fontSize="10" fill="#94a3b8" textAnchor="end">{n(r[1])}</text><path d={path} fill="none" stroke={CLR[i % 6]} strokeWidth="1.1" /></g>;
+          return <g key={c.name}><rect x={x0} y={top} width={w} height={H - top - 10} fill="none" stroke="#3a4147" /><text x={x0 + w / 2} y={16} fontSize="12" fontWeight="700" fill={CLR[i % 6]} textAnchor="middle">{c.name}{c.unit ? " (" + c.unit + ")" : ""}</text><text x={x0 + 4} y={36} fontSize="10" fill="#9aa3aa">{n(r[0])}</text><text x={x0 + w - 4} y={36} fontSize="10" fill="#9aa3aa" textAnchor="end">{n(r[1])}</text><path d={path} fill="none" stroke={CLR[i % 6]} strokeWidth="1.1" /></g>;
         })}
       </svg></div>}
       <p style={Object.assign({}, p, { margin: "10px 0 0" })}>Each track covers the middle 98% of its readings, so extreme spikes run to the edge. A long log is thinned for drawing, keeping the highest and lowest reading in each step.</p>
@@ -71,15 +71,15 @@ function Room(props) {
       {es[0] && <p role="alert" style={Object.assign({}, p, { color: "#f87171" })}>{es[0]}</p>}
       <label style={Object.assign({}, btn, { display: "inline-block", opacity: busy[0] ? 0.6 : 1 })}>{busy[0] ? "Working" : "Add files"}<input type="file" multiple onChange={add} disabled={busy[0]} style={{ position: "absolute", width: 1, height: 1, opacity: 0 }} /></label>
       {d.files.length === 0 ? <p style={Object.assign({}, p, { marginTop: 12 })}>No files yet. Up to {d.limits.files} files of 10 MB each.</p> : <div style={{ marginTop: 12 }}>{d.files.map(function (f) {
-        return <div key={f.id} style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "space-between", padding: "8px 0", borderTop: "1px solid #1a2338", fontSize: 13, color: "#cbd5e1" }}><span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{f.name} <span style={{ color: "#94a3b8", fontSize: 12 }}>{size(f.size)}, {f.added_by}</span></span><span style={{ display: "flex", gap: 14 }}>
+        return <div key={f.id} style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "space-between", padding: "8px 0", borderTop: "1px solid #24282c", fontSize: 13, color: "#c8ced2" }}><span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{f.name} <span style={{ color: "#9aa3aa", fontSize: 12 }}>{size(f.size)}, {f.added_by}</span></span><span style={{ display: "flex", gap: 14 }}>
           {/\.las$/i.test(f.name) && <button type="button" style={Object.assign({}, bare, { color: "#34d399" })} onClick={function () { view(f); }}>View log</button>}
           <button type="button" style={Object.assign({}, bare, { color: "#60a5fa" })} onClick={function () { save(f); }}>Download</button>
           {(mine || f.added_by === props.me) && <button type="button" style={bare} onClick={function () { run(function () { return call("/rooms/" + id + "/files/" + f.id, { method: "DELETE" }); }); }}>Delete</button>}</span></div>;
       })}</div>}
       <h3 style={Object.assign({}, h, { fontSize: 13, marginTop: 18 })}>People</h3>
-      {d.members.map(function (m) { return <div key={m.email} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13, color: "#cbd5e1", padding: "4px 0" }}><span style={{ overflowWrap: "anywhere" }}>{m.email}{m.role === "owner" ? " (owner)" : ""}</span>{mine && m.role !== "owner" && <button type="button" style={bare} onClick={function () { run(function () { return call("/rooms/" + id + "/members/" + encodeURIComponent(m.email), { method: "DELETE" }); }); }}>Remove</button>}</div>; })}
+      {d.members.map(function (m) { return <div key={m.email} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13, color: "#c8ced2", padding: "4px 0" }}><span style={{ overflowWrap: "anywhere" }}>{m.email}{m.role === "owner" ? " (owner)" : ""}</span>{mine && m.role !== "owner" && <button type="button" style={bare} onClick={function () { run(function () { return call("/rooms/" + id + "/members/" + encodeURIComponent(m.email), { method: "DELETE" }); }); }}>Remove</button>}</div>; })}
       {mine && <form onSubmit={function (e) { e.preventDefault(); run(function () { return call("/rooms/" + id + "/members", { method: "POST", json: { email: inv[0] } }).then(function () { inv[1](""); }); }); }} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}><input type="email" required aria-label="Email to invite" placeholder="Email to invite" value={inv[0]} onChange={function (e) { inv[1](e.target.value); }} style={Object.assign({}, field, { flex: "1 1 180px" })} /><button style={quiet} disabled={busy[0]}>Invite</button></form>}
-      {mine && d.log.length > 0 && <details style={{ marginTop: 16, fontSize: 12, color: "#94a3b8" }}><summary style={{ cursor: "pointer" }}>Who did what</summary>{d.log.map(function (x, i) { return <div key={i} style={{ padding: "3px 0" }}>{new Date(x.at).toLocaleString()}: {x.email} {x.what}</div>; })}</details>}
+      {mine && d.log.length > 0 && <details style={{ marginTop: 16, fontSize: 12, color: "#9aa3aa" }}><summary style={{ cursor: "pointer" }}>Who did what</summary>{d.log.map(function (x, i) { return <div key={i} style={{ padding: "3px 0" }}>{new Date(x.at).toLocaleString()}: {x.email} {x.what}</div>; })}</details>}
     </div>
   );
 }
@@ -97,12 +97,12 @@ function Rooms(props) {
   );
   return (
     <section style={card}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}><h2 style={h}>Shared data rooms</h2><span style={{ fontSize: 12, color: "#94a3b8" }}>{me.user} <button type="button" style={Object.assign({}, bare, { color: "#60a5fa" })} onClick={function () { call("/account/out", { method: "POST" }).then(props.onChange).catch(err); }}>Sign out</button></span></div>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}><h2 style={h}>Shared data rooms</h2><span style={{ fontSize: 12, color: "#9aa3aa" }}>{me.user} <button type="button" style={Object.assign({}, bare, { color: "#60a5fa" })} onClick={function () { call("/account/out", { method: "POST" }).then(props.onChange).catch(err); }}>Sign out</button></span></div>
       {es[0] && <p role="alert" style={Object.assign({}, p, { color: "#f87171" })}>{es[0]}</p>}
       {os[0] ? <><button type="button" style={Object.assign({}, bare, { color: "#60a5fa", marginBottom: 12 })} onClick={function () { os[1](null); load().catch(err); }}>All rooms</button>
         <Room id={os[0]} me={me.user} onLog={props.onLog} onDelete={function (d) { if (window.confirm("Delete \"" + d.name + "\" and its " + d.files.length + " files? This cannot be undone.")) call("/rooms/" + d.id, { method: "DELETE" }).then(function () { os[1](null); return load(); }).catch(err); }} /></> :
         <>{ls[0] && ls[0].length === 0 && <p style={p}>No rooms yet.</p>}
-          {(ls[0] || []).map(function (r) { return <button key={r.id} type="button" onClick={function () { os[1](r.id); }} style={{ display: "block", width: "100%", textAlign: "left", background: "none", border: 0, borderTop: "1px solid #1a2338", padding: "12px 0", color: "#e2e8f0", font: "600 14px Inter,sans-serif", cursor: "pointer" }}>{r.name} <span style={{ color: "#94a3b8", fontWeight: 400, fontSize: 12 }}>{r.files} {r.files === 1 ? "file" : "files"}{r.role === "owner" ? ", yours" : ""}</span></button>; })}
+          {(ls[0] || []).map(function (r) { return <button key={r.id} type="button" onClick={function () { os[1](r.id); }} style={{ display: "block", width: "100%", textAlign: "left", background: "none", border: 0, borderTop: "1px solid #24282c", padding: "12px 0", color: "#e4e8ea", font: "600 14px Inter,sans-serif", cursor: "pointer" }}>{r.name} <span style={{ color: "#9aa3aa", fontWeight: 400, fontSize: 12 }}>{r.files} {r.files === 1 ? "file" : "files"}{r.role === "owner" ? ", yours" : ""}</span></button>; })}
           {me.canOpen && <form onSubmit={function (e) { e.preventDefault(); es[1](""); call("/rooms", { method: "POST", json: { name: ns[0] } }).then(function (j) { ns[1](""); os[1](j.id); }).catch(err); }} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}><input required maxLength={80} aria-label="Name of the new room" placeholder="Name of the new room" value={ns[0]} onChange={function (e) { ns[1](e.target.value); }} style={Object.assign({}, field, { flex: "1 1 200px" })} /><button style={btn}>Open a room</button></form>}
           <button type="button" style={Object.assign({}, bare, { marginTop: 18 })} onClick={function () { if (window.confirm("Delete your account, every room you own and all their files? This cannot be undone.")) call("/account", { method: "DELETE" }).then(props.onChange).catch(err); }}>Delete my account</button></>}
     </section>
