@@ -19,6 +19,8 @@ The forecast divides gas in the rock by Bg, the space one surface unit of gas ta
 | 3 km | 0.00430 | 233 |
 | 5 km | 0.00362 | 276 |
 
+The Forecasts page shows no volumes where a basin has no published recoverable figure for that fluid (45 of 86 basins, and one fluid in three more).
+
 Limits: the default depth range is the whole basin, not a mapped gas reservoir. Overpressure is common in deltas and has to be set by hand. When a forecast is matched to a published middle figure, depth changes the spread and not the middle.
 
 ## Value when prices move (`src/forecast/prices.js`)

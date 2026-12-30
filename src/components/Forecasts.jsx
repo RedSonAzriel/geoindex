@@ -173,7 +173,9 @@ export default function Forecasts(props) {
   var times = run.ratio === null ? "" : run.ratio >= 1 ? "about " + (run.ratio >= 10 ? Math.round(run.ratio) : run.ratio.toFixed(1)) + " times the " + figure : "only " + (run.ratio * 100).toFixed(0) + "% of the " + figure;
   var warning = run.far
     ? (run.matched ? "Treat this one with extra care. Before matching, the inputs gave " + times + " for the middle case, so they do not describe this basin well." : "Do not rely on this result. It is " + times + " for the middle case. Tick the match box to bring it into line.")
-    : run.ratio === null ? "Nothing to check this against. " + (lib && lib.p50 ? (basin.est === "in_place" ? "The published figure is gas in place, and this forecast is recoverable gas." : "The range we hold for this basin has no published source.") : "No published range exists for this basin.") + " In basins that do have a USGS figure, these inputs often come out much too high." : null;
+    : null;
+  var why = lib && lib.p50 ? (basin.est === "in_place" ? "The published figure is gas in place, and this forecast is of gas that can be recovered." : "The range we hold for this basin has no published source.") : "No published low, middle and high range exists for " + fluid + " in this basin.";
+  var other = fluid === "gas" ? "oil" : "gas", otherOk = matchRule(basin.est, other === "gas" ? basin.estimated_gas_tcf : basin.estimated_oil_mmbo);
   var impliedPct = run.median_area_fraction * 100;
 
   return (
@@ -221,7 +223,7 @@ export default function Forecasts(props) {
 
           <label style={{ fontSize: 12, color: rule ? "#cbd5e1" : "#94a3b8", display: "flex", gap: 8, alignItems: "center", marginBottom: 10 }}>
             <input type="checkbox" checked={run.matched} disabled={!rule} onChange={function (e) { setCalibrate(e.target.checked); }} />
-            Match the middle case to the {figure}
+            {rule ? "Match the middle case to the " + figure : "No published figure to match"}
           </label>
           {run.matched ? <div style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.5, marginBottom: 10 }}>While matched, changing the inputs changes the spread, not the middle case.</div> : null}
 
@@ -239,6 +241,12 @@ export default function Forecasts(props) {
         ) : (
         <div className="g-full" style={{ flex: 1, minWidth: 320 }}>
           {warning ? <div role="note" style={{ background: run.far ? "#2a1015" : "#2a1f0a", border: "1px solid " + (run.far ? "#7f1d1d" : "#5b4510"), color: run.far ? "#fca5a5" : "#fbbf24", borderRadius: 8, padding: "10px 14px", fontSize: 12, lineHeight: 1.5, marginBottom: 14 }}>{warning}</div> : null}
+          {!run.backed ? <div role="note" style={Object.assign({}, card, { marginBottom: 14, borderColor: "#5b4510" })}>
+            <h2 style={{ fontSize: 15, fontWeight: 700, color: "#fbbf24", marginBottom: 8 }}>No volume shown for {fluid}</h2>
+            <p style={{ fontSize: 13, color: "#cbd5e1", lineHeight: 1.6 }}>{why} With nothing to check against, a volume here would be a guess. Where a published figure does exist, these inputs often come out much too high.</p>
+            <p style={{ fontSize: 13, color: "#94a3b8", lineHeight: 1.6, marginTop: 8 }}>The chart below still shows which unknown matters most.</p>
+            {otherOk ? <button type="button" onClick={function () { setFluid(other); setOver(null); setCalibrate(null); }} style={{ marginTop: 10, padding: "8px 12px", borderRadius: 6, border: "1px solid #1a2338", background: "#111b2e", color: "#cbd5e1", cursor: "pointer", fontSize: 12, fontFamily: "inherit" }}>See the {other} forecast</button> : null}
+          </div> : <>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
             <Kpi label="P90 (low)" value={fmt(run.p90, u)} sub={u} color="#f87171" />
             <Kpi label="P50 (median)" value={fmt(run.p50, u)} sub={u} color="#fbbf24" />
@@ -252,6 +260,7 @@ export default function Forecasts(props) {
             <Histogram result={run} />
             <div style={{ fontSize: 11, color: "#94a3b8" }}>The chart leaves out the largest 5% of trials, which run on to {fmt(run.largest, run.unit)} {run.unit}.</div>
           </div>
+          </>}
 
           <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
             <div style={Object.assign({}, card, { flex: 1, minWidth: 280 })}>
@@ -259,13 +268,13 @@ export default function Forecasts(props) {
               <Tornado items={run.sensitivity} />
             </div>
             <div style={Object.assign({}, card, { flex: 1, minWidth: 280 })}>
-              <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10 }}>{"Against the " + figure}</div>
+              <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10 }}>{run.backed ? "Against the " + figure : "What we hold"}</div>
               {lib && lib.p50 ? (
                 <table style={{ width: "100%", fontSize: 12, color: "#cbd5e1", borderCollapse: "collapse" }}>
                   <tbody>
                     <tr><td style={{ color: "#94a3b8" }}></td><td>P90</td><td>P50</td><td>P10</td></tr>
                     <tr><td style={{ color: "#94a3b8" }}>{estOf(basin).label}</td><td>{fmt(lib.p90, u)}</td><td>{fmt(lib.p50, u)}</td><td>{fmt(lib.p10, u)}</td></tr>
-                    <tr><td style={{ color: "#94a3b8" }}>Model</td><td>{fmt(run.p90, u)}</td><td>{fmt(run.p50, u)}</td><td>{fmt(run.p10, u)}</td></tr>
+                    {run.backed && <tr><td style={{ color: "#94a3b8" }}>Model</td><td>{fmt(run.p90, u)}</td><td>{fmt(run.p50, u)}</td><td>{fmt(run.p10, u)}</td></tr>}
                   </tbody>
                 </table>
               ) : <div style={{ fontSize: 12, color: "#94a3b8" }}>No published estimate is loaded for this basin and fluid.</div>}

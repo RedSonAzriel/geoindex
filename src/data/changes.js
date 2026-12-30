@@ -23,6 +23,7 @@ export const EVENTS = [
 ];
 
 export const DATA = [
+  { date: "2026-12-30", kind: "data", title: "No volume where nothing supports one", text: "The Forecasts page no longer shows oil or gas volumes for basins without a published figure to check them against. It says why instead." },
   { date: "2026-12-30", kind: "data", title: "Dams and hydropower on the map", text: "A new map layer shows Africa's large dams and hydropower plants, with their power and water storage." },
   { date: "2026-12-30", kind: "data", title: "Forecast a well, and measure a hole", text: "The Private Data page now fits a decline curve to a well's monthly production and tests itself on the latest months. Logs with a caliper curve also show hole and cement volume." },
   { date: "2026-12-30", kind: "data", title: "Gas forecasts follow depth", text: "Gas volumes now depend on the depth of the reservoir, not on one fixed number for each basin type. Unmatched gas forecasts have changed." },
