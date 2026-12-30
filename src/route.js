@@ -3,7 +3,8 @@
 //   /map?city=nairobi          map opened over that city in 3D
 //   /library?country=Kenya     filtered library
 //   /brief/niger_delta         one-page brief (rendered by Brief.jsx, not App)
-export const PATHS = { dash: "/", map: "/map", lib: "/library", rounds: "/rounds", news: "/changes", notes: "/notes", ofs: "/ofs", sources: "/sources", fore: "/forecasts", lab: "/lab" };
+//   /report?country=Kenya      printable report (Report.jsx, not App); also /report?basins=lamu,anza
+export const PATHS = { dash: "/", map: "/map", lib: "/library", rounds: "/rounds", news: "/changes", notes: "/notes", ofs: "/ofs", reports: "/reports", sources: "/sources", fore: "/forecasts", lab: "/lab" };
 // Pages that show the search box and filters.
 export const FILTERED = ["dash", "map", "lib"];
 

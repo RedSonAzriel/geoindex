@@ -22,6 +22,7 @@ export const EVENTS = [
 ];
 
 export const DATA = [
+  { date: "2026-12-30", kind: "data", title: "Printable reports", text: "The new Reports page builds a country or basin report to save as a PDF, with your own logo and client name. It uses published figures only." },
   { date: "2026-12-30", kind: "data", title: "Resource forecast corrected", text: "The forecast now starts from the published recoverable figure where there is one. Before, its built-in inputs gave more than five times the USGS mid case for oil in 15 of 38 basins. It no longer applies a chance of success on top of figures that already include it, and it warns when its inputs disagree badly with the published figure." },
   { date: "2026-12-29", kind: "data", title: "Every USGS figure checked against its newest study", text: "All 35 African assessments since 2010 were reviewed. Eleven basins moved to newer ones and five got their first estimate. Undiscovered oil, mid case: Sirte rises from 2,925 to 13,640 million barrels and Pelagian from 399 to 1,914. Ghadames-Berkine, Illizi, Hamra, Oued Mya, Morocco's Atlantic margin and the Niger Delta fall." },
   { date: "2026-12-29", kind: "data", title: "Eight basins added", text: "Dahomey (Benin), Accra-Keta, Oued Mya, Chott Melrhir, Northern Algeria, Kom Ombo, Cyrenaica and Tarfaya. The library now has 86." },

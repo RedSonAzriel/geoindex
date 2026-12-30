@@ -72,3 +72,26 @@
   .b-sheet footer, .b-facts dt, .b-sheet h3 { font-size: 10px; }
   .b-news a { color: inherit; text-decoration: none; }
 }
+
+/* Reports: a cover sheet, then one brief per basin. */
+.b-sheet + .b-sheet { margin-top: 22px; }
+.b-own { align-items: center; font-size: 12px; }
+.b-own label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.b-own input:not([type=checkbox]) { min-height: 38px; padding: 0 10px; border: 1px solid #b6c0cb; border-radius: 8px; background: #fff; font: 13px Inter, system-ui, sans-serif; max-width: 210px; }
+.b-own input[type=file] { padding: 7px 8px; }
+.b-logo { display: block; max-height: 46px; max-width: 190px; margin: 0 0 6px auto; }
+.b-points { list-style: none; }
+.b-points li { padding: 3px 0 3px 14px; position: relative; }
+.b-points li::before { content: ""; position: absolute; left: 0; top: 11px; width: 5px; height: 5px; border-radius: 50%; background: #0f766e; }
+.b-sheet .b-list td, .b-sheet .b-list thead th { text-align: left; vertical-align: top; padding: 4px 8px 4px 0; }
+.b-sheet .b-list .b-n { white-space: nowrap; }
+.b-sheet .b-list tbody th { white-space: normal; vertical-align: top; padding: 4px 8px 4px 0; }
+.b-list tbody tr { border-top: 1px solid #e5e9ee; }
+.b-list tbody .b-note { border-top: 0; font-size: .92em; }
+@media screen and (max-width: 640px) { .b-long { overflow-x: auto; } .b-list { min-width: 560px; } }
+@media print {
+  .b-sheet + .b-sheet { margin-top: 0; break-before: page; }
+  .b-sheet section.b-long { break-inside: auto; }
+  .b-list tr, .b-points li { break-inside: avoid; }
+  .b-points li::before { top: 9px; }
+}
