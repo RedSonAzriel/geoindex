@@ -17,7 +17,7 @@ Live at **[ulwazidata.com](https://ulwazidata.com)**
 - **Compare:** two to four basins side by side.
 - **Service leads:** upcoming drilling and project work, and who already holds the contracts. Edit `src/data/leads.js`.
 - **Gas volume with depth, and value when prices move:** see `docs/gas-and-prices.md`.
-- **Specialists and venture screen:** see `docs/specialists.md`. Written answers are off until an AI provider is set.
+- **Specialists and venture screen:** see `docs/specialists.md`. Written answers come only from your own model on your own machine.
 - **Rock type from well logs:** see `docs/rock-type.md`.
 - **Separator sizing and gauge checks:** see `docs/separators.md`.
 - **Dams and hydropower:** a map layer. See `docs/dams.md`.

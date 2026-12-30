@@ -168,7 +168,6 @@ export default function Brief(props) {
 
   return (
     <div className="b-page">
-      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       <div className="b-bar">
         <button type="button" className="b-main" onClick={function () { window.print(); }}>Save as PDF</button>
         <CopyLink path={briefPath(b.id)} />

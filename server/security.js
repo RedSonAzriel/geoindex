@@ -6,8 +6,8 @@
 var CSP = [
   "default-src 'self'",
   "script-src 'self'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   "img-src 'self' data: blob: https://gibs.earthdata.nasa.gov https://*.tile.opentopomap.org https://basemap.nationalmap.gov https://s3.amazonaws.com",
   "connect-src 'self' blob: data: https://api.weather.gov https://gibs.earthdata.nasa.gov https://*.tile.opentopomap.org https://demotiles.maplibre.org https://tiles.openfreemap.org https://data.source.coop https://s3.amazonaws.com",
   "worker-src 'self' blob:",

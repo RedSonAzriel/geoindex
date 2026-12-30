@@ -1,0 +1,13 @@
+[Unit]
+Description=Answers GeoIndex questions with a model on this machine
+After=network-online.target
+
+[Service]
+EnvironmentFile=%h/.config/geoindex-agent.env
+ExecStart=/usr/bin/python3 %h/geoindex-agent/answer.py
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

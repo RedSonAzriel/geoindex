@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { AGENTS, factsFor } from "../data/specialists";
 import { PARTS, EQUAL, screen } from "../data/ventures";
 import { safeHref } from "./safeUrl";
@@ -40,18 +40,20 @@ function Venture(props) {
 }
 
 export default function Ask(props) {
-  var ts = useState("ask"), as = useState("ventures"), qs = useState(""), rs = useState(null), bs = useState(false), on = useState(null), xs = useState({}), a = AGENTS.find(function (x) { return x.id === as[0]; });
+  var ts = useState("ask"), as = useState("ventures"), qs = useState(""), rs = useState(null), bs = useState(false), on = useState(null), xs = useState({}), turn = useRef(0), a = AGENTS.find(function (x) { return x.id === as[0]; });
   useEffect(function () {
     var dead = false; fetch("/api/ask").then(function (r) { return r.json(); }).then(function (j) { if (!dead) on[1](!!j.on); }).catch(function () { if (!dead) on[1](false); });
     Promise.all(["/flares.json", "/dams.json"].map(function (u) { return fetch(u).then(function (r) { return r.json(); }).then(function (j) { return j.sites; }).catch(function () { return null; }); })).then(function (m) { if (!dead) xs[1]({ flares: m[0], dams: m[1] }); });
-    return function () { dead = true; };
+    return function () { dead = true; turn.current++; };
   }, []);
   function ask(text, id) {
     var q = text.trim(), who = id || as[0]; if (q.length < 5 || bs[0]) return;
     var local = factsFor(q, who, props.basins, xs[0]); rs[1]({ q: q, facts: local.facts }); if (!on[0]) return;
-    bs[1](true);
-    fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: q, agent: who }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); return j; }); })
-      .then(function (j) { rs[1](Object.assign({ q: q }, j)); }).catch(function (e) { rs[1]({ q: q, facts: local.facts, error: e.message || "The answer did not come back." }); }).finally(function () { bs[1](false); });
+    bs[1](true); var mine = ++turn.current, stop = Date.now() + 200000;
+    var read = function (x) { return x.json().then(function (j) { if (!x.ok) throw new Error(j.error); return j; }); };
+    var look = function (key) { return new Promise(function (ok) { setTimeout(ok, 2000); }).then(function () { if (mine !== turn.current) return null; if (Date.now() > stop) throw new Error("The answer took too long. Try again in a minute."); return fetch("/api/ask/" + key).then(read).then(function (j) { return j.state === "done" ? j : look(key); }); }); };
+    fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: q, agent: who }) }).then(read).then(function (j) { return look(j.id); })
+      .then(function (j) { if (j) rs[1](Object.assign({ q: q }, j)); }).catch(function (e) { if (mine === turn.current) rs[1]({ q: q, facts: local.facts, error: e.message || "The answer did not come back." }); }).finally(function () { if (mine === turn.current) bs[1](false); });
   }
   var r = rs[0], tab = function (id, t) { var o = ts[0] === id; return <button key={id} type="button" aria-pressed={o} onClick={function () { ts[1](id); }} style={{ minHeight: 38, padding: "0 14px", borderRadius: 999, fontSize: 12, fontWeight: 600, fontFamily: "inherit", cursor: "pointer", border: "1px solid " + (o ? "#34d399" : "#1e2d45"), background: o ? "#34d39920" : "#0c1322", color: o ? "#34d399" : "#94a3b8" }}>{t}</button>; };
   return (
@@ -67,11 +69,11 @@ export default function Ask(props) {
             <button type="submit" disabled={bs[0] || qs[0].trim().length < 5} style={Object.assign({}, btn, { background: "#34d399", borderColor: "#34d399", color: "#06281d", fontWeight: 700, opacity: bs[0] || qs[0].trim().length < 5 ? 0.5 : 1 })}>{bs[0] ? "Working" : on[0] ? "Ask" : "Find the facts"}</button>
           </form>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>{a.ask.map(function (q) { return <button key={q} type="button" onClick={function () { qs[1](q); ask(q); }} style={Object.assign({}, btn, { fontSize: 12, padding: "6px 10px", textAlign: "left" })}>{q}</button>; })}</div>
-          <p style={Object.assign({}, dim, { marginTop: 12 })}>{on[0] ? "An AI writes the answer from the numbered facts below it. It can be wrong, so check the facts. Your question goes to our AI provider: leave out anything confidential. We do not keep it." : on[0] === false ? "Written answers are not switched on yet. For now this finds what GeoIndex holds on your question, with sources." : ""}</p>
+          <p style={Object.assign({}, dim, { marginTop: 12 })}>{on[0] ? "An AI model that we run ourselves writes the answer from the numbered facts below it. Your question is not sent to any AI company, and we do not keep it. The answer can be wrong, so check the facts." : on[0] === false ? "Written answers are off right now. This still finds what GeoIndex holds on your question, with sources." : ""}</p>
         </section>
         {r && <section style={Object.assign({}, card, { marginTop: 14 })} aria-live="polite">
           <h2 style={h}>{r.q}</h2>
-          {bs[0] && <p style={dim}>Reading {r.facts.length} facts and writing the answer.</p>}
+          {bs[0] && <p style={dim}>Reading {r.facts.length} facts and writing the answer. This can take a minute or two.</p>}
           {r.error && <p role="alert" style={{ color: "#fbbf24", fontSize: 13, marginBottom: 10 }}>{r.error}</p>}
           {r.main && <><Prose text={r.main} />{r.general && <div style={{ borderLeft: "3px solid #fbbf24", paddingLeft: 12, margin: "14px 0" }}><b style={{ fontSize: 12, color: "#fbbf24" }}>General practice, not from GeoIndex</b><Prose text={r.general} /></div>}</>}
           {r.facts.length ? <><h3 style={Object.assign({}, h, { fontSize: 13, margin: "14px 0 4px" })}>What GeoIndex holds</h3><ol style={{ listStyle: "none", padding: 0, margin: 0 }}>{r.facts.map(function (f) { return <Fact key={f.n} f={f} on={r.cited && r.cited.indexOf(f.n) >= 0} />; })}</ol></>

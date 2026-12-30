@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
+import './fonts.css';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 
