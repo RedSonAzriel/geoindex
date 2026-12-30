@@ -2,9 +2,10 @@
 //   /map?basin=niger_delta     map with that basin open
 //   /map?city=nairobi          map opened over that city in 3D
 //   /library?country=Kenya     filtered library
+//   /compare?basins=lamu,anza   those basins side by side
 //   /brief/niger_delta         one-page brief (rendered by Brief.jsx, not App)
 //   /report?country=Kenya      printable report (Report.jsx, not App); also /report?basins=lamu,anza
-export const PATHS = { dash: "/", map: "/map", lib: "/library", rounds: "/rounds", news: "/changes", notes: "/notes", ofs: "/ofs", leads: "/leads", flares: "/flares", alerts: "/alerts", reports: "/reports", sources: "/sources", fore: "/forecasts", lab: "/lab" };
+export const PATHS = { dash: "/", map: "/map", lib: "/library", compare: "/compare", rounds: "/rounds", news: "/changes", notes: "/notes", ofs: "/ofs", leads: "/leads", flares: "/flares", alerts: "/alerts", reports: "/reports", sources: "/sources", fore: "/forecasts", lab: "/lab" };
 // Pages that show the search box and filters.
 export const FILTERED = ["dash", "map", "lib"];
 
@@ -13,7 +14,8 @@ export function readUrl(loc) {
   const page = Object.keys(PATHS).find((k) => PATHS[k] === path) || "dash";
   const p = new URLSearchParams(loc.search);
   const city = page === "map" && p.get("city");
-  return { page, basin: p.get("basin"), ...(city ? { city } : {}), q: p.get("q") || "", country: p.get("country") || "All", status: p.get("status") || "All" };
+  const set = page === "compare" && p.get("basins");
+  return { page, basin: p.get("basin"), ...(city ? { city } : {}), ...(set ? { set } : {}), q: p.get("q") || "", country: p.get("country") || "All", status: p.get("status") || "All" };
 }
 
 export function toUrl(s) {
@@ -25,7 +27,8 @@ export function toUrl(s) {
   }
   if (s.basin) p.set("basin", s.basin);
   else if (s.page === "map" && s.city) p.set("city", s.city);
-  const qs = p.toString();
+  // Commas are safe in a query and keep the link readable.
+  const qs = [p.toString(), s.page === "compare" && s.set ? "basins=" + s.set.split(",").map(encodeURIComponent).join(",") : ""].filter(Boolean).join("&");
   return PATHS[s.page] + (qs ? "?" + qs : "");
 }
 

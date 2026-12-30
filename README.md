@@ -86,7 +86,6 @@ heroku open
 ## Roadmap
 
 - [ ] Move the well planner out of `/lab` once an engineer has reviewed it (see `docs/well-algorithm.md`)
-- [ ] Side-by-side basin comparison
 - [ ] Fiscal terms and simple economics by country
 - [ ] User accounts and saved projects
 

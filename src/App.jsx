@@ -5,6 +5,7 @@ import { estOf, cases, inCountry } from "./data/estimates";
 import Rounds, { RoundList } from "./components/Rounds";
 import { sortedRounds } from "./data/rounds";
 import CopyLink from "./components/CopyLink";
+import { readSet } from "./data/compare";
 import { readUrl, toUrl, briefPath, basinPath, FILTERED } from "./route";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { useIsMobile } from "./components/useIsMobile";
@@ -25,6 +26,7 @@ const Reports = lazy(()=>import("./components/Reports"));
 const Leads = lazy(()=>import("./components/Leads"));
 const Flares = lazy(()=>import("./components/Flares"));
 const Alerts = lazy(()=>import("./components/Alerts"));
+const Compare = lazy(()=>import("./components/Compare"));
 const Lab = lazy(()=>import("./components/Lab"));
 const Forecasts = lazy(()=>import("./components/Forecasts"));
 const MapPanel = lazy(()=>import("./components/MapGL"));
@@ -44,6 +46,7 @@ const NAV_ITEMS = [
   {id:"dash",label:"Dashboard",icon:<Ico sz={17} c="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></Ico>},
   {id:"map",label:"Basin Map",icon:<Ico sz={17} c="currentColor"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><path d="M8 2v16"/><path d="M16 6v16"/></Ico>},
   {id:"lib",label:"Data Library",icon:<Ico sz={17} c="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></Ico>},
+  {id:"compare",label:"Compare",icon:<Ico sz={17} c="currentColor"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></Ico>},
   {id:"rounds",label:"Licensing Rounds",icon:<Ico sz={17} c="currentColor"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M9 15l2 2 4-4"/></Ico>},
   {id:"news",label:"What Changed",icon:<Ico sz={17} c="currentColor"><path d="M3 12a9 9 0 109-9 9 9 0 00-7 3.5"/><path d="M3 3v4h4"/><path d="M12 7v5l3 2"/></Ico>},
   {id:"alerts",label:"Alerts",icon:<Ico sz={17} c="currentColor"><path d="M18 8a6 6 0 00-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 20a2 2 0 004 0"/></Ico>},
@@ -61,6 +64,7 @@ const PAGE_META = {
   dash:{title:"Dashboard",crumb:"Overview \u00B7 All Africa"},
   map:{title:"Basin Map",crumb:"Basins \u00B7 All Africa"},
   lib:{title:"Data Library",crumb:"Reference data \u00B7 All Africa"},
+  compare:{title:"Compare",crumb:"Two to four basins side by side"},
   rounds:{title:"Licensing Rounds",crumb:"Bid deadlines \u00B7 All Africa"},
   news:{title:"What Changed",crumb:"News, deadlines and data updates \u00B7 All Africa"},
   alerts:{title:"Alerts",crumb:"Deadlines and changes for the places you follow"},
@@ -141,7 +145,7 @@ const VIEW_MODES = [
   {id:"block3d",label:"3D Block",color:"#a78bfa",icon:"M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"},
 ];
 
-function Drawer({basin:b,onClose,sig,wl,onRounds}) {
+function Drawer({basin:b,onClose,sig,wl,onRounds,onCompare}) {
   const [viewMode,setViewMode]=useState("detail");
   const mobile=useIsMobile();
   const [vw,setVw]=useState(window.innerWidth);
@@ -201,8 +205,9 @@ function Drawer({basin:b,onClose,sig,wl,onRounds}) {
           <button className="g-close" aria-label="Close" onClick={onClose} style={S.xBtn}><Ico sz={15} c="#64748b"><path d="M18 6L6 18M6 6l12 12"/></Ico></button>
         </div>
         <div style={{display:"flex",gap:8,marginBottom:14}}>
-          <a href={briefPath(b.id)} target="_blank" rel="noopener" style={{...S.act,background:"#34d399",borderColor:"#34d399",color:"#06281d"}}>One-page brief (PDF)</a>
+          <a href={briefPath(b.id)} target="_blank" rel="noopener" style={{...S.act,background:"#34d399",borderColor:"#34d399",color:"#06281d"}}>Brief (PDF)</a>
           <CopyLink path={basinPath(b.id)} style={S.act}/>
+          <button onClick={()=>onCompare(b.id)} style={S.act}>Compare</button>
         </div>
         <div style={{display:"flex",gap:4,marginBottom:16,padding:3,background:"#091019",borderRadius:8,border:"1px solid #1a2338"}}>
           {VIEW_MODES.map(m=>{const on=viewMode===m.id;return(
@@ -276,19 +281,20 @@ export default function App() {
   const sel=useMemo(()=>BASINS.find(b=>b.id===selId)||null,[BASINS,selId]);
   const setSel=b=>setSelId(b?b.id:null);
   const [city,setCity]=useState(first.city||null);
+  const [set,setSet]=useState(()=>readSet(first.set,BASINS));
   const last=useRef(null);
   useEffect(()=>{
-    const url=toUrl({page,basin:sel&&sel.id,city,q,country:ctry,status:stat});
+    const url=toUrl({page,basin:sel&&sel.id,city,set:set.join(","),q,country:ctry,status:stat});
     const place=page+"|"+(sel?sel.id:"");
     // A new page or basin gets its own Back step. Typing in the search box does not.
     if(url!==window.location.pathname+window.location.search) window.history[last.current===null||last.current===place?"replaceState":"pushState"](null,"",url);
     last.current=place;
     document.title=sel?sel.name+" - GeoIndex":page==="dash"?"GeoIndex: Africa Basin Explorer":PAGE_META[page].title+" - GeoIndex";
-  },[page,sel,city,q,ctry,stat]);
+  },[page,sel,city,set,q,ctry,stat]);
   useEffect(()=>{
     const back=()=>{
       const u=readUrl(window.location);
-      setPage(u.page);setSelId(u.basin);setCity(u.city||null);
+      setPage(u.page);setSelId(u.basin);setCity(u.city||null);if(u.page==="compare")setSet(readSet(u.set,BASINS));
       if(FILTERED.includes(u.page)){setQ(u.q);setCtry(known(COUNTRIES,u.country));setStat(known(STATUSES,u.status));}
     };
     window.addEventListener("popstate",back);
@@ -339,7 +345,7 @@ export default function App() {
         </header>
         {/* Content */}
         {!FILTERED.includes(page)?(
-        <div className="g-body" style={S.body}><Suspense fallback={<Loading/>}>{page==="lab"?<Lab basins={BASINS}/>:page==="rounds"?<Rounds basins={BASINS} onBasin={setSel}/>:page==="news"?<Changes onBasin={id=>setSel(BASINS.find(b=>b.id===id))} onRounds={()=>go("rounds")}/>:page==="notes"?<FieldNotes/>:page==="ofs"?<OFSMetrics/>:page==="leads"?<Leads onBasin={id=>setSel(BASINS.find(b=>b.id===id))}/>:page==="flares"?<Flares/>:page==="alerts"?<Alerts basins={BASINS} watched={wl.names}/>:page==="reports"?<Reports basins={BASINS}/>:page==="fore"?<Forecasts basins={BASINS}/>:<DataSources/>}</Suspense></div>
+        <div className="g-body" style={S.body}><Suspense fallback={<Loading/>}>{page==="lab"?<Lab basins={BASINS}/>:page==="rounds"?<Rounds basins={BASINS} onBasin={setSel}/>:page==="news"?<Changes onBasin={id=>setSel(BASINS.find(b=>b.id===id))} onRounds={()=>go("rounds")}/>:page==="notes"?<FieldNotes/>:page==="ofs"?<OFSMetrics/>:page==="leads"?<Leads onBasin={id=>setSel(BASINS.find(b=>b.id===id))}/>:page==="flares"?<Flares/>:page==="alerts"?<Alerts basins={BASINS} watched={wl.names}/>:page==="compare"?<Compare basins={BASINS} ids={set} onIds={setSet} onBasin={setSel}/>:page==="reports"?<Reports basins={BASINS}/>:page==="fore"?<Forecasts basins={BASINS}/>:<DataSources/>}</Suspense></div>
         ):(
         <div className="g-body" style={S.body}>
           {page==="dash"&&<KPIs data={filtered}/>}
@@ -351,7 +357,7 @@ export default function App() {
         </ErrorBoundary>
       </main>
       <MobileNav items={NAV_ITEMS} active={page} onNav={go}/>
-      <Drawer basin={sel} onClose={()=>setSel(null)} sig={sig} wl={wl} onRounds={()=>go("rounds")}/>
+      <Drawer basin={sel} onClose={()=>setSel(null)} sig={sig} wl={wl} onRounds={()=>go("rounds")} onCompare={id=>{setSet(s=>s.includes(id)?s:s.concat(id).slice(-4));go("compare");}}/>
     </div>
   );
 }
