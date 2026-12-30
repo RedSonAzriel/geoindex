@@ -22,7 +22,7 @@ export function priceRate(price, pts) {
 // capex: dollars in each year before output. t: one entry of TERMS. Real money, no loans.
 export function split({ units, price, opex, capex, t, unitsPerDay = 365.25 }) {
   const n = capex.length, at = (v, i) => (Array.isArray(v) ? v[i] : v);
-  const out = { royalty: [], profit: [], tax: [], government: [], company: capex.map((c) => -c), ratio: [], spent: sum(capex) };
+  const out = { royalty: [], profit: [], tax: [], government: [], company: capex.map((c) => -c), ratio: [], share: [], spent: sum(capex) };
   let pool = sum(capex), soFar = 0, loss = 0, inflow = 0, outflow = sum(capex);
   units.forEach((u, i) => {
     const p = at(price, i), gross = u * p, cost = u * at(opex, i), daily = u / unitsPerDay, m = u / 1e6;
@@ -36,7 +36,13 @@ export function split({ units, price, opex, capex, t, unitsPerDay = 365.25 }) {
     let share;
     if (t.daily) share = tierShare(gross > 0 ? daily * rest / gross : 0, t.daily);
     else if (t.cumulative) share = cumulativeShare(soFar, m, t.cumulative);
-    else if (t.returns) { const r = irr(out.company); share = band(r === null ? 0 : r, t.returns); }
+    else if (t.returns) {
+      // The band the return so far falls in: money that is still ahead at a tier's rate has earned more than that rate. Same answer as
+      // working out the return itself, and far quicker when prices are run hundreds of times.
+      const ahead = sum(out.company) > 0; let k = 0;
+      while (ahead && k < t.returns.length - 1 && npv(out.company, t.returns[k][0]) >= 0) k++;
+      share = t.returns[k][1];
+    }
     else share = band(ratio, t.ratio);
     const profit = rest * share, mine = rest - profit;
     let tax;
@@ -47,7 +53,7 @@ export function split({ units, price, opex, capex, t, unitsPerDay = 365.25 }) {
       loss = Math.max(0, -base); tax = Math.max(0, base) * rateNow;
     }
     inflow += used + mine - cost - tax; soFar += m; if (outflow === 0) outflow = 1;
-    out.royalty.push(royalty); out.profit.push(profit); out.tax.push(tax); out.ratio.push(ratio);
+    out.royalty.push(royalty); out.profit.push(profit); out.tax.push(tax); out.ratio.push(ratio); out.share.push(share);
     out.government.push(royalty + profit + tax); out.company.push(gross - cost - royalty - profit - tax);
   });
   out.years = n;

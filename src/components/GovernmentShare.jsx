@@ -4,6 +4,7 @@ import { ST, Row } from "./WellPlanner";
 import { Cash, Table, bn, RED, GREEN } from "./PlanCharts";
 import { TERMS, MATCH_TEXT } from "../data/terms";
 import { assessTerms } from "../forecast/terms";
+import { priceRisk, PRICE } from "../forecast/prices";
 import { MMBTU_PER_TONNE } from "../forecast/projects";
 
 var GOV = "#fbbf24", CO = "#60a5fa", MATCH_CLR = { signed: GREEN, older: "#fbbf24", "stand-in": "#fb923c" };
@@ -12,6 +13,8 @@ export default function GovernmentShare(props) {
   var v = props.v, os = useState("albert");
   var rows = useMemo(function () { return props.rows.map(function (x) { return { p: x.p, t: TERMS[x.p.id], r: assessTerms(x.p, x.r.profile, v, TERMS[x.p.id], MMBTU_PER_TONNE) }; }).filter(function (x) { return x.r; }); }, [props.rows, v]);
   var o = rows.find(function (x) { return x.p.id === os[0]; }), r = o.r, first = o.p.start + v.delay - v.build, years = r.company.map(function (_, i) { return first + i; }), n = Math.min(years.length, 30);
+  var ms = useState(1), ahead = o.p.start ? Math.max(1, o.p.start + v.delay - 2026) : 1, base = PRICE[o.p.kind === "lng" ? "lng" : "oil"];
+  var risk = useMemo(function () { return priceRisk(o.p, props.rows.find(function (x) { return x.p.id === o.p.id; }).r.profile, v, o.t, MMBTU_PER_TONNE, { ahead: ahead, move: { shock: base.shock * ms[0], half: base.half } }); }, [o.p.id, props.rows, v, ms[0]]);
   var gov = new Array(v.build).fill(0).concat(r.government), pad = function (a) { return new Array(v.build).fill(0).concat(a); };
   var price = function (x, q) { return q === null ? "–" : x.p.kind === "oil" ? "$" + Math.round(q) : "$" + q.toFixed(1); };
   return (
@@ -35,6 +38,15 @@ export default function GovernmentShare(props) {
         <Row k="Government, whole life" c={GOV}>{bn(r.governmentTotal)}</Row>
         <Row k="Companies, whole life" c={r.companyTotal < 0 ? RED : CO}>{bn(r.companyTotal)}</Row>
         <Row k={"Value to companies at " + Math.round(v.rate * 100) + "%, from the start of building"} c={r.companyValue < 0 ? RED : GREEN}>{bn(r.companyValue)}</Row>
+        {risk && <div style={{ borderTop: "1px solid #1a2338", marginTop: 10, paddingTop: 10 }}>
+          <h4 style={{ fontSize: 13, fontWeight: 700, color: "#f1f5f9", marginBottom: 6 }}>If prices move, value to companies</h4>
+          <Row k="Low case (1 in 10 is worse)" c={risk.company.low < 0 ? RED : GREEN}>{bn(risk.company.low)}</Row>
+          <Row k="Middle case" c={risk.company.mid < 0 ? RED : GREEN}>{bn(risk.company.mid)}</Row>
+          <Row k="High case (1 in 10 is better)" c={risk.company.high < 0 ? RED : GREEN}>{bn(risk.company.high)}</Row>
+          <Row k={"Paths that miss " + Math.round(v.rate * 100) + "% a year"}>{Math.round(risk.loss * 100)}%</Row>
+          <label style={{ display: "block", fontSize: 12, color: "#94a3b8", marginTop: 8 }}>Typical yearly price surprise: <b style={{ color: "#e2e8f0" }}>{Math.round(base.shock * ms[0] * 100)}%</b><input type="range" min="0" max="2" step="0.25" value={ms[0]} onChange={function (e) { ms[1](+e.target.value); }} style={{ width: "100%", display: "block" }} /></label>
+          <p style={Object.assign({}, ST.dim, { marginTop: 6 })}>{risk.runs} price paths around the price you set. The starting size of the swings comes from real yearly prices since 1986 (World Bank, CC BY 4.0). Only the price moves here: cost, delay and output risk would widen the range.</p>
+        </div>}
         <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>{o.t.note} {o.t.stake}</p>
         <p style={Object.assign({}, ST.dim, { marginTop: 6 })}>{o.t.sources.map(function (q, i) { return <span key={q[1]}>{i ? " · " : "Sources: "}<a href={q[1]} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{q[0]}</a></span>; })}</p>
       </div>
