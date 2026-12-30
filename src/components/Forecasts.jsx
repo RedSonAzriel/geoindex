@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
-import { simulate, calibrationScale } from "../forecast/montecarlo";
+import { forecastBasin, matchRule } from "../forecast/match";
+import { estOf } from "../data/estimates";
 import { useIsMobile } from "../components/useIsMobile";
 import { defaultsFor, chanceFor, MODEL_NOTE } from "../forecast/assumptions";
 
@@ -117,7 +118,7 @@ export default function Forecasts(props) {
   var _a = useState(basins.length ? basins[0].id : null), id = _a[0], setId = _a[1];
   var _b = useState("oil"), fluid = _b[0], setFluid = _b[1];
   var _c = useState(null), over = _c[0], setOver = _c[1];
-  var _d = useState(false), calibrate = _d[0], setCalibrate = _d[1];
+  var _d = useState(null), calibrate = _d[0], setCalibrate = _d[1];
   var _e = useState(0.4), rho = _e[0], setRho = _e[1];
   var _f = useState(12345), seed = _f[0], setSeed = _f[1];
 
@@ -139,11 +140,7 @@ export default function Forecasts(props) {
   var run = useMemo(function () {
     if (!basin || !inputs) return null;
     var params = { fluid: fluid, basin_area_km2: basin.area_km2, inputs: inputs, chance: chance, trials: 10000, seed: seed, correlation: rho };
-    var scale = 1;
-    if (calibrate && lib && lib.p50) scale = calibrationScale(params, lib.p50);
-    var res = simulate(Object.assign({}, params, { scale: scale }));
-    res.scale = scale;
-    return res;
+    return forecastBasin(params, basin.est, lib, calibrate);
   }, [basin, inputs, fluid, chance, rho, seed, calibrate, lib]);
 
   if (!basin) return <div style={card}>No basins loaded.</div>;
@@ -159,12 +156,17 @@ export default function Forecasts(props) {
 
   function setInput(k, v) { var o = Object.assign({}, over || {}); o[k] = v; setOver(o); }
   function pick(v) {
-    setId(v); setOver(null); setCalibrate(false);
+    setId(v); setOver(null); setCalibrate(null);
     // Gas-only basins (no oil estimate, e.g. Karoo shale gas, Kalahari CBM) open on gas.
     var nb = basins.filter(function (x) { return x.id === v; })[0];
     if (nb && !nb.estimated_oil_mmbo.p50 && nb.estimated_gas_tcf.p50) setFluid("gas"); // gas-only basin
   }
   var u = run.unit;
+  var rule = matchRule(basin.est, lib), usgs = basin.est === "undiscovered", figure = usgs ? "USGS figure" : "published figure";
+  var times = run.ratio === null ? "" : run.ratio >= 1 ? "about " + (run.ratio >= 10 ? Math.round(run.ratio) : run.ratio.toFixed(1)) + " times the " + figure : "only " + (run.ratio * 100).toFixed(0) + "% of the " + figure;
+  var warning = run.far
+    ? (run.matched ? "Treat this one with extra care. Before matching, the inputs gave " + times + " for the middle case, so they do not describe this basin well." : "Do not rely on this result. It is " + times + " for the middle case. Tick the match box to bring it into line.")
+    : run.ratio === null ? "Nothing to check this against. " + (lib && lib.p50 ? (basin.est === "in_place" ? "The published figure is gas in place, and this forecast is recoverable gas." : "The range we hold for this basin has no published source.") : "No published range exists for this basin.") + " In basins that do have a USGS figure, these inputs often come out much too high." : null;
   var impliedPct = run.median_area_fraction * 100;
 
   return (
@@ -185,7 +187,7 @@ export default function Forecasts(props) {
 
           <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
             {["oil", "gas"].map(function (f) {
-              return <button key={f} onClick={function () { setFluid(f); setOver(null); }} style={{ flex: 1, padding: "6px 0", borderRadius: 6, border: "1px solid #1a2338", cursor: "pointer", fontSize: 12, background: fluid === f ? "#34d399" : "#080e1a", color: fluid === f ? "#04120c" : "#94a3b8" }}>{f === "oil" ? "Oil (MMbbl)" : "Gas (Tcf)"}</button>;
+              return <button key={f} onClick={function () { setFluid(f); setOver(null); setCalibrate(null); }} style={{ flex: 1, padding: "6px 0", borderRadius: 6, border: "1px solid #1a2338", cursor: "pointer", fontSize: 12, background: fluid === f ? "#34d399" : "#080e1a", color: fluid === f ? "#04120c" : "#94a3b8" }}>{f === "oil" ? "Oil (MMbbl)" : "Gas (Tcf)"}</button>;
             })}
           </div>
 
@@ -201,13 +203,14 @@ export default function Forecasts(props) {
           <span style={lbl}>Reservoir-quality correlation: {rho.toFixed(2)}</span>
           <input type="range" min="0" max="0.8" step="0.05" value={rho} onChange={function (e) { setRho(parseFloat(e.target.value)); }} style={{ width: "100%", marginBottom: 10 }} />
 
-          <label style={{ fontSize: 12, color: lib && lib.p50 ? "#cbd5e1" : "#94a3b8", display: "flex", gap: 8, alignItems: "center", marginBottom: 10 }}>
-            <input type="checkbox" checked={calibrate} disabled={!(lib && lib.p50)} onChange={function (e) { setCalibrate(e.target.checked); }} />
-            Calibrate to library P50
+          <label style={{ fontSize: 12, color: rule ? "#cbd5e1" : "#94a3b8", display: "flex", gap: 8, alignItems: "center", marginBottom: 10 }}>
+            <input type="checkbox" checked={run.matched} disabled={!rule} onChange={function (e) { setCalibrate(e.target.checked); }} />
+            Match the middle case to the {figure}
           </label>
+          {run.matched ? <div style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.5, marginBottom: 10 }}>While matched, changing the inputs changes the spread, not the middle case.</div> : null}
 
           <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={function () { setOver(null); setCalibrate(false); setRho(0.4); }} style={{ flex: 1, padding: "6px 0", borderRadius: 6, border: "1px solid #1a2338", background: "#080e1a", color: "#94a3b8", cursor: "pointer", fontSize: 12 }}>Reset inputs</button>
+            <button onClick={function () { setOver(null); setCalibrate(null); setRho(0.4); }} style={{ flex: 1, padding: "6px 0", borderRadius: 6, border: "1px solid #1a2338", background: "#080e1a", color: "#94a3b8", cursor: "pointer", fontSize: 12 }}>Reset inputs</button>
             <button onClick={function () { setSeed(Math.floor(Math.random() * 1e6)); }} style={{ flex: 1, padding: "6px 0", borderRadius: 6, border: "1px solid #1a2338", background: "#080e1a", color: "#94a3b8", cursor: "pointer", fontSize: 12 }}>New random seed</button>
           </div>
         </div>
@@ -219,12 +222,13 @@ export default function Forecasts(props) {
           </div>
         ) : (
         <div className="g-full" style={{ flex: 1, minWidth: 320 }}>
+          {warning ? <div role="note" style={{ background: run.far ? "#2a1015" : "#2a1f0a", border: "1px solid " + (run.far ? "#7f1d1d" : "#5b4510"), color: run.far ? "#fca5a5" : "#fbbf24", borderRadius: 8, padding: "10px 14px", fontSize: 12, lineHeight: 1.5, marginBottom: 14 }}>{warning}</div> : null}
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
             <Kpi label="P90 (low)" value={fmt(run.p90, u)} sub={u} color="#f87171" />
             <Kpi label="P50 (median)" value={fmt(run.p50, u)} sub={u} color="#fbbf24" />
             <Kpi label="P10 (high)" value={fmt(run.p10, u)} sub={u} color="#34d399" />
-            <Kpi label="Mean" value={fmt(run.mean, u)} sub={u + " unrisked"} />
-            <Kpi label="Chance of success" value={(run.cos * 100).toFixed(0) + "%"} sub={"risked mean " + fmt(run.risked_mean, u) + " " + u} />
+            <Kpi label="Mean" value={fmt(run.mean, u)} sub={run.riskDone ? u : u + " before risk"} />
+            {run.riskDone ? <Kpi label="Risk" value="Included" sub="no further cut applied" /> : <Kpi label="Chance of success" value={(run.cos * 100).toFixed(0) + "%"} sub={"risked mean " + fmt(run.risked_mean, u) + " " + u} />}
           </div>
 
           <div style={Object.assign({}, card, { marginBottom: 14 })}>
@@ -238,12 +242,12 @@ export default function Forecasts(props) {
               <Tornado items={run.sensitivity} />
             </div>
             <div style={Object.assign({}, card, { flex: 1, minWidth: 280 })}>
-              <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10 }}>Against the library estimate</div>
+              <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10 }}>{"Against the " + figure}</div>
               {lib && lib.p50 ? (
                 <table style={{ width: "100%", fontSize: 12, color: "#cbd5e1", borderCollapse: "collapse" }}>
                   <tbody>
                     <tr><td style={{ color: "#94a3b8" }}></td><td>P90</td><td>P50</td><td>P10</td></tr>
-                    <tr><td style={{ color: "#94a3b8" }}>Library</td><td>{fmt(lib.p90, u)}</td><td>{fmt(lib.p50, u)}</td><td>{fmt(lib.p10, u)}</td></tr>
+                    <tr><td style={{ color: "#94a3b8" }}>{estOf(basin).label}</td><td>{fmt(lib.p90, u)}</td><td>{fmt(lib.p50, u)}</td><td>{fmt(lib.p10, u)}</td></tr>
                     <tr><td style={{ color: "#94a3b8" }}>Model</td><td>{fmt(run.p90, u)}</td><td>{fmt(run.p50, u)}</td><td>{fmt(run.p10, u)}</td></tr>
                   </tbody>
                 </table>
@@ -251,10 +255,10 @@ export default function Forecasts(props) {
               <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 10, lineHeight: 1.5 }}>
                 Median prospective area implied by these inputs: {impliedPct.toFixed(3)}% of basin
                 ({Math.round(basin.area_km2 * run.median_area_fraction).toLocaleString()} km²).
-                {calibrate ? " Calibrated: area fraction scaled ×" + run.scale.toFixed(2) + " so the model P50 matches the library P50." : " Tick “Calibrate” to rescale this to match the library P50; the implied fraction then shows what the library estimate assumes."}
+                {run.matched ? " Matched: the area fraction is multiplied by " + (run.scale < 0.1 ? run.scale.toFixed(3) : run.scale.toFixed(2)) + " so the middle cases agree. The low and high cases are the model's own and are usually wider." : ""}
               </div>
               <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 8, lineHeight: 1.5 }}>
-                Chance of success = source {chance.source} × reservoir {chance.reservoir} × trap {chance.trap} × seal {chance.seal}, set by basin status ({basin.status}).
+                {run.riskDone ? "No chance of success is applied, because " + run.riskDone + "." : <>Chance of success = source {chance.source} × reservoir {chance.reservoir} × trap {chance.trap} × seal {chance.seal}, set by basin status ({basin.status}).</>}
               </div>
             </div>
           </div>
