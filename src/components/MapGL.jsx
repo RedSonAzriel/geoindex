@@ -254,7 +254,6 @@ export default function MapPanel(props) {
         "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 2.5, 1],
         "line-opacity": ["case", ["boolean", ["feature-state", "sel"], false], 1, [">", ["get", "basins"], 0], 0.75, 0.3]
       } });
-      var provTip = new maplibregl.Popup({ closeButton: false, closeOnClick: true, className: "geo-popup", offset: 6, maxWidth: "260px" });
       map.on("click", "prov-fill", function (e) {
         if (map.queryRenderedFeatures(e.point, { layers: ["basins-dot", "city-dot"] }).length) return;
         var f = e.features && e.features[0];
@@ -263,7 +262,7 @@ export default function MapPanel(props) {
         var lines = inside.slice(0, 8).map(function (b) { return [b.name, STATUS_CLR[b.status] || "#94a3b8"]; });
         if (!inside.length) lines.push(["No basin in the current view", "#94a3b8"]);
         lines.push(["USGS geologic province " + f.properties.code, "#94a3b8"]);
-        provTip.setLngLat(e.lngLat).setDOMContent(popupNode(f.properties.name, lines)).addTo(map);
+        new maplibregl.Popup({ closeButton: false, closeOnClick: true, className: "geo-popup", offset: 6, maxWidth: "260px" }).setLngLat(e.lngLat).setDOMContent(popupNode(f.properties.name, lines)).addTo(map);
       });
       map.addSource("cities", { type: "geojson", data: { type: "FeatureCollection", features: CITIES.map(function (c) { return { type: "Feature", geometry: { type: "Point", coordinates: [c.lng, c.lat] }, properties: { id: c.id, name: c.name, pop: c.pop || 0 } }; }) } });
       map.addLayer({ id: "city-dot", type: "circle", source: "cities", minzoom: 4.8, maxzoom: 10, paint: { "circle-radius": 4, "circle-color": "#f8fafc", "circle-stroke-color": "#0b1120", "circle-stroke-width": 1.5 } });
@@ -328,7 +327,6 @@ export default function MapPanel(props) {
         }
       });
       addEnergyLayers(map);
-      var energyTip = new maplibregl.Popup({ closeButton: false, closeOnClick: true, className: "geo-popup", offset: 8, maxWidth: "260px" });
       var E_CLICK = ["e-tank", "e-well", "e-pipe-over", "e-pipe-under", "e-name", "e-site"];
       map.on("click", function (e) {
         if (map.getZoom() < 9) return;
@@ -337,7 +335,8 @@ export default function MapPanel(props) {
         if (!hits.length) return;
         hits.sort(function (a, b) { return E_CLICK.indexOf(a.layer.id) - E_CLICK.indexOf(b.layer.id); });
         var d = describe(hits[0].sourceLayer, hits[0].properties);
-        energyTip.setLngLat(e.lngLat).setDOMContent(popupNode(d[0], d[1].concat("Mapped by OpenStreetMap volunteers").map(function (t) { return [t, "#94a3b8"]; }))).addTo(map);
+        // A new box each time: the old one closes itself on this same click.
+        new maplibregl.Popup({ closeButton: false, closeOnClick: true, className: "geo-popup", offset: 8, maxWidth: "260px" }).setLngLat(e.lngLat).setDOMContent(popupNode(d[0], d[1].concat("Mapped by OpenStreetMap volunteers").map(function (t) { return [t, "#94a3b8"]; }))).addTo(map);
       });
       setReady(true);
       spin();
