@@ -13,8 +13,8 @@ const M = (agent, q, absent, not) => ({ type: "missing", agent, q, absent, not: 
 const G = (agent, q, has, not) => ({ type: "general", agent, q, has: has.map((g) => [].concat(g)), not: not || [] });
 export const QUESTIONS = [
   // One fact, looked up
-  F("drilling", "How many wells are still to drill at Tilenga?", ["\\b186\\b"], "lead"),
-  F("drilling", "How many wells are left at Kingfisher, and how long does one take?", ["\\b10\\b", "20 (to|-|and) 30"], "lead"),
+  F("drilling", "How many wells are still to drill at Tilenga?", ["\\b114\\b"], "lead"),
+  F("drilling", "How many wells are left at Kingfisher, and how long does one take?", ["\\b9\\b", "20 (to|-|and) 30"], "lead"),
   F("drilling", "What rig is Tullow using off Ghana, and for how long?", ["faye kozack", "\\b250\\b"], "lead"),
   F("drilling", "How many wells does phase 2 of South Lokichar need?", ["\\b862\\b"], "lead"),
   F("drilling", "Who has the drilling rig contract for the first phase of South Lokichar?", ["great wall|gwdc"], "lead"),

@@ -20,6 +20,6 @@ test("filters and order work: under way first, undated last", () => {
   assert.deepEqual(r, r.slice().sort((a, b) => a - b));
   assert.ok(findLeads({ country: "Kenya" }).every((l) => l.country === "Kenya") && findLeads({ service: "survey" }).length >= 2);
   assert.equal(startText("2027-H2"), "Second half of 2027");
-  assert.equal(wellsLeft(LEADS.find((l) => l.id === "tilenga")), 186);
+  assert.equal(wellsLeft(LEADS.find((l) => l.id === "tilenga")), 114);
   assert.ok(LOKICHAR_PEAK.rigs >= 2 && LOKICHAR_PEAK.rigs <= 5);
 });
