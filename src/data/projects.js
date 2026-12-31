@@ -1,5 +1,5 @@
 // Africa's larger oil and LNG projects that are not yet at full output. Figures are the operators' or governments' own, as
-// reported by the linked sources; null means nothing was published, and the page says so. Checked 28 December 2026.
+// reported by the linked sources; null means nothing was published, and the page says so. Checked 28 December 2026; Greater PAJ and Baleine on 31 December.
 // output: plateau, barrels a day (oil) or million tonnes a year (lng). recoverable: million barrels. capex: $ billion.
 export const PROJECTS_CHECKED = "2026-12-28";
 export const PROJECTS = [
@@ -9,6 +9,9 @@ export const PROJECTS = [
   { id: "kaminho", name: "Kaminho (Cameia and Golfinho)", country: "Angola", basin: "kwanza", kind: "oil", stage: "Being built", start: 2028, output: 75000, recoverable: 400, capex: 6, transport: 0,
     note: "More than half built. Some reports now expect first oil in late 2027. The 400 million barrels is the minister's 2024 figure.",
     sources: [["Africa Oil+Gas Report: output and timing", "https://africaoilgasreport.com/2026/07/in-the-news/timeline-for-first-oil-from-kaminho-is-closer-than-originally-announced/"], ["Rio Times: barrels", "https://www.riotimesonline.com/angolas-ambitious-offshore-oil-plans-set-for-2028/"], ["Angola Oil & Gas: cost", "https://angolaoilandgas.com/news/kaminho-advances-final-dry-dock-before-sailing-angola-2027"]] },
+  { id: "greater_paj", name: "Greater PAJ", country: "Angola", basin: "lower_congo", kind: "oil", stage: "Approved", start: 2029, output: 95000, recoverable: 252, capex: 5.1, transport: 0,
+    note: "Approved on 22 June 2026. Five fields and 17 wells on one new production vessel, with first oil expected in the first half of 2029. 95,000 barrels a day is what the vessel can handle.",
+    sources: [["Azule Energy: cost, wells and output", "https://www.azule-energy.com/news-articles/anpg-azule-energy-fid-greater-paj-project"], ["Offshore Technology: barrels", "https://www.offshore-technology.com/newsletters/azule-sanction-greater-paj-angola"], ["Eni: vessel and gas", "https://www.eni.com/en-IT/media/press-release/2026/06/eni-announces-final-investment-decision-greater-paj-project-angola.html"]] },
   { id: "bonga_north", name: "Bonga North", country: "Nigeria", basin: "niger_delta", kind: "oil", stage: "Being built", start: 2029, output: 110000, recoverable: 300, capex: 5, transport: 0,
     note: "Tied back to the existing Bonga vessel. Shell says first oil by the end of the decade; 2029 is our reading. The 300 million includes some gas.",
     sources: [["Shell: output, barrels, timing", "https://www.shell.com/news-and-insights/newsroom/news-and-media-releases/2024/shell-invests-in-bonga-north-deep-water-project-nigeria.html"], ["BusinessDay: cost", "https://businessday.ng/news/article/shells-bonga-5bn-fid-sparks-hope-for-assets-sale/"]] },
@@ -18,9 +21,9 @@ export const PROJECTS = [
   { id: "bonga_sw", name: "Bonga South West", country: "Nigeria", basin: "niger_delta", kind: "oil", stage: "Not approved", start: null, output: 220000, recoverable: 820, capex: null, transport: 0,
     note: "Reported costs run from $8 billion to $20 billion, and the higher figure may include running costs, so none is used. No start date is published.",
     sources: [["Proshare: output and barrels", "https://proshare.co/articles/shell-exploring-us20bn-investment-to-develop-deepwater-oil-field"], ["Energy News Beat: $8 billion figure", "https://energynewsbeat.co/shell-and-totalenergies-boosting-oil-and-gas-output-in-nigeria-a-global-trend-with-financial-implications/"]] },
-  { id: "baleine", name: "Baleine, phase 3", country: "Côte d'Ivoire", basin: "gulf_guinea", kind: "oil", stage: "Being built", start: null, output: 90000, recoverable: null, capex: null, transport: 0,
-    note: "Approved in May 2026. Adds 90,000 barrels a day to today's 60,000. No cost, start date or barrel count was found, so it is listed but not modelled.",
-    sources: [["Eni", "https://www.eni.com/content/dam/enicom/documents/press-release/migrated/2026-en/05/PR-Eni-Baleine.pdf"]] },
+  { id: "baleine", name: "Baleine, phase 3", country: "Côte d'Ivoire", basin: "gulf_guinea", kind: "oil", stage: "Being built", start: null, output: 90000, recoverable: null, capex: 4, transport: 0,
+    note: "Approved in May 2026. Adds 90,000 barrels a day to today's 60,000. The cost is about $4 billion as reported. No start date or barrel count was found, so it is listed but not modelled.",
+    sources: [["Eni", "https://www.eni.com/content/dam/enicom/documents/press-release/migrated/2026-en/05/PR-Eni-Baleine.pdf"], ["Africa Sustainability Matters: cost", "https://africasustainabilitymatters.com/eni-awards-260-million-baleine-drilling-contract-as-cote-divoire-accelerates-offshore-energy-expansion/"]] },
   { id: "coral_north", name: "Coral North", country: "Mozambique", basin: "rovuma_off", kind: "lng", stage: "Being built", start: 2028, output: 3.6, recoverable: null, capex: 7.2, transport: 0,
     note: "Floating plant, a near copy of Coral South, which is already producing. Hull launched in January 2026.",
     sources: [["FurtherAfrica: cost and size", "https://furtherafrica.com/2025/10/03/mozambiques-coral-north-lng-project-approved-at-7-2-billion/"], ["Eni: hull launch", "https://www.eni.com/en-IT/media/press-release/2026/01/eni-announces-hull-launch-coral-north-flng.html"]] },
