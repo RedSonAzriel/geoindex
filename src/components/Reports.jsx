@@ -9,7 +9,7 @@ var h = { fontSize: 16, fontWeight: 700, color: "#f4f6f7", marginBottom: 6 }, p 
 // Chooses what goes in a report. The report itself is a white print page at /report.
 export default function Reports(props) {
   var lands = countriesOf(props.basins);
-  var cs = useState(lands.indexOf("Nigeria") >= 0 ? "Nigeria" : lands[0]), qs = useState(""), ids = useState([]);
+  var cs = useState(props.country || (lands.indexOf("Nigeria") >= 0 ? "Nigeria" : lands[0])), qs = useState(""), ids = useState([]);
   var on = ids[0], q = qs[0].toLowerCase();
   var shown = props.basins.filter(function (b) { return on.indexOf(b.id) >= 0 || !q || (b.name + " " + b.country).toLowerCase().indexOf(q) >= 0; });
   function flip(id) { ids[1](on.indexOf(id) >= 0 ? on.filter(function (x) { return x !== id; }) : on.concat(id)); }

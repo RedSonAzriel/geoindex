@@ -4,6 +4,8 @@
 
 @media (max-width: 820px), (max-height: 500px) and (pointer: coarse) {
   .g-rail { display: none !important; }
+  .g-tour { left: 8px !important; right: 8px; width: auto !important; bottom: calc(70px + env(safe-area-inset-bottom)) !important; padding: 8px 14px 12px !important; z-index: 2100 !important; }
+  .g-touring .g-body, .g-touring .g-drawer-inner { padding-bottom: 340px !important; }
   .g-root { -webkit-text-size-adjust: 100%; }
 
   /* 16px stops iOS Safari zooming the page when a field gets focus */

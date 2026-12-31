@@ -57,8 +57,8 @@ function Calculator() {
   );
 }
 
-export default function Flares() {
-  var ds = useState(null), es = useState(false), cs = useState("All"), ks = useState(true), ms = useState(0), os = useState("heat"), on = useState(null), all = useState(false);
+export default function Flares(props) {
+  var ds = useState(null), es = useState(false), cs = useState(props.country || "All"), ks = useState(true), ms = useState(0), os = useState("heat"), on = useState(null), all = useState(false);
   useEffect(function () { var dead = false; fetch("/flares.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (!dead) ds[1](j); }).catch(function () { if (!dead) es[1](true); }); return function () { dead = true; }; }, []);
   var hs = useState(null);
   useEffect(function () { var dead = false; fetch("/dams.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (!dead) hs[1](j.sites); }).catch(function () {}); return function () { dead = true; }; }, []);

@@ -17,7 +17,7 @@ var PLACE = { onshore: "On land", shallow: "Shallow water", deepwater: "Deep wat
 function Fact(props) { return <div style={{ minWidth: 0 }}><div style={S.lab}>{props.label}</div><div style={S.val}>{props.children}</div></div>; }
 
 export default function Leads(props) {
-  var cs = useState("All"), ss = useState("All"), gs = useState("All");
+  var cs = useState(props.country || "All"), ss = useState("All"), gs = useState("All");
   var rows = findLeads({ country: cs[0], service: ss[0], stage: gs[0] });
   var lands = [...new Set(LEADS.map(function (l) { return l.country; }))].sort();
   var left = rows.reduce(function (t, l) { return t + (wellsLeft(l) || 0); }, 0);

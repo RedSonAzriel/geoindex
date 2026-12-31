@@ -45,3 +45,9 @@
 .g-key > div { border-top-color: #24282c !important; }
 .g-over > * { pointer-events: auto; }
 .g-main.full .g-crumb { display: none !important; }
+
+/* The tour card sits over the page, clear of the menu and of an open basin. */
+.g-tour { position: fixed; left: 88px; bottom: 24px; width: min(420px, calc(100vw - 110px)); padding: 12px 18px 16px; z-index: 1850; border-color: #1f5c46; }
+.g-touring .g-key { display: none; }
+.g-touring .g-body { padding-bottom: 300px !important; }
+.g-touring .g-main.full .g-body { padding-bottom: 0 !important; }

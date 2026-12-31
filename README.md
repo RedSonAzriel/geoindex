@@ -18,6 +18,7 @@ Live at **[ulwazidata.com](https://ulwazidata.com)**
 - **Country pages:** `/countries` and `/country/<name>`, built from the data files, with a sitemap at `/sitemap.xml` for search engines.
 - **Field and licence figures:** cited figures for part of a basin where no basin-wide range exists. See `docs/published-figures.md`.
 - **Compare:** two to four basins side by side.
+- **Guided tour:** `/tour/nigeria/1` steps through one country in about five minutes. The words are worked out from the data in `src/data/tour.js`, so they follow it. The link can be sent to a customer.
 - **Service leads:** upcoming drilling and project work, and who already holds the contracts. Edit `src/data/leads.js`.
 - **Gas volume with depth, and value when prices move:** see `docs/gas-and-prices.md`.
 - **Specialists and venture screen:** see `docs/specialists.md`. Written answers come only from your own model on your own machine.
