@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { BASINS } from "../src/data/basins.js";
-import { PUBLISHED, KIND, publishedFor, line } from "../src/data/published.js";
+import { PUBLISHED, NOTHING_FOUND, KIND, publishedFor, line } from "../src/data/published.js";
 import { factsFor } from "../src/data/specialists.js";
 
 test("every figure names its kind, maker, date and source, and sits in a basin with no range", () => {
@@ -18,5 +18,10 @@ test("the figures do not leak into the basin's own range", () => {
 test("specialists can quote them, with the kind attached", () => {
   const f = factsFor("How much oil is in the Walvis Basin?", "reservoir", BASINS, {}, Date.parse("2026-12-30T12:00:00Z")).facts.find((x) => /PEL 94/.test(x.text));
   assert.ok(f, "missing"); assert.match(f.text, /Not yet found/); assert.match(f.url, /^https/);
-  assert.equal(publishedFor("lamu").length, 0); assert.match(line(PUBLISHED[0]), /Mopane: high case/);
+  assert.equal(publishedFor("lamu").length, 0); assert.match(line(publishedFor("orange_na")[0]), /Mopane: high case/);
+});
+test("every basin without a range either has a figure or is recorded as searched, never both", () => {
+  const have = new Set(PUBLISHED.map((x) => x.basin)), none = BASINS.filter((b) => b.est === "none").map((b) => b.id);
+  for (const id of none) assert.notEqual(have.has(id), NOTHING_FOUND.includes(id), id);
+  assert.equal(have.size + NOTHING_FOUND.length, none.length);
 });

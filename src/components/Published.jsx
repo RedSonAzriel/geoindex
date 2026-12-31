@@ -1,9 +1,10 @@
-import { publishedFor, KIND } from "../data/published";
+import { publishedFor, KIND, NOTHING_FOUND, PUBLISHED_CHECKED } from "../data/published";
 import { safeHref } from "./safeUrl";
+import { fmtDay } from "../data/rounds";
 // Figures for part of a basin. print: on the white brief.
 export default function Published(props) {
   var rows = publishedFor(props.id), dim = { fontSize: 12, color: props.print ? "#475569" : "#9aa3aa", lineHeight: 1.5 };
-  if (!rows.length) return null;
+  if (!rows.length) return NOTHING_FOUND.indexOf(props.id) < 0 ? null : <div style={Object.assign({ marginTop: 8 }, dim)}>We also looked for figures covering part of this basin, last on {fmtDay(PUBLISHED_CHECKED)}, and found none we could use.</div>;
   return <div style={{ marginTop: props.print ? 8 : 12 }}>
     <div style={{ fontSize: 13, fontWeight: 700, color: props.print ? "#0f172a" : "#e4e8ea" }}>Published for part of this basin</div>
     <div style={dim}>Single fields, prospects or licences. Do not add them together or read them as the whole basin.</div>

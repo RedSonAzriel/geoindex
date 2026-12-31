@@ -2,7 +2,7 @@
 
 `src/data/published.js`, shown on the basin page, the brief and the country page, and quoted by the specialists.
 
-42 of the 86 basins have no low, middle and high range that covers the whole basin. On 2026-12-30 we searched company filings, regulators and trade press and found a figure we can cite for part of 16 of them.
+42 of the 86 basins have no low, middle and high range that covers the whole basin. On 2026-12-30 we searched company filings, regulators and trade press and found a figure we can cite for part of 22 of them.
 
 ## Rules
 
@@ -18,6 +18,15 @@
 - **Somalia, "up to 10 billion barrels" from two wells:** press reports before any laboratory result.
 - **Mopane, 10 billion barrels:** in the ground, not recoverable.
 
-## Not searched one by one yet
+- **Red Sea, Eritrea:** the USGS table is shown, but not as the basin's own range. USGS replaced that study in 2010 for the sea as a whole, so it must not drive a forecast.
 
-Algeria north, Cuvette Centrale, Western Desert, Red Sea and Danakil (Eritrea), Gambela, Blue Nile, Main Ethiopian Rift, Accra-Keta, Owambo, Iullemmeden, Rwanda's rift, Mudugh, Nogal, Mandera-Lugh (Somalia), Mandawa, Selous, Bongor and Rovuma onshore. Kom Ombo, Anza, Mandera-Lugh (Kenya), Cyrenaica, Majunga, Tarfaya and Save-Limpopo were searched earlier; their notes say what was found.
+## Searched, nothing usable
+
+- **Western Desert, Egypt:** APA's yearly report to the US regulator holds an Egypt figure. It has not been read line by line yet, so nothing is shown. Worth doing next.
+- **Rovuma onshore, Mozambique:** a 2013 RPS study exists, but the page is for subscribers and the free part mixes in Tanzania.
+- **Nogal, Somalia:** one 2012 press report says "as much as 4 billion barrels" without saying whose figure it is.
+- **Rwanda's rift:** the regulator has mapped 13 places to drill and says no oil has been proven.
+- **Blue Nile, Ethiopia:** a minister tweeted "more than 2 billion barrels". No study was published and we could not confirm the date.
+- **Accra-Keta:** only a student thesis on one small area.
+- **Iullemmeden, Northern Algeria, Danakil, Gambela, Mandawa, Mudugh, Mandera-Lugh (Somalia):** no volume found.
+- **Kom Ombo, Anza, Mandera-Lugh (Kenya), Cyrenaica, Majunga, Tarfaya, Save-Limpopo:** searched earlier; their notes say what was found.
