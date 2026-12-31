@@ -2,7 +2,7 @@
 
 `src/data/published.js`, shown on the basin page, the brief and the country page, and quoted by the specialists.
 
-42 of the 86 basins have no low, middle and high range that covers the whole basin. On 2026-12-30 we searched company filings, regulators and trade press and found a figure we can cite for part of 22 of them.
+42 of the 86 basins have no low, middle and high range that covers the whole basin. On 2026-12-30 we searched company filings, regulators and trade press and found a figure we can cite for part of 23 of them.
 
 ## Rules
 
@@ -20,9 +20,10 @@
 
 - **Red Sea, Eritrea:** the USGS table is shown, but not as the basin's own range. USGS replaced that study in 2010 for the sea as a whole, so it must not drive a forecast.
 
+- **Western Desert, Egypt:** the two companies' figures must not be added. One is proved only and leaves out the state's share; the other is proved plus probable and does not. Other operators there publish nothing we found.
+
 ## Searched, nothing usable
 
-- **Western Desert, Egypt:** APA's yearly report to the US regulator holds an Egypt figure. It has not been read line by line yet, so nothing is shown. Worth doing next.
 - **Rovuma onshore, Mozambique:** a 2013 RPS study exists, but the page is for subscribers and the free part mixes in Tanzania.
 - **Nogal, Somalia:** one 2012 press report says "as much as 4 billion barrels" without saying whose figure it is.
 - **Rwanda's rift:** the regulator has mapped 13 places to drill and says no oil has been proven.
