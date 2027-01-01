@@ -113,7 +113,7 @@ function RoundCard(props) {
 }
 
 var TABS = [
-  { id: "open", label: "Open", has: ["open", "prequalified", "upcoming"] },
+  { id: "open", label: "Open", has: ["open", "prequalified", "upcoming", "direct"] },
   { id: "planned", label: "Planned", has: ["planned", "unclear"] },
   { id: "closed", label: "Closed", has: ["closed", "past"] },
   { id: "all", label: "All", has: Object.keys(STATUS) }

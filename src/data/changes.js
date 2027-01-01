@@ -23,6 +23,7 @@ export const EVENTS = [
 ];
 
 export const DATA = [
+  { date: "2027-01-01", kind: "data", title: "Licensing rounds and large projects rechecked", text: "All open deadlines were confirmed. Equatorial Guinea now shows 12 blocks open for direct talks, in place of an unconfirmed 24-block round. Bonga South West is lowered from 220,000 to 175,000 barrels a day. Coral North wells are added to the service leads." },
   { date: "2026-12-31", kind: "data", title: "Older service leads rechecked", text: "Tilenga is now at 306 of 420 wells and Kingfisher at 22 of 31. Drilling has begun in South Lokichar. Contracts missing from Bonga North, Kaminho and the Angola well intervention work are added, and Rovuma LNG now names ExxonMobil as the only operator." },
   { date: "2026-12-31", kind: "data", title: "17 more service leads, in 10 countries", text: "Algeria, Angola, Cameroon, C\u00f4te d'Ivoire, Egypt, Gabon, Libya, Nigeria, the Republic of the Congo and Tanzania gain upcoming work, with the contracts already awarded. The campaign off Equatorial Guinea now names Chevron as the operator." },
   { date: "2026-12-31", kind: "data", title: "A five-minute tour", text: "Pick a country on the Start Here page and step through what GeoIndex holds on it." },
