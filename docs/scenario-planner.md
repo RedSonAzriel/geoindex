@@ -75,14 +75,14 @@ Each year: royalty comes off first; costs are repaid up to the contract's limit 
 | Project | Terms | Profit shared by | How close |
 |---|---|---|---|
 | Lake Albert | Area 1 contract, 2012 | daily output | signed, but all output is run through one contract |
-| Kaminho | Block 20/11 contract, 2012 | companies' return so far | later changes unknown |
+| Kaminho | Block 20/11 contract, 2012 | companies' return so far | eased in 2020 and 2023; a second line shows Golfinho's 2020 terms on the whole project |
 | Bonga North | terms for the 2025 licensing round | output so far | stand-in; the real contract is secret |
 | Mozambique LNG | Area 1 contract, 2006 | income so far over spending so far | signed |
 | Coral North, Rovuma LNG | Area 4 contract, 2006 | income so far over spending so far | signed |
 
 **Check.** The Centre for Democracy and Development (August 2026) publishes totals for Coral South at $12: revenue $39.97 billion, royalty $0.80 billion, profit gas $1.88 billion, tax $1.35 billion. Our method on its inputs, with 2022 to 2025 output estimated and running costs rising 3% a year, gives $0.77, $1.84 and $1.48 billion, and the first step up in the state's share in the same year, 2034. The 3% is our reading of why the study's tax falls away; it does not state it. With flat running costs our total is 48% higher than the study's, so late tax depends heavily on costs.
 
-Uganda and Angola tax the companies' share of profit oil. Mozambique and Nigeria tax income less costs, with building costs deducted over four years and one year. Losses carry forward without a time limit (Mozambique allows six or seven years), which favours the companies. Nigeria's 4% development levy and other small levies are left out.
+Uganda and Angola tax the companies' share of profit oil. Uganda adds 15% of what is left after that tax in years when the world price, before the pipeline tariff, is $75 or more. Mozambique and Nigeria tax income less costs, with building costs deducted over four years and one year. Losses carry forward without a time limit (Mozambique allows six or seven years), which favours the companies. Nigeria's 4% development levy and other small levies are left out.
 
 # Basin stages
 

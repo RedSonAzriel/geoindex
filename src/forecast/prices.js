@@ -30,7 +30,7 @@ export function priceRisk(p, profile, v, t, perTonne, { runs = 600, seed = 2026,
   const m = move || PRICE[lng ? "lng" : "oil"], level = lng ? v.lngPrice : v.oilPrice, company = [], government = [];
   for (let i = 0; i < runs; i++) {
     const price = pricePath(level, Math.max(1, ahead), units.length, m, rng).map((x) => Math.max(0, x - (lng ? 0 : p.transport)));
-    const r = split({ units, price, opex: lng ? v.lngCost : v.oilCost, capex, t });
+    const r = split({ units, price, opex: lng ? v.lngCost : v.oilCost, capex, t, off: lng ? 0 : p.transport });
     company.push(npv(r.company, v.rate)); government.push(npv(new Array(v.build).fill(0).concat(r.government), v.rate));
   }
   const q = (a) => { const s = a.slice().sort((x, y) => x - y), at = (f) => s[Math.round(f * (s.length - 1))]; return { low: at(0.1), mid: at(0.5), high: at(0.9), mean: s.reduce((x, y) => x + y, 0) / s.length }; };

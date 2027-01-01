@@ -59,3 +59,8 @@ test("invented spending figures are gone from the page, the data and the databas
   for (const f of ["src/data/ofsMetrics.js", "src/components/OFSMetrics.jsx"]) assert.ok(!/OFS_SPENDING|usd_m/.test(read(f)), f);
   assert.match(read("db/setup.mjs"), /DELETE FROM ofs_spending WHERE is_placeholder/);
 });
+
+test("every published cost has a source named as its cost source", async () => {
+  const { PROJECTS } = await import("../src/data/projects.js");
+  for (const p of PROJECTS) if (p.capex) assert.ok(p.sources.some((s) => /cost/i.test(s[0])), p.id);
+});

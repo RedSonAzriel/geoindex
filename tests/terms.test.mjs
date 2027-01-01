@@ -47,3 +47,12 @@ test("stepped and sliding rates", () => {
   const pts = TERMS.bonga_north.priceRoyalty; assert.equal(priceRate(40, pts), 0); near(priceRate(81.18, pts), 0.025, 0.01); assert.equal(priceRate(500, pts), 0.1);
   assert.ok(Math.abs(npv([0], 0.1)) < 1e-9);
 });
+test("Uganda's windfall tax starts at a world price of $75, before the pipeline tariff", () => {
+  const p = PROJECTS.find((x) => x.id === "albert"), prof = assess(p, v).profile, run = (oilPrice, t = TERMS.albert) => assessTerms(p, prof, { ...v, oilPrice }, t, MMBTU_PER_TONNE), { windfall, ...plain } = TERMS.albert;
+  assert.deepEqual(run(74).tax, run(74, plain).tax);
+  const a = run(75), b = run(75, plain); a.tax.forEach((x, i) => near(x - b.tax[i], (b.tax[i] / 0.3) * 0.7 * 0.15, 0.01)); assert.ok(a.take > b.take);
+});
+test("easier Angolan terms leave the companies more and still share out all the money", () => {
+  const p = PROJECTS.find((x) => x.id === "kaminho"), prof = assess(p, v).profile, a = assessTerms(p, prof, v, TERMS.kaminho, MMBTU_PER_TONNE), e = assessTerms(p, prof, v, { ...TERMS.kaminho, ...TERMS.kaminho.easier }, MMBTU_PER_TONNE);
+  assert.ok(e.take < a.take && e.breakEven < a.breakEven); near(e.governmentTotal + e.companyTotal, a.governmentTotal + a.companyTotal, 0.001);
+});

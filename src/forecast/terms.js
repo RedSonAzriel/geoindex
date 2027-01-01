@@ -20,10 +20,11 @@ export function priceRate(price, pts) {
 
 // units: sold per year from the first year of output (barrels, or million Btu for gas). price and opex per unit; either may be a list by year.
 // capex: dollars in each year before output. t: one entry of TERMS. Real money, no loans.
-export function split({ units, price, opex, capex, t, unitsPerDay = 365.25 }) {
+// off: dollars between the world price and the price in the country (a pipeline tariff). A windfall tax looks at the world price.
+export function split({ units, price, opex, capex, t, unitsPerDay = 365.25, off = 0 }) {
   const n = capex.length, at = (v, i) => (Array.isArray(v) ? v[i] : v);
   const out = { royalty: [], profit: [], tax: [], government: [], company: capex.map((c) => -c), ratio: [], share: [], spent: sum(capex) };
-  let pool = sum(capex), soFar = 0, loss = 0, inflow = 0, outflow = sum(capex);
+  let pool = sum(capex) * (t.uplift || 1), soFar = 0, loss = 0, inflow = 0, outflow = sum(capex);
   units.forEach((u, i) => {
     const p = at(price, i), gross = u * p, cost = u * at(opex, i), daily = u / unitsPerDay, m = u / 1e6;
     let rate = t.royalty ? tierShare(daily, t.royalty) : 0;
@@ -31,7 +32,7 @@ export function split({ units, price, opex, capex, t, unitsPerDay = 365.25 }) {
     if (t.priceRoyalty) rate += priceRate(p, t.priceRoyalty);
     const royalty = gross * rate, after = gross - royalty;
     pool += cost;
-    const room = Math.min(after, (t.limitAfterRoyalty ? after : gross) * t.costLimit), used = Math.min(pool, Math.max(0, room)); pool -= used;
+    const room = Math.min(after, (t.limitAfterRoyalty ? after : gross) * (t.costLimitFirst && i < t.costLimitYears ? t.costLimitFirst : t.costLimit)), used = Math.min(pool, Math.max(0, room)); pool -= used;
     const rest = Math.max(0, after - used), ratio = outflow > 0 ? inflow / outflow : 0;
     let share;
     if (t.daily) share = tierShare(gross > 0 ? daily * rest / gross : 0, t.daily);
@@ -52,6 +53,8 @@ export function split({ units, price, opex, capex, t, unitsPerDay = 365.25 }) {
       const wear = i < t.tax.years ? sum(capex) / t.tax.years : 0, base = used + mine - cost - wear - loss;
       loss = Math.max(0, -base); tax = Math.max(0, base) * rateNow;
     }
+    // Extra tax on what is left after income tax, in years when the world price reaches the trigger.
+    if (t.windfall && p + off >= t.windfall.price) tax += Math.max(0, mine - tax) * t.windfall.rate;
     inflow += used + mine - cost - tax; soFar += m; if (outflow === 0) outflow = 1;
     out.royalty.push(royalty); out.profit.push(profit); out.tax.push(tax); out.ratio.push(ratio); out.share.push(share);
     out.government.push(royalty + profit + tax); out.company.push(gross - cost - royalty - profit - tax);
@@ -66,7 +69,7 @@ export function assessTerms(p, profile, v, t, perTonne) {
   const lng = p.kind === "lng", units = lng ? profile.map((q) => q * perTonne) : profile;
   const capex = new Array(v.build).fill(p.capex * 1e9 / v.build);
   // Oil is shared at its value in the country, so a pipeline tariff comes off the price first.
-  const run = (price) => split({ units, price: Math.max(0, price - (lng ? 0 : p.transport)), opex: lng ? v.lngCost : v.oilCost, capex, t });
+  const run = (price) => split({ units, price: Math.max(0, price - (lng ? 0 : p.transport)), opex: lng ? v.lngCost : v.oilCost, capex, t, off: lng ? 0 : p.transport });
   const r = run(lng ? v.lngPrice : v.oilPrice), gov = sum(r.government), co = sum(r.company);
   return { ...r, governmentTotal: gov, companyTotal: co, take: gov + co > 0 ? gov / (gov + co) : null, companyValue: npv(r.company, v.rate), companyReturn: irr(r.company), breakEven: breakEven((x) => npv(run(x).company, v.rate), 0, 400) };
 }

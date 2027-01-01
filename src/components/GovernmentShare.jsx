@@ -17,6 +17,7 @@ export default function GovernmentShare(props) {
   var ms = useState(1), ahead = o.p.start ? Math.max(1, o.p.start + v.delay - 2026) : 1, base = PRICE[o.p.kind === "lng" ? "lng" : "oil"];
   var risk = useMemo(function () { return priceRisk(o.p, props.rows.find(function (x) { return x.p.id === o.p.id; }).r.profile, v, o.t, MMBTU_PER_TONNE, { ahead: ahead, move: { shock: base.shock * ms[0], half: base.half } }); }, [o.p.id, props.rows, v, ms[0]]);
   var gov = new Array(v.build).fill(0).concat(r.government), pad = function (a) { return new Array(v.build).fill(0).concat(a); };
+  var easy = useMemo(function () { var e = o.t.easier; return e ? assessTerms(o.p, props.rows.find(function (x) { return x.p.id === o.p.id; }).r.profile, v, Object.assign({}, o.t, e), MMBTU_PER_TONNE) : null; }, [o.p.id, props.rows, v]);
   var price = function (x, q) { return q === null ? "–" : x.p.kind === "oil" ? "$" + Math.round(q) : "$" + q.toFixed(1); };
   return (
     <section style={Object.assign({}, ST.card, { gridColumn: "1 / -1" })}>
@@ -39,6 +40,7 @@ export default function GovernmentShare(props) {
         <Row k="Government, whole life" c={GOV}>{bn(r.governmentTotal)}</Row>
         <Row k="Companies, whole life" c={r.companyTotal < 0 ? RED : CO}>{bn(r.companyTotal)}</Row>
         <Row k={"Value to companies at " + Math.round(v.rate * 100) + "%, from the start of building"} c={r.companyValue < 0 ? RED : GREEN}>{bn(r.companyValue)}</Row>
+        {easy && easy.take !== null && <Row k={o.t.easier.label}>{Math.round(easy.take * 100)}% to government, companies need {price(o, easy.breakEven)}</Row>}
         {risk && <div style={{ borderTop: "1px solid #24282c", marginTop: 10, paddingTop: 10 }}>
           <h4 style={{ fontSize: 13, fontWeight: 700, color: "#f4f6f7", marginBottom: 6 }}>If prices move, value to companies</h4>
           <Row k="Low case (1 in 10 is worse)" c={risk.company.low < 0 ? RED : GREEN}>{bn(risk.company.low)}</Row>
@@ -51,7 +53,7 @@ export default function GovernmentShare(props) {
         <p style={Object.assign({}, ST.dim, { marginTop: 8 })}>{o.t.note} {o.t.stake}</p>
         <p style={Object.assign({}, ST.dim, { marginTop: 6 })}>{o.t.sources.map(function (q, i) { return <span key={q[1]}>{i ? " · " : "Sources: "}<a href={q[1]} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{q[0]}</a></span>; })}</p>
       </div>
-      <p style={Object.assign({}, ST.dim, { marginTop: 10 })}><Fresh of="terms" /> The method was checked against a Mozambican study of Coral South, the plant Coral North copies. With that study's inputs and running costs rising 3% a year, this method gives the government $4.10 billion; the study says $4.03 billion. The other contracts have no public worked example to check against. Bonuses, loans, training fees and state company stakes are left out. Venus, Bonga South West and Baleine are missing because no cost is published, and Tanzania LNG because its contract is not signed.</p>
+      <p style={Object.assign({}, ST.dim, { marginTop: 10 })}><Fresh of="terms" /> The method was checked against a Mozambican study of Coral South, the plant Coral North copies. With that study's inputs and running costs rising 3% a year, this method gives the government $4.10 billion; the study says $4.03 billion. The other contracts have no public worked example to check against. Bonuses, loans, training fees and state company stakes are left out. Venus and Bonga South West are missing because no usable cost is published, Baleine because no barrel count or start date is, and Tanzania LNG because its contract is not signed.</p>
     </section>
   );
 }
