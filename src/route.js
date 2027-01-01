@@ -10,6 +10,9 @@
 //   /brief/niger_delta         one-page brief (rendered by Brief.jsx, not App)
 //   /report?country=Kenya      printable report (Report.jsx, not App); also /report?basins=lamu,anza
 export const PATHS = { dash: "/", start: "/start", map: "/map", lib: "/library", compare: "/compare", countries: "/countries", rounds: "/rounds", news: "/changes", links: "/connections", site: "/site", notes: "/notes", ofs: "/ofs", leads: "/leads", flares: "/flares", alerts: "/alerts", private: "/private", reports: "/reports", sources: "/sources", fore: "/forecasts", tools: "/tools", ask: "/ask", lab: "/lab" };
+// A word the visitor arrived with, such as /site/project-venus?lesson=pump or /leads?view=rigs. Kept from the first load, because App tidies the address.
+const FIRST = typeof window === "undefined" ? null : { path: window.location.pathname, search: window.location.search };
+export const asked = (key, path) => (FIRST && FIRST.path.startsWith(path) ? new URLSearchParams(FIRST.search).get(key) : null);
 // Pages that show the search box and filters.
 export const FILTERED = ["dash", "map", "lib"];
 

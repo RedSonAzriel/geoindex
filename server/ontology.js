@@ -44,6 +44,29 @@ router.get('/ontology/path', wrap(function (m, req, res) {
   var p = m.O.path(m.g, a, b);
   res.json({ steps: p && p.map(function (s) { return Object.assign({ object: small(s.node) }, s.via ? Object.assign({ by: m.O.RELS[s.via.rel][s.way === 'out' ? 2 : 3] }, link(s.via)) : {}); }) });
 }));
+// What GeoIndex held, and when.
+//   GET /api/history?id=project:venus     changes to one record, newest first
+//   GET /api/history/projects?day=2026-12-30   the records of one set as they stood at the end of that day
+var past = null;
+function history() { if (!past) past = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'history.json'), 'utf8')); return past; }
+router.get('/history', function (req, res) {
+  import('../src/model/history.js').then(function (H) {
+    var h = history(), m = /^([a-z]+):(.+)$/.exec(text(req.query.id)), set = m && Object.keys(H.TYPE_OF).find(function (k) { return H.TYPE_OF[k] === m[1]; });
+    return import('../src/model/ontology.js').then(function (O) {
+      var rows = !m ? h.changes.slice(-100) : !set ? [] : h.changes.filter(function (c) { return c.set === set && (c.id === m[2] || O.slugOf(c.id) === m[2]); });
+      res.set('Cache-Control', 'public, max-age=300').json({ since: set ? h.first[set] : h.first, changes: rows.reverse().map(function (c) { return { day: c.d, record: c.name, field: c.f, text: H.inWords(c), before: c.a === undefined ? null : c.a, after: c.b === undefined ? null : c.b }; }) });
+    });
+  }).catch(function (e) { console.error('[history] ' + e.message); res.status(500).json({ error: 'Something went wrong' }); });
+});
+router.get('/history/:set', function (req, res) {
+  var day = text(req.query.day);
+  import('../src/model/history.js').then(function (H) {
+    var s = Object.prototype.hasOwnProperty.call(H.SETS, req.params.set) ? H.SETS[req.params.set] : null, h = history();
+    if (!s) return res.status(404).json({ error: 'No set with that name' });
+    if (!/^\d{4}-\d\d-\d\d$/.test(day) || day < h.first[req.params.set]) return res.status(400).json({ error: 'Give a day as YYYY-MM-DD, from ' + h.first[req.params.set] });
+    return import('../src/data/' + s[0]).then(function (d) { res.set('Cache-Control', 'public, max-age=300').json({ set: req.params.set, day: day, records: H.asOf(req.params.set, d[s[1]], h.changes, day) }); });
+  }).catch(function (e) { console.error('[history] ' + e.message); if (!res.headersSent) res.status(500).json({ error: 'Something went wrong' }); });
+});
 router.get('/ontology/all', wrap(function (m, req, res) { res.json(m.O.toJson(m.g, m.at)); }));
 
 module.exports = { router: router, load: load };

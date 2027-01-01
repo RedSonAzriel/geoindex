@@ -53,12 +53,19 @@ function Group(props) {
     </section>
   );
 }
+// How this record has changed since GeoIndex began keeping dates. Nothing is shown for kinds that are not tracked.
+function Past(props) {
+  var s = useState(null), id = props.id;
+  useEffect(function () { s[1](null); if (!/^(basin|project|work|round|licence|rig):/.test(id)) return undefined; var gone = false; fetch("/api/history?id=" + encodeURIComponent(id)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (!gone) s[1](j); }).catch(function () {}); return function () { gone = true; }; }, [id]);
+  if (!s[0]) return null;
+  return <div style={{ marginTop: 16 }}><h3 style={Object.assign({}, ST.h, { fontSize: 13 })}>How this record has changed</h3>{s[0].changes.length ? s[0].changes.slice(0, 12).map(function (c, i) { return <p key={i} style={{ fontSize: 13, color: "#c8ced2", lineHeight: 1.5, marginBottom: 3 }}><span className="g-num" style={{ color: "#9aa3aa" }}>{c.day} </span>{c.text}</p>; }) : <p style={{ fontSize: 13, color: "#9aa3aa" }}>No change since {s[0].since}, when dates began to be kept.</p>}</div>;
+}
 function Explore(props) {
   var g = props.g, id = g.nodes.has(props.item) ? props.item : null, n = id && g.nodes.get(id), groups = id ? O.around(g, id) : [], to = useState(null), chain = id && to[0] ? O.path(g, id, to[0]) : null, c = O.counts(g);
   useEffect(function () { to[1](null); }, [id]);
   if (!id) return (
     <div style={{ display: "grid", gap: 16 }}>
-      <section style={ST.card}><h2 style={ST.h}>Find anything and see what it is joined to</h2><p style={Object.assign({}, ST.p, { marginBottom: 12 })}>Every basin, company, licence, field, project and well in GeoIndex, and the links between them.</p><Pick g={g} label="Company, basin, project, country or well" onPick={props.onPick} />
+      <section style={ST.card}><h2 style={ST.h}>Find anything and see what it is joined to</h2><p style={Object.assign({}, ST.p, { marginBottom: 12 })}>Every basin, company, licence, field, project, rig and well in GeoIndex, and the links between them.</p><Pick g={g} label="Company, basin, project, country or well" onPick={props.onPick} />
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>{FIRST.filter(function (f) { return g.nodes.has(f); }).map(function (f) { return <button key={f} type="button" onClick={function () { props.onPick(f); }} style={Object.assign({}, BTN, { minHeight: 38 })}>{g.nodes.get(f).name}</button>; })}</div></section>
       <section style={ST.card}><h2 style={ST.h}>Companies with the most links</h2>{[...g.nodes.values()].filter(function (x) { return x.type === "company"; }).sort(function (a, b) { return O.degree(g, b.id) - O.degree(g, a.id); }).slice(0, 12).map(function (x) { return <button key={x.id} type="button" onClick={function () { props.onPick(x.id); }} style={{ display: "flex", justifyContent: "space-between", width: "100%", minHeight: 36, alignItems: "center", background: "none", border: 0, borderBottom: "1px solid #1c2023", color: "#e4e8ea", fontFamily: "inherit", fontSize: 13, cursor: "pointer" }}><span>{x.name}</span><span className="g-num" style={{ color: "#9aa3aa" }}>{O.degree(g, x.id)}</span></button>; })}</section>
       <section style={ST.card}><h2 style={ST.h}>What the model holds</h2><div style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px" }}>{Object.keys(c).map(function (t) { return <span key={t} style={{ fontSize: 13, color: "#c8ced2" }}>{dot(t)}{O.TYPES[t].many} <b className="g-num">{c[t]}</b></span>; })}</div>
@@ -78,6 +85,7 @@ function Explore(props) {
         <h3 style={Object.assign({}, ST.h, { fontSize: 14, marginTop: 10 })}>How is it connected to something else?</h3>
         <Pick g={g} label="Find a second company, basin or project" onPick={to[1]} />
         {to[0] && <div aria-live="polite" style={{ marginTop: 10, fontSize: 13, lineHeight: 1.6, color: "#e4e8ea" }}>{chain ? chain.map(function (s, i) { return <div key={s.node.id} style={{ paddingLeft: i ? 14 : 0, borderLeft: i ? "2px solid #2d3237" : 0 }}>{s.via && <span style={{ color: "#9aa3aa" }}>{O.RELS[s.via.rel][s.way === "out" ? 2 : 3]}: </span>}<button type="button" onClick={function () { props.onPick(s.node.id); }} style={{ background: "none", border: 0, color: "#60a5fa", fontFamily: "inherit", fontSize: 13, padding: "4px 0", cursor: "pointer", textAlign: "left" }}>{s.node.name}</button></div>; }) : "No chain of links joins them, other than being in the same country or the same type of basin."}</div>}
+      <Past id={id} />
       </section>
       <section style={ST.card}><h2 style={ST.h}>Joined to</h2>{groups.map(function (x) { return <Group key={id + x.rel + x.way} x={x} onPick={props.onPick} />; })}</section>
     </div>

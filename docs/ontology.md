@@ -15,7 +15,7 @@ An ontology is a list of the kinds of things in a subject and the named links be
 
 ## Owners and fields
 
-`src/data/licences.js` holds 14 licences and ventures, who owns what share, and the fields under them. This is a start: it covers the announced projects and Mopane. Add a licence only with a source for its shares. A test checks that each adds up to 100%.
+`src/data/licences.js` holds 65 licences and ventures, who owns what share, and the fields under them. Where a source gives only part of the split, `gap` holds the rest and who shares it. Nigeria is far from complete: the register lists some 130 more leases. Add a licence only with a source for its shares. A test checks that each adds up to 100%.
 
 ## On the server
 
@@ -31,7 +31,11 @@ An ontology is a list of the kinds of things in a subject and the named links be
 
 - **Ask** reads it for who owns what, who is active in a basin, who works next door, and how two companies are joined.
 - **Alerts** can follow a company. News about a project it owns, runs or supplies then reaches the follower, with the reason.
-- Still to do: rigs and vessels, regulators, more licences, and a dated history, which needs the database.
+- `src/data/rigs.js` holds offshore rigs on hire, mostly from their owners' fleet reports. Each has the date of its report.
+- `src/data/regulators.js` holds who grants rights in each country. Names with no source are marked "ours", not "reported".
+- `src/data/history.json` holds every dated change to basins, projects, leads, rounds, licences and rigs, rebuilt from the git log by `node tools/history/record.mjs`. Run that after changing a data file, or a test fails. `asOf()` in `src/model/history.js` gives the records as they stood on any day since. It starts on 28 December 2026 (later for some sets), so it cannot test old forecasts yet.
+- `GET /api/history?id=project:bonga_sw` lists changes to one record. `GET /api/history/projects?day=2026-12-30` gives a set as it stood that day.
+- Still to do: vessels other than rigs, land rigs, and the rest of the licences.
 
 To add a link type: add it to `RELS`, create it in `build()`, and add an input to `INPUTS` in `learn.js` if forecasts should see it.
 

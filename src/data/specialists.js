@@ -12,6 +12,8 @@ import { publishedFor, line, KIND } from "./published.js";
 import { screen } from "./ventures.js";
 import { RELS, activeIn, basinsOf, beside, build, path, reach } from "../model/ontology.js";
 import { LICENCES } from "./licences.js";
+import { RIGS, span } from "./rigs.js";
+import { REGULATORS } from "./regulators.js";
 
 // topics: which kinds of fact this specialist reads, most useful first. tools: pages of this site to point to.
 export const AGENTS = [
@@ -38,9 +40,12 @@ const firms = () => [...graph().nodes.values()].filter((n) => n.type === "compan
 // What the links say about the companies and projects in a question: who holds what, who works nearby, and how two things are joined.
 function linkFacts(s, basin, project, basins, add) {
   const g = graph(), nm = (id) => g.nodes.get(id).name, ids = s.companies.map((c) => c.id), mine = new Set(ids.flatMap((c) => reach(g, c).held.map((l) => l.to.slice(8))));
-  const own = LICENCES.filter((l) => l.projects.some((p) => project.has(p)) || mine.has(l.id) || (!project.size && !ids.length && basin.has(l.basin)) || (!project.size && !ids.length && !basin.size && s.countries.includes(l.country)));
-  own.slice(0, 8).forEach((l) => add("holder", l.name + ", " + l.country + (l.fields.length ? " (" + l.fields.map((f) => f[0]).join(", ") + ")" : "") + ", run by " + l.operator + ". Shares" + (l.asOf ? " as of " + l.asOf : ", source undated") + ": " + l.shares.map((x) => x[0] + " " + x[1] + "%").join(", ") + "." + (l.note ? " " + l.note : ""), l.source[0], l.source[1]));
+  const own = s.licences.length ? s.licences : LICENCES.filter((l) => l.projects.some((p) => project.has(p)) || mine.has(l.id) || (!project.size && !ids.length && basin.has(l.basin)) || (!project.size && !ids.length && !basin.size && s.countries.includes(l.country)));
+  own.slice(0, 8).forEach((l) => add("holder", l.name + ", " + l.country + (l.fields.length ? " (" + l.fields.map((f) => f[0]).join(", ") + ")" : "") + ", run by " + l.operator + ". Shares" + (l.asOf ? " as of " + l.asOf : ", source undated") + ": " + l.shares.map((x) => x[0] + " " + x[1] + "%").join(", ") + "." + (l.gap ? " The other " + l.gap[0] + "%: " + l.gap[1] + "." : "") + (l.note ? " " + l.note : ""), l.source[0], l.source[1]));
   const list = (a, n = 12) => a.slice(0, n).map(nm).join(", ") + (a.length > n ? " and " + (a.length - n) + " more" : ""), WORKED = "GeoIndex links, worked out from its own records";
+  const lands = new Set(s.countries), names = new Set(s.companies.map((c) => c.name));
+  if (s.rigs || ids.length || s.hired.length) RIGS.filter((r) => s.hired.length ? s.hired.includes(r) : (names.size ? names.has(r.owner) || names.has(r.customer) : lands.has(r.country))).slice(0, 8).forEach((r) => add("rig", r.name + ", " + r.kind.toLowerCase() + " run by " + r.owner + ", in " + r.country + ", " + (r.customer ? "working for " + r.customer : "customer not named") + ", " + span(r) + ". As of " + r.asOf + "." + (r.note ? " " + r.note : ""), r.source[0], r.source[1]));
+  if (s.regs) REGULATORS.filter((r) => lands.has(r.country)).forEach((r) => add("regulator", "Regulator in " + r.country + ": " + r.name + (r.does ? ", " + r.does : "") + "." + (r.source ? "" : " Entered by hand, no source held, so check it."), r.source ? r.source[0] : "GeoIndex, entered by hand", r.source ? r.source[1] : null));
   if (ids.length >= 2) { const p = path(g, ids[0], ids[1]); if (p) add("linked", "How " + nm(ids[0]) + " and " + nm(ids[1]) + " are joined: " + p.map((x) => (x.via ? RELS[x.via.rel][x.way === "out" ? 2 : 3].toLowerCase() + " " : "") + x.node.name).join(", then ") + ".", WORKED, null); }
   ids.slice(0, 3).forEach((c) => {
     const at = basinsOf(g, c), r = reach(g, c); if (!at.length) return;
@@ -56,14 +61,14 @@ export function subjects(question, basins) {
   // "Niger" also sits inside "Niger Delta".
   const countries = lands.filter((c) => c !== "Niger" || /\bniger\b(?! delta)/.test(q)), key = (name) => plain(name.replace(/\(.*?\)|basins?|,.*$/gi, " ")).split(" ").filter((w) => w.length > 3 && !COMMON.has(w)), own = new Set(countries.map(plain).join(" ").split(" "));
   const named = (name) => { const full = plain(name.replace(/\(.*?\)|basins?/gi, " ")); return (full.length > 3 && has(q, full)) || key(name).some((w) => !own.has(w) && has(q, w)); };
-  return { countries, basins: basins.filter((b) => named(b.name) || (NICK[b.id] || []).some((n) => has(q, n))), projects: PROJECTS.filter((p) => named(p.name) || [...p.name.matchAll(/\((.*?)\)/g)].some((m) => key(m[1]).some((w) => has(q, w)))), leads: LEADS.filter((l) => named(l.name)), companies: firms().filter((n) => has(q, n.name) || (FIRM[n.name] || []).some((a) => has(q, a))) };
+  return { countries, basins: basins.filter((b) => named(b.name) || (NICK[b.id] || []).some((n) => has(q, n))), projects: PROJECTS.filter((p) => named(p.name) || [...p.name.matchAll(/\((.*?)\)/g)].some((m) => key(m[1]).some((w) => has(q, w)))), leads: LEADS.filter((l) => named(l.name)), rigs: /\b(rigs?|drillships?|jack-?ups?|drilling contractor)\b/i.test(question), regs: /\b(regulators?|regulates?|who (grants|licen[sc]es|approves)|who do i (contact|call|apply))\b/i.test(question), licences: LICENCES.filter((l) => [l.name, ...l.fields.map((f) => f[0])].some((n) => { const k = plain(n); return k.length > 3 && !COMMON.has(k) && has(q, k); })), hired: RIGS.filter((r) => has(q, r.name) || (/[a-z]/i.test(r.name.split(" ").slice(1).join("")) && plain(r.name.split(" ").slice(1).join(" ")).length > 3 && has(q, r.name.split(" ").slice(1).join(" ")))), companies: firms().filter((n) => has(q, n.name) || (FIRM[n.name] || []).some((a) => has(q, a))) };
 }
 const est = (b, v, unit) => v.p50 === null ? null : v.p50.toLocaleString("en-US") + " " + unit + (v.p90 === null || v.p10 === null ? "" : " (" + v.p90.toLocaleString("en-US") + " to " + v.p10.toLocaleString("en-US") + ")");
 
 // extra: { flares, dams } site lists, when loaded. Returns { found, facts: [{ n, kind, text, source, url }] }.
 export function factsFor(question, agentId, basins, extra = {}, now = Date.now(), max = 14) {
   const agent = AGENTS.find((a) => a.id === agentId) || AGENTS[0], s = subjects(question, basins), out = {}, add = (kind, text, source, url) => { (out[kind] ||= []).push({ kind, text, source, url: url || null }); };
-  const project = new Set(s.projects.map((p) => p.id)), basin = new Set(s.basins.map((b) => b.id).concat(s.projects.map((p) => p.basin), s.leads.map((l) => l.basin))), land = (c) => s.countries.includes(c), firm = new Set(s.companies.map((c) => c.name)), any = s.countries.length + basin.size + firm.size > 0;
+  const project = new Set(s.projects.map((p) => p.id)), basin = new Set(s.basins.map((b) => b.id).concat(s.projects.map((p) => p.basin), s.leads.map((l) => l.basin), s.licences.map((l) => l.basin))), land = (c) => s.countries.includes(c), firm = new Set(s.companies.map((c) => c.name)), any = s.countries.length + basin.size + firm.size + s.hired.length > 0;
   // With no place or project named, only a question that asks for a list gets one. "How do I size a pump?" should not return Lake Albert.
   const list = !any && /\b(which|where|list|all|biggest|largest|open|compare)\b/i.test(question);
   const B = basins.filter((b) => basin.has(b.id)).concat(basin.size ? [] : basins.filter((b) => s.countries.some((c) => inCountry(b, c)))).slice(0, 5);
@@ -87,7 +92,7 @@ export function factsFor(question, agentId, basins, extra = {}, now = Date.now()
   if (extra.dams && any) extra.dams.filter((d) => d.mw && (land(d.c) || B.some((b) => basin.size && inCountry(b, d.c)))).slice(0, 3).forEach((d) => add("dam", d.n + " hydropower, " + d.c + ": " + damFacts(d) + ".", "Global Dam Watch and WRI, CC BY 4.0", d.src));
   const pool = B.length ? B : basins; if (agent.id === "ventures" && (any || list)) screen(basins, undefined, now).filter((x) => pool.includes(x.b)).slice(0, B.length ? 3 : 6).forEach((x) => add("screen", x.b.name + " scores " + x.score + " of 100 on GeoIndex's venture screen: " + x.why.join("; ") + ".", "GeoIndex venture screen, starting weights", null));
   // Take turns between the topics, so one long list cannot crowd out the rest.
-  const lists = [...new Set(s.companies.length ? ["linked", "holder", ...agent.topics] : agent.topics)].map((t) => (out[t] || []).slice()), facts = []; while (facts.length < max && lists.some((l) => l.length)) lists.forEach((l) => { if (l.length && facts.length < max) facts.push(l.shift()); });
+  const lists = [...new Set(s.hired.length || s.rigs ? ["rig", "linked", "holder", ...agent.topics, "regulator"] : s.companies.length ? ["linked", "holder", ...agent.topics, "rig", "regulator"] : ["rig", "regulator", ...agent.topics])].map((t) => (out[t] || []).slice()), facts = []; while (facts.length < max && lists.some((l) => l.length)) lists.forEach((l) => { if (l.length && facts.length < max) facts.push(l.shift()); });
   return { found: any, subjects: s, facts: facts.map((f, i) => ({ n: i + 1, ...f })) };
 }
 

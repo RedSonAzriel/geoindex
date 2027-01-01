@@ -4,6 +4,8 @@ import { sortedRounds, fmtDay } from "../data/rounds";
 import { safeHref } from "./safeUrl";
 import { saveCsv } from "./csv";
 import Fresh from "./Fresh";
+import { asked } from "../route";
+import Rigs from "./Rigs";
 
 var S = {
   note: { background: "#0f1113", border: "1px solid #24282c", borderLeft: "3px solid #fbbf24", borderRadius: 8, padding: "10px 12px", fontSize: 12, color: "#9aa3aa", lineHeight: 1.55, marginBottom: 14 },
@@ -17,6 +19,16 @@ var PLACE = { onshore: "On land", shallow: "Shallow water", deepwater: "Deep wat
 function Fact(props) { return <div style={{ minWidth: 0 }}><div style={S.lab}>{props.label}</div><div style={S.val}>{props.children}</div></div>; }
 
 export default function Leads(props) {
+  var v = useState(asked("view", "/leads") === "rigs" ? "rigs" : "work");
+  return (
+    <div>
+      <div role="tablist" aria-label="Service leads" style={{ display: "flex", gap: 8, marginBottom: 14 }}>{[["work", "Upcoming work"], ["rigs", "Rigs"]].map(function (t) { var on = v[0] === t[0]; return <button key={t[0]} type="button" role="tab" aria-selected={on} onClick={function () { v[1](t[0]); }} style={{ minHeight: 38, padding: "0 14px", borderRadius: 999, fontSize: 13, fontWeight: 600, fontFamily: "inherit", cursor: "pointer", border: "1px solid " + (on ? "#34d399" : "#2d3237"), background: on ? "#34d399" : "#171a1d", color: on ? "#06281d" : "#c8ced2" }}>{t[1]}</button>; })}</div>
+      {v[0] === "rigs" ? <Rigs /> : <Work {...props} />}
+    </div>
+  );
+}
+
+function Work(props) {
   var cs = useState(props.country || "All"), ss = useState("All"), gs = useState("All");
   var rows = findLeads({ country: cs[0], service: ss[0], stage: gs[0] });
   var lands = [...new Set(LEADS.map(function (l) { return l.country; }))].sort();

@@ -14,6 +14,8 @@ import { WELLS_ROVUMA } from "../data/wellsRovuma.js";
 import { OFS_WELLS } from "../data/ofsMetrics.js";
 import { countryPath } from "../data/countries.js";
 import { LICENCES, OWNED } from "../data/licences.js";
+import { RIGS, span } from "../data/rigs.js";
+import { REGULATORS } from "../data/regulators.js";
 import { LEADS_CHECKED } from "../data/leads.js";
 import { PROJECTS_CHECKED } from "../data/projects.js";
 
@@ -33,6 +35,8 @@ export const TYPES = {
   contract: { one: "Contract terms", many: "Contract terms", kind: "document", color: "#22d3ee" },
   licence: { one: "Licence or venture", many: "Licences and ventures", kind: "document", color: "#4ade80" },
   field: { one: "Field", many: "Fields", kind: "site", color: "#fde047" },
+  rig: { one: "Rig", many: "Rigs", kind: "asset", color: "#38bdf8" },
+  regulator: { one: "Regulator", many: "Regulators", kind: "actor", color: "#f0abfc" },
   well: { one: "Well", many: "Wells", kind: "asset", color: "#e4e8ea" },
   infra: { one: "Infrastructure", many: "Infrastructure", kind: "asset", color: "#7dd3fc" },
   flare: { one: "Gas flare", many: "Gas flares", kind: "measure", color: "#f87171" }
@@ -46,9 +50,9 @@ export const RELS = {
   assessed_by: [["basin"], ["study"], "Volumes from", "Basins it covers"],
   measures: [["figure"], ["basin"], "Is part of", "Published figures"],
   project_in: [["project", "work"], ["basin"], "Basin", "Projects and work"],
-  in_country: [["project", "work", "round", "well", "flare"], ["country"], "Country", "Activity"],
+  in_country: [["project", "work", "round", "well", "flare", "rig"], ["country"], "Country", "Activity"],
   part_of: [["work"], ["project"], "Part of", "Work on it"],
-  run_by: [["work"], ["company"], "Run by", "Runs"],
+  run_by: [["work", "rig"], ["company"], "Run by", "Runs"],
   awarded_to: [["work"], ["company"], "Contracts awarded", "Contracts won"],
   offers: [["round"], ["basin"], "Blocks in", "Licensing rounds"],
   sets_terms: [["contract"], ["project"], "Sets terms for", "Contract terms"],
@@ -60,7 +64,9 @@ export const RELS = {
   owns: [["company"], ["company"], "Owns part of", "Owned by"],
   covers: [["licence"], ["project", "field"], "Covers", "Under licence"],
   field_in: [["field"], ["basin"], "Basin", "Fields"],
-  licence_in: [["licence"], ["country"], "Country", "Licences"]
+  licence_in: [["licence"], ["country"], "Country", "Licences"],
+  works_for: [["rig"], ["company"], "Working for", "Rigs on hire"],
+  regulates: [["regulator"], ["country"], "Regulates oil and gas in", "Regulator"]
 };
 // How sure a link is. A reported link always has a source. Every link carries one of these.
 export const HOW = {
@@ -68,7 +74,7 @@ export const HOW = {
   worked: { label: "Worked out", text: "Calculated by GeoIndex from positions, which are approximate." },
   ours: { label: "Our reading", text: "Sorted or entered by GeoIndex. No source is held for this link itself." }
 };
-const WORKED = ["near", "burns_in"], REPORTED = ["assessed_by", "measures", "in_country", "run_by", "awarded_to", "sets_terms", "drilled_by", "holds", "owns", "covers", "licence_in"];
+const WORKED = ["near", "burns_in"], REPORTED = ["assessed_by", "measures", "in_country", "run_by", "awarded_to", "sets_terms", "drilled_by", "holds", "owns", "covers", "licence_in", "works_for", "regulates"];
 
 // One company, one object. Names that hold two companies, or the same company written two ways, are listed here.
 // A test fails when a new record has a joined-up name that is missing from this table.
@@ -147,13 +153,18 @@ export function build({ basins = BASINS, flares = null } = {}) {
   }
   const firmOf = (n) => add("company", slugOf(n), n);
   for (const l of LICENCES) if (has(l.basin)) {
-    const id = add("licence", l.id, l.name + ", " + l.country, { source: l.source, facts: [["Run by", l.operator], ["Shares as of", l.asOf || "Source gives no date"]].concat(l.note ? [["Note", l.note]] : []) }), src = [l.source], all = src.concat(l.more || []);
+    const id = add("licence", l.id, l.name + ", " + l.country, { source: l.source, facts: [["Run by", l.operator], ["Shares as of", l.asOf || "Source gives no date"]].concat(l.gap ? [["Not split further", l.gap[0] + "%: " + l.gap[1]]] : [], l.note ? [["Note", l.note]] : []) }), src = [l.source], all = src.concat(l.more || []);
     link(id, "licence_in", land(l.country), null, src, l.asOf);
     for (const [who, pct] of l.shares) link(firmOf(who), "holds", id, pct + "%" + (who === l.operator ? ", operator" : ""), src, l.asOf, { share: pct });
     for (const p of l.projects) if (nodes.has("project:" + p)) link(id, "covers", "project:" + p, null, src, l.asOf);
     for (const [f, deep] of l.fields) { const k = add("field", l.id + "-" + slugOf(f), f, { open: "/map?basin=" + l.basin, source: all[all.length - 1], facts: deep ? [["Water depth", "about " + deep.toLocaleString("en-US") + " m"]] : [] }); link(id, "covers", k, null, all, l.asOf); link(k, "field_in", "basin:" + l.basin); }
   }
   for (const [what, by, src, as] of OWNED) for (const [who, pct] of by) link(firmOf(who), "owns", firmOf(what), pct + "%", [src], as, { share: pct });
+  for (const r of RIGS) {
+    const id = add("rig", slugOf(r.name), r.name, { open: "/leads?view=rigs", source: r.source, facts: [["Kind", r.kind], ["On hire", span(r)], ["As of", r.asOf]].concat(r.note ? [["Note", r.note]] : []) }), at = [[r.source], r.asOf];
+    link(id, "in_country", land(r.country), null, ...at); link(id, "run_by", firmOf(r.owner), null, ...at); if (r.customer) link(id, "works_for", firmOf(r.customer), span(r), ...at);
+  }
+  for (const r of REGULATORS) { const id = add("regulator", slugOf(r.country + " " + r.name), r.name, { source: r.source, facts: r.does ? [["Role", r.does]] : [] }); link(id, "regulates", land(r.country), null, r.source ? [r.source] : null, r.asOf); }
   return index(nodes, links);
 }
 
