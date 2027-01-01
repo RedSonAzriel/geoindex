@@ -29,3 +29,6 @@ test("a tour step has its own address", () => {
   assert.equal(toUrl({ page: "leads", tour: { land: "angola", step: 4 } }), "/tour/angola/4");
   assert.equal(read("/map").tour, undefined);
 });
+test("the project step only promises what its page has", () => {
+  for (const c of tourCountries(BASINS, now)) for (const s of buildTour(c, BASINS, flares, now)) if (s.view.page === "ofs") assert.doesNotMatch(s.text + s.ask, /slider|move the price|oil price/i, c);
+});

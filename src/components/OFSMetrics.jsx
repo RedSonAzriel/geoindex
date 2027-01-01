@@ -33,8 +33,8 @@ var ST = {
   dot: { width: 9, height: 9, borderRadius: 3, display: "inline-block" }
 };
 
-export default function OFSMetrics() {
-  var cS = useState("All");
+export default function OFSMetrics(props) {
+  var cS = useState(props.country || "All");
   var country = cS[0];
   var setCountry = cS[1];
   var yS = useState("All");
