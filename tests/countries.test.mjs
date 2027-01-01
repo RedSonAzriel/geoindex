@@ -20,7 +20,7 @@ test("each page holds that country's items only, and nothing is lost between pag
   assert.equal(new Set(pages.flatMap((p) => p.basins.map((b) => b.id))).size, BASINS.length);
   assert.equal(pages.reduce((n, p) => n + p.projects.length, 0), PROJECTS.length);
   for (const p of pages) { assert.equal(p.ranks.length, p.basins.length, p.name); assert.ok(p.flares.every((f) => f.c === p.name)); assert.ok(p.points.length >= 3); }
-  assert.equal(countryIndex(BASINS, now).length, 48);
+  assert.equal(countryIndex(BASINS, now).length, 54);
 });
 
 test("a shared basin is never read as that country's own output", () => {

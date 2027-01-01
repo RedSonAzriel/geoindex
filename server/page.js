@@ -25,11 +25,11 @@ async function country(id, res) {
   var name = C.fromSlug(id, all);
   res.set('Cache-Control', 'no-cache');
   if (!name) return res.status(404).type('html').send(html);
-  var p = C.countryPage(name, all);
-  var body = '<noscript><h1>' + esc(name) + ' oil and gas</h1>' + p.points.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('')
+  var p = C.countryPage(name, all) || { points: [], basins: [] }, N = Object.values((await import('../src/data/nations.js')).NATIONS).filter(function (n) { return n.name === name; })[0];
+  var body = '<noscript><h1>' + esc(name) + '</h1><p>' + esc(N.story) + '</p><p>Resources: ' + esc(N.has) + '.</p>' + p.points.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('')
     + '<ul>' + p.basins.map(function (b) { return '<li><a href="/brief/' + encodeURIComponent(b.id) + '">' + esc(b.name) + '</a></li>'; }).join('') + '</ul></noscript>';
-  var text = 'Oil and gas in ' + name + ': ' + p.basins.length + (p.basins.length === 1 ? ' basin' : ' basins') + ', licensing rounds, projects, contract terms, infrastructure and news, with sources.';
-  res.type('html').send(head(esc(name + ' oil and gas | GeoIndex'), esc(text), '\n  <link rel="canonical" href="' + site() + C.countryPath(name) + '" />').replace('<div id="root">', function () { return body + '\n  <div id="root">'; }));
+  var text = name + ': history, economy, farming, mining, trade, tourism and people' + (p.basins.length ? ', with oil and gas basins, licensing rounds and projects.' : ', with sources.');
+  res.type('html').send(head(esc(name + ' | GeoIndex'), esc(text), '\n  <link rel="canonical" href="' + site() + C.countryPath(name) + '" />').replace('<div id="root">', function () { return body + '\n  <div id="root">'; }));
 }
 
 module.exports = async function (req, res, next) {

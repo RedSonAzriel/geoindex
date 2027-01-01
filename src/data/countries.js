@@ -1,15 +1,16 @@
 // One page per country, put together from what the rest of the site already holds. No DOM. Used by the page, and by server/page.js for search engines.
-import { buildReport, countriesOf, producers } from "./report.js";
+import { buildReport, producers } from "./report.js";
 import { INFRA } from "./infrastructure.js";
 import { EVENTS } from "./changes.js";
 import { screen } from "./ventures.js";
+import { NATION_LIST } from "./nationList.js";
 
 export const slug = (name) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const countryPath = (name) => "/country/" + slug(name);
-export const fromSlug = (s, basins) => countriesOf(basins).find((c) => slug(c) === s) || null;
+export const fromSlug = (s) => (NATION_LIST.find((n) => slug(n[1]) === s) || [0, null])[1];
 
 export function countryIndex(basins, now = new Date()) {
-  return countriesOf(basins).map((name) => { const r = buildReport(basins, { country: name }, now); return { name, basins: r.basins.length, producing: r.basins.some((b) => producers(b).includes(name)), open: r.rounds.filter((x) => x.status === "open" || x.status === "prequalified").length, planned: r.rounds.filter((x) => x.status === "planned" || x.status === "upcoming").length, projects: r.projects.length, work: r.leads.length }; });
+  return NATION_LIST.map(([code, name]) => { const r = buildReport(basins, { country: name }, now); if (!r) return { code, name, basins: 0, producing: false, open: 0, planned: 0, projects: 0, work: 0 }; return { code, name, basins: r.basins.length, producing: r.basins.some((b) => producers(b).includes(name)), open: r.rounds.filter((x) => x.status === "open" || x.status === "prequalified").length, planned: r.rounds.filter((x) => x.status === "planned" || x.status === "upcoming").length, projects: r.projects.length, work: r.leads.length }; });
 }
 // extra: { flares, dams } site lists, when loaded.
 export function countryPage(name, basins, extra = {}, now = new Date()) {

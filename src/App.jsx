@@ -86,7 +86,7 @@ const PAGE_META = {
   dash:{title:"Dashboard",crumb:"Overview \u00B7 All Africa"},
   map:{title:"Basin Map",crumb:"Basins \u00B7 All Africa"},
   lib:{title:"Data Library",crumb:"Reference data \u00B7 All Africa"},
-  countries:{title:"Countries",crumb:"Basins, rounds, projects and terms, country by country"},
+  countries:{title:"Countries",crumb:"All 54 nations: history, economy, farming, mining, trade, people, oil and gas"},
   compare:{title:"Compare",crumb:"Two to four basins side by side"},
   site:{title:"Walk a Site",crumb:"Run a separator, take a valve apart, and replay a real upset"},
   links:{title:"Connections",crumb:"Companies, basins, projects and contracts, and how they are joined"},

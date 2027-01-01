@@ -141,6 +141,14 @@ var DATASETS = [
     caveat: "Right 75% of the time on wells it had not seen, against 60% for calling everything shale. Not tested in Africa."
   },
   {
+    name: "Nations",
+    status: "Reference",
+    records: "54 nations: history, economy, farming, mining, trade, tourism and people",
+    where: "Countries",
+    origin: "World Bank World Development Indicators (CC BY 4.0), FAO FAOSTAT (CC BY 4.0), CEPII BACI trade data (Etalab 2.0), UN national accounts, USGS Mineral Commodity Summaries and Mineral Industries of Africa (public domain). Shortened and regrouped by us. None of these bodies endorses GeoIndex.",
+    caveat: "Every figure shows its year. Tourism figures stop at 2020 or earlier, and mines and plants are as of 2018. Timelines are short, and most dates were checked against Wikipedia. Official statistics miss much informal work and trade."
+  },
+  {
     name: "Dams and hydropower",
     status: "Reference",
     records: "Named African dams storing 100 million m³ or more, and hydropower plants of 10 MW or more",
