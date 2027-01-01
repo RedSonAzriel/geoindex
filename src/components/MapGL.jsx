@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import { INFRA, INFRA_LAYERS } from "../data/infrastructure";
+import { INFRA, INFRA_LAYERS, haversineKm } from "../data/infrastructure";
 import { damFeatures } from "../data/dams";
 import { InfraSelect, InfraLegend } from "./InfraOverlay";
+import QuakeKey, { QUAKE_CLR, useQuakes } from "./Quakes";
+import { depthText, pageOf, quakeFeatures, when } from "../data/quakes";
 import { estOf, num } from "../data/estimates";
 import { STATUS_CLR, STATUS_TEXT } from "../data/status";
 import { CITIES, cityById, cityNear } from "../data/cities";
@@ -162,6 +164,10 @@ function GlobeMap(props) {
   var provState = useState(true);
   var showProv = provState[0];
   var setShowProv = provState[1];
+  var shakeState = useState(false), showQuakes = shakeState[0], setShowQuakes = shakeState[1];
+  var quakes = useQuakes(showQuakes);
+  var quakesRef = useRef([]);
+  quakesRef.current = showQuakes && quakes.list || [];
   var noteState = useState("");
   var note = noteState[0];
   var setNote = noteState[1];
@@ -184,6 +190,8 @@ function GlobeMap(props) {
 
   onSelRef.current = props.onSel;
   dataRef.current = data;
+  var allRef = useRef(null);
+  allRef.current = props.all || data;
 
   // Create the map once.
   useEffect(function () {
@@ -274,7 +282,7 @@ function GlobeMap(props) {
         "line-opacity": ["case", ["boolean", ["feature-state", "sel"], false], 1, [">", ["get", "basins"], 0], 0.55, 0.2]
       } });
       map.on("click", "prov-fill", function (e) {
-        if (map.queryRenderedFeatures(e.point, { layers: ["basins-dot", "city-dot"] }).length) return;
+        if (map.queryRenderedFeatures(e.point, { layers: ["basins-dot", "city-dot"] }).length || quakeAt(e.point)) return;
         var f = e.features && e.features[0];
         if (!f) return;
         var inside = dataRef.current.filter(function (b) { return b.prov === f.properties.code; });
@@ -294,6 +302,29 @@ function GlobeMap(props) {
         var f = e.features && e.features[0];
         if (f && !map.queryRenderedFeatures(e.point, { layers: ["basins-dot"] }).length) onCityRef.current(f.properties.id);
       });
+      map.addSource("quakes", { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Earthquakes: USGS" });
+      map.addLayer({ id: "quakes", type: "circle", source: "quakes", maxzoom: 12, paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 1.5, ["interpolate", ["linear"], ["get", "mag"], 4, 2, 5, 4, 6, 8, 7, 14], 5, ["interpolate", ["linear"], ["get", "mag"], 4, 5, 5, 9, 6, 17, 7, 28]],
+        "circle-color": QUAKE_CLR, "circle-opacity": ["match", ["get", "age"], 0, 0.9, 1, 0.35, 0.06],
+        "circle-stroke-color": QUAKE_CLR, "circle-stroke-width": 1.5, "circle-stroke-opacity": ["match", ["get", "age"], 0, 1, 1, 0.9, 0.6]
+      } });
+      // A few pixels of slack for fingertips. A basin dot under the pointer wins.
+      function quakeAt(p) { return map.queryRenderedFeatures([[p.x - 4, p.y - 4], [p.x + 4, p.y + 4]], { layers: ["quakes"] })[0]; }
+      map.on("click", function (e) {
+        var f = quakeAt(e.point);
+        if (!f || map.queryRenderedFeatures(e.point, { layers: ["basins-dot", "city-dot"] }).length) return;
+        var q = quakesRef.current.find(function (x) { return x.id === f.properties.id; });
+        if (!q) return;
+        var near = null, km = Infinity;
+        allRef.current.forEach(function (b) { var d = haversineKm([q.lat, q.lng], [b.lat, b.lng]); if (d < km) { km = d; near = b; } });
+        var node = popupNode("Magnitude " + q.mag.toFixed(1), [[q.place, "#e4e8ea"], [when(q.time) + " \u00B7 " + depthText(q.km), "#9aa3aa"]].concat(near ? [["Nearest basin centre: " + near.name + ", " + num(Math.round(km)) + " km", "#9aa3aa"]] : []));
+        var a = document.createElement("a");
+        a.href = pageOf(q.id); a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "USGS report"; a.style.color = "#60a5fa";
+        node.appendChild(document.createElement("br")); node.appendChild(a);
+        new maplibregl.Popup({ closeButton: false, closeOnClick: true, className: "geo-popup", offset: 8, maxWidth: "260px" }).setLngLat([q.lng, q.lat]).setDOMContent(node).addTo(map);
+      });
+      map.on("mouseenter", "quakes", function () { map.getCanvas().style.cursor = "pointer"; });
+      map.on("mouseleave", "quakes", function () { map.getCanvas().style.cursor = ""; });
       map.addSource("basins", { type: "geojson", data: basinFeatures(dataRef.current, null) });
       map.addLayer({
         id: "basins-halo", type: "circle", source: "basins", maxzoom: 12, filter: ["==", ["get", "sel"], 1],
@@ -453,6 +484,11 @@ function GlobeMap(props) {
   }, [ready, planes]);
 
   useEffect(function () {
+    var map = mapRef.current, src = ready && map && map.getSource("quakes");
+    if (src) src.setData(quakeFeatures(showQuakes && quakes.list || [], Date.now()));
+  }, [ready, showQuakes, quakes]);
+
+  useEffect(function () {
     var map = mapRef.current;
     if (ready && map) showFarPipes(map, infraLayer === "pipelines" || infraLayer === "all");
   }, [ready, infraLayer]);
@@ -549,6 +585,7 @@ function GlobeMap(props) {
           <div className="g-seg" role="group" aria-label="Background">{[["relief", "Relief"], ["sat", "Satellite"], ["topo", "Terrain"]].map(function (x) { return <button key={x[0]} type="button" aria-pressed={base === x[0]} onClick={function () { pickBase(x[0]); }}>{x[1]}</button>; })}</div>
           <div style={{ margin: "6px 0" }}>
             <button type="button" role="switch" aria-checked={showProv} className="g-switch" onClick={function () { setShowProv(!showProv); }}><span>Geologic provinces</span><i /></button>
+            <button type="button" role="switch" aria-checked={showQuakes} className="g-switch" onClick={function () { setShowQuakes(!showQuakes); }}><span>Earthquakes</span><i /></button>
             {!band && <button type="button" role="switch" aria-checked={globe} className="g-switch" onClick={switchProjection}><span>Globe</span><i /></button>}
             {!band && <button type="button" role="switch" aria-checked={spinning} className="g-switch" onClick={toggleSpin}><span>Turn slowly</span><i /></button>}
           </div>
@@ -559,6 +596,7 @@ function GlobeMap(props) {
         <span className="g-hide" style={{ fontSize: 14, fontWeight: 600, color: "#e4e8ea" }}>Basin Map</span>
         <div className="g-mapbar" style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <button aria-pressed={showProv} onClick={function () { setShowProv(!showProv); }} style={Object.assign({}, BTN, { width: "auto", padding: "0 10px", height: 30, fontSize: 11 }, showProv ? { color: "#5eead4", borderColor: "#5eead450" } : {})}>Provinces</button>
+          <button aria-pressed={showQuakes} onClick={function () { setShowQuakes(!showQuakes); }} style={Object.assign({}, BTN, { width: "auto", padding: "0 10px", height: 30, fontSize: 11 }, showQuakes ? { color: QUAKE_CLR, borderColor: QUAKE_CLR + "50" } : {})}>Earthquakes</button>
           <CitySelect value={city ? city.id : ""} onChange={onCityRef.current} />
           <InfraSelect value={infraLayer} onChange={setInfraLayer} />
           <span className="g-hide" style={{ fontSize: 10, whiteSpace: "nowrap", fontWeight: 600, color: "#34d399", background: "#34d39912", padding: "3px 9px", borderRadius: 6, border: "1px solid #34d39920" }}>{data.length} results</span>
@@ -598,6 +636,7 @@ function GlobeMap(props) {
         <span>Dashed: underground. White drums: storage tanks. Tap one for details. Mapped by volunteers, so gaps are likely.</span>
       </div>}
       {showProv && !band && <div style={{ padding: "0 18px 10px", fontSize: 10, color: "#9aa3aa", lineHeight: 1.5 }}>Outlines are USGS geologic provinces, not exact basin limits. Dots mark approximate basin centres.</div>}
+      {showQuakes && <QuakeKey quakes={quakes} />}
       <InfraLegend activeLayer={infraLayer} />
       </div>
     </div>

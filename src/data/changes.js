@@ -23,6 +23,7 @@ export const EVENTS = [
 ];
 
 export const DATA = [
+  { date: "2027-01-01", kind: "data", title: "Earthquakes on the map", text: "Switch on Earthquakes on the Basin Map to see those of magnitude 4 or more in the past year, from USGS, updated every few minutes." },
   { date: "2027-01-01", kind: "data", title: "Connections: see how everything is joined", text: "Pick a company, basin, project or well and see every record tied to it. The same model now tests which forecasting methods can be trusted." },
   { date: "2027-01-01", kind: "data", title: "Plant in 3D", text: "Engineering Tools can draw a typical oil plant in 3D, sized from the oil, water and gas you enter." },
   { date: "2027-01-01", kind: "data", title: "Contract terms and one project cost corrected", text: "Mozambique LNG is now $20.5 billion, not $24.5 billion, which counted one cost twice. Uganda's windfall tax at $75 oil is included. Kaminho shows what easier Angolan terms would mean." },

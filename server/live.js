@@ -1,7 +1,8 @@
 'use strict';
-// Live conditions for the cities in src/data/cities.js, fetched by our server so visitors never call the providers.
+// Live conditions for the cities in src/data/cities.js, and earthquakes, fetched by our server so visitors never call the providers.
 //   GET /api/city/:id/weather    MET Norway forecast for the current hour, kept 20 minutes
 //   GET /api/city/:id/aircraft   aircraft within 30 nautical miles from adsb.lol volunteers, kept 20 seconds
+//   GET /api/quakes              USGS earthquakes around Africa in the past year, kept 5 minutes
 var express = require('express');
 var router = express.Router();
 var AGENT = 'GeoIndex/1.0 (+https://ulwazidata.com)';
@@ -43,6 +44,24 @@ router.get('/city/:id/:kind', function (req, res, next) {
     if (!c) return res.status(404).json({ error: 'No such city' });
     return load(req.params.kind, c).then(function (v) { res.set('Cache-Control', 'public, max-age=' + (req.params.kind === 'weather' ? 600 : 10)).json(v); });
   }).catch(function () { res.status(502).json({ error: 'The live source did not answer' }); });
+});
+
+// If USGS stops answering, the last good list is served with its own time on it, so the map can say how old it is.
+var quakes = null, quakesUntil = 0, asking = null;
+function loadQuakes() {
+  if (asking) return asking;
+  if (Date.now() < quakesUntil) return quakes ? Promise.resolve(quakes) : Promise.reject(new Error('waiting'));
+  asking = import('../src/data/quakes.js').then(function (m) {
+    return get(m.queryUrl(Date.now())).then(function (j) { quakes = { at: new Date().toISOString(), data: m.read(j) }; quakesUntil = Date.now() + 5 * 60e3; return quakes; });
+  }).catch(function (e) {
+    quakesUntil = Date.now() + 60e3; console.warn('[live] quakes: ' + e.message);
+    if (quakes) return quakes;
+    throw e;
+  }).finally(function () { asking = null; });
+  return asking;
+}
+router.get('/quakes', function (req, res) {
+  loadQuakes().then(function (v) { res.set('Cache-Control', 'public, max-age=60').json(v); }).catch(function () { res.status(502).json({ error: 'The live source did not answer' }); });
 });
 
 module.exports = { router: router, weather: weather, aircraft: aircraft };

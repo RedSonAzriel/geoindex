@@ -7,7 +7,7 @@ const kind = process.argv[2] || "chromium", engine = (await import("playwright")
 const PORT = 5091, base = "http://localhost:" + PORT;
 const server = spawn(process.execPath, ["server.js"], { env: { ...process.env, PORT, DATABASE_URL: "" }, stdio: "ignore" });
 const LAB = ["Well planner", "Well diagram", "Cross-section", "Midland in 3D", "Marcellus and Utica", "Porosity from logs", "Development plans", "Plan outlines", "Log correlation"];
-const pages = Object.values(PATHS).map((p) => [p]).concat([["/map?basin=rovuma_off"], ["/map?city=nairobi"], ["/map?city=lagos"], ["/map?city=cape_town"], ["/map?city=dangote"], ["/map?basin=niger_delta"], ["/country/kenya"], ["/country/nigeria"], ["/country/gambia"], ["/country/atlantis"], ["/connections/company-saipem"], ["/connections/basin-lower_congo"], ["/connections", "What goes together"], ["/connections", "Basins nobody has sized"], ["/tools", "Plant in 3D"], ...[1, 3, 5, 9].map((n) => ["/tour/nigeria/" + n]), ["/tour/angola/6"], ["/brief/tz_deep"], ["/report?country=Nigeria"], ["/report?basins=lamu,anza"], ["/compare?basins=niger_delta,sirte,lamu,lokichar"], ["/brief/lokichar"]], LAB.map((t) => ["/lab", t]), [["/ask", "New venture screen"], ["/tools", "Well diagram"]]);
+const pages = Object.values(PATHS).map((p) => [p]).concat([["/map?basin=rovuma_off"], ["/map", "Earthquakes"], ["/map?city=nairobi"], ["/map?city=lagos"], ["/map?city=cape_town"], ["/map?city=dangote"], ["/map?basin=niger_delta"], ["/country/kenya"], ["/country/nigeria"], ["/country/gambia"], ["/country/atlantis"], ["/connections/company-saipem"], ["/connections/basin-lower_congo"], ["/connections", "What goes together"], ["/connections", "Basins nobody has sized"], ["/tools", "Plant in 3D"], ...[1, 3, 5, 9].map((n) => ["/tour/nigeria/" + n]), ["/tour/angola/6"], ["/brief/tz_deep"], ["/report?country=Nigeria"], ["/report?basins=lamu,anza"], ["/compare?basins=niger_delta,sirte,lamu,lokichar"], ["/brief/lokichar"]], LAB.map((t) => ["/lab", t]), [["/ask", "New venture screen"], ["/tools", "Well diagram"]]);
 let bad = 0;
 try {
   for (let i = 0; i < 50; i++) { try { await fetch(base); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
@@ -18,7 +18,7 @@ try {
       page = await browser.newPage({ viewport: { width, height } }); errors = []; page.on("pageerror", (e) => errors.push(e.message));
       try { await page.goto(base + path, { waitUntil: "domcontentloaded", timeout: 12000 }); await page.mouse.move(width - 5, height - 5); break; } catch (e) { if (go) throw e; console.log("     retry " + path); await browser.close(); browser = await engine.launch(); }
     }
-    if (tab) await page.getByRole("button", { name: tab }).first().click();
+    if (tab) await page.getByRole("button", { name: tab }).or(page.getByRole("switch", { name: tab })).first().click();
     await page.waitForTimeout(2200);
     const r = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, text: document.body.innerText, }));
     if (r.wide > 0) errors.push("scrolls sideways by " + r.wide + " px");

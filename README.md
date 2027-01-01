@@ -26,6 +26,7 @@ Live at **[ulwazidata.com](https://ulwazidata.com)**
 - **Specialists and venture screen:** see `docs/specialists.md`. Written answers come only from your own model on your own machine.
 - **Rock type from well logs:** see `docs/rock-type.md`.
 - **Separator sizing and gauge checks:** see `docs/separators.md`.
+- **Earthquakes:** a live map layer from USGS. See `docs/earthquakes.md`.
 - **Dams and hydropower:** a map layer. See `docs/dams.md`.
 - **Flaring to power:** gas flares on land from NASA satellite data, with nearby power lines and towns. See `docs/flaring.md`.
 - **Alerts:** a calendar and news feed for the places you follow. Email switches on with `DATABASE_URL`, `APP_SECRET` (32 or more random characters), `RESEND_API_KEY` and `MAIL_FROM`.

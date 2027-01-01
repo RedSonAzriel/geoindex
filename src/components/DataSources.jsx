@@ -37,6 +37,14 @@ var DATASETS = [
     caveat: "Provinces are broader than basins and several basins can share one. Many stop near the shelf edge, so deepwater basins can sit outside their outline."
   },
   {
+    name: "Earthquakes",
+    status: "Live",
+    records: "Magnitude 4 and above, past year",
+    where: "Basin Map, Earthquakes switch",
+    origin: "U.S. Geological Survey earthquake catalogue (public domain), asked every 5 minutes at most.",
+    caveat: "Smaller earthquakes in Africa are mostly missing. Depth is often unknown and positions can be out by 10 km or more. Not a hazard assessment."
+  },
+  {
     name: "Coastlines and borders",
     status: "Reference",
     records: "World, 1:50 million near Africa",
