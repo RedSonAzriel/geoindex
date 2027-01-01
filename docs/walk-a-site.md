@@ -42,3 +42,16 @@ A valve is reported as ignoring its signal when its position stays within 1% whi
 ## Comfort
 
 The sea, the rocking and the lightning stop for anyone whose device asks for less motion. Lightning is one soft flash at least nine seconds apart.
+
+## The rest of the plant
+
+`src/sim/plant.js` joins a gas compressor, an oil tank with its export pump, water treatment and a flare to the separator. Each tells the separator the most it can take.
+
+- Gas beyond what the compressor can move goes to the flare. Liquid carried over with the gas fills a drum, and a full drum stops the compressor.
+- Oil goes to a tank that holds 90 minutes of normal flow. Above 92% the oil valve is held shut, so the separator floods next.
+- Oil in the water rises when the water level is low, the filters are blocked, or oil leaves with the water. The alarm is at 30 parts per million.
+- All sizes and rates are typical guesses, for learning. No engineer has reviewed them.
+
+## Lessons
+
+`src/sim/lessons.js` has six lessons with hidden faults. `/site/<id>?lesson=<lesson>` opens one. The score counts putting the plant right (30), finding the cause quickly (20), working safely (20), avoiding a shutdown (15), cleanliness (10) and fixing the right part first time (5). It is worked out in the trainee's browser and can be edited, so it is for coaching and not certification. Nothing is stored.

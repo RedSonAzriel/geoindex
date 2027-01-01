@@ -61,6 +61,8 @@ function one(s, dt) {
   // Valves are sized to pass the normal flow half open. In a shutdown separate valves close every outlet.
   const shut = !!s.tripped, push = (down) => Math.sqrt(Math.max(0, s.P - down) / (s.P0 - down)), x = (k) => (shut ? 0 : opening(L[k]) * 2);
   let w = s.q.water * x("water") * push(3), o = s.q.oil * x("oil") * push(5), g = s.q.gas * x("gas") * s.P / s.P0;
+  // src/sim/plant.js sets s.take: the most each line can pass on, as a share of normal flow.
+  if (s.take) { w = Math.min(w, s.take.water * s.q.water); o = Math.min(o, s.take.oil * s.q.oil); g = Math.min(g, s.take.gas * s.q.gas); }
   const wHere = s.Vw / dt + into.water, oHere = s.Vo / dt + into.oil;
   s.oily = 0; if (w > wHere) { s.oily = w - wHere; w = wHere; } // the water ran out, so oil leaves with it
   s.wet = s.hw > s.h * WEIR * 0.98 && o > 0 ? Math.min(1, (s.hw / s.h - WEIR) / 0.1) : 0; if (s.wet < 0) s.wet = 0;

@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { site, siteList, BASES, MOST_GAS } from "../src/sim/site.js";
 import * as V from "../src/sim/vessel.js";
+import * as P from "../src/sim/plant.js";
+import { LESSONS, blank, score } from "../src/sim/lessons.js";
 import * as H from "../src/sim/records.js";
 import { BASINS } from "../src/data/basins.js";
 import { PROJECTS } from "../src/data/projects.js";
@@ -39,3 +41,16 @@ test("odd files are handled: dates, semicolons with decimal commas, gaps, wrong 
   assert.ok(H.parse("").bad); assert.ok(H.parse("a,b\nx,y\nx,y\nx,y").bad); assert.ok(H.parse("t,a\n1,2\n1,3\n1,4").bad);
 });
 test("a site has its own address", () => { assert.equal(toUrl({ page: "site", site: "basin-rovuma_off" }), "/site/basin-rovuma_off"); const r = readUrl(new URL("https://x.test/site/project-venus")); assert.deepEqual([r.page, r.site], ["site", "project-venus"]); assert.equal(readUrl(new URL("https://x.test/site")).page, "site"); });
+test("the whole plant runs steadily everywhere when nothing is broken", () => { for (const x of siteList()) { const s = P.create(site(x.id)); P.step(s, 3600); assert.ok(P.calm(s), x.id + " " + s.tripped); } });
+test("a stopped pump spreads: full tank, flooded separator, liquid to the compressor; the spare pump prevents it", () => {
+  const go = (spare) => { const s = P.create(venus); P.step(s, 1800); P.breakUnit(s, "pump", "trip"); if (spare) P.sparePump(s, true); P.step(s, 5400); return s; }, bad = go(false), good = go(true);
+  assert.ok(bad.plant.tank > 90 && bad.tripped && bad.plant.faults.compressor); assert.ok(!good.tripped && good.plant.tank < 60);
+  assert.match(P.fixUnit(bad, "compressor"), /Drain/); P.drain(bad); assert.equal(P.fixUnit(bad, "compressor"), null);
+});
+test("a stopped compressor sends the gas to the flare and not into the sales line", () => { const s = P.create(venus); P.step(s, 1800); P.breakUnit(s, "compressor", "trip"); P.step(s, 600); const made = s.plant.made.gas; P.step(s, 600); assert.ok(s.plant.flareNow > 0.8); assert.ok(s.plant.made.gas - made < 1); });
+test("every lesson can be finished well, and scores badly when ignored", () => {
+  for (const l of LESSONS) {
+    const play = (act) => { const s = P.create(venus); P.step(s, 1800); l.start(s); s.plant.flared = s.plant.dirty = 0; const r = blank(), t0 = s.t; let down = false; while (s.t - t0 < l.minutes * 60) { P.step(s, 10); if (s.tripped && !down) r.trips++; down = !!s.tripped; if (act && s.t - t0 > 120) { act(s); act = null; r.found = s.t - t0; } if (P.calm(s)) { r.done = s.t - t0; break; } } return score(r, s.plant, l).total; };
+    const good = play((s) => { if (l.valve) { const k = l.valve, f = s.loops[k].fault; V.isolate(s, k); if (f) V.repair(s, k, V.FAULTS[f.type].part); V.restore(s, k); } if (l.unit) P.fixUnit(s, l.unit); }), none = play(null);
+    assert.ok(good >= 85, l.id + " good " + good); assert.ok(none <= 55, l.id + " ignored " + none); }
+});
