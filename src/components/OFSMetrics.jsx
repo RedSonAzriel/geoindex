@@ -96,7 +96,7 @@ export default function OFSMetrics(props) {
             <div key={p.id} style={{ marginBottom: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 13, marginBottom: 4 }}><span style={{ color: "#c8ced2" }}>{p.name}, {p.country}</span><b style={{ color: "#e4e8ea", whiteSpace: "nowrap" }}>${p.capex}bn</b></div>
               <div style={{ height: 10, borderRadius: 5, width: (p.capex / most) * 100 + "%", background: STAGE_CLR[p.stage] }}></div>
-              <div style={{ fontSize: 12, color: "#9aa3aa", marginTop: 5, lineHeight: 1.5 }}>{p.note} <a href={(p.sources.find(function (q) { return /cost/i.test(q[0]); }) || p.sources[0])[1]} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>Cost source</a></div>
+              <div style={{ fontSize: 12, color: "#9aa3aa", marginTop: 5, lineHeight: 1.5 }}>{p.note} <a href={"/site/project-" + p.id} style={{ color: "#34d399" }}>Walk a practice site</a>. <a href={(p.sources.find(function (q) { return /cost/i.test(q[0]); }) || p.sources[0])[1]} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>Cost source</a></div>
             </div>
           );
         })}

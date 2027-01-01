@@ -32,6 +32,7 @@ const Flares = lazy(()=>import("./components/Flares"));
 const Alerts = lazy(()=>import("./components/Alerts"));
 const Compare = lazy(()=>import("./components/Compare"));
 const PrivateData = lazy(()=>import("./components/PrivateData"));
+const Site = lazy(()=>import("./components/Site"));
 const Connections = lazy(()=>import("./components/Connections"));
 const Tour = lazy(()=>import("./components/Tour"));
 const Countries = lazy(()=>import("./components/Countries"));
@@ -72,12 +73,13 @@ const NAV_ITEMS = [
   {id:"private",label:"Private Data",icon:<Ico sz={17} c="currentColor"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></Ico>},
   {id:"sources",label:"Data & Sources",icon:<Ico sz={17} c="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></Ico>},
   {id:"ask",label:"Specialists",icon:<Ico sz={17} c="currentColor"><path d="M21 12a8 8 0 01-8 8H4l2.5-2.5A8 8 0 1121 12z"/><path d="M9 11h6"/><path d="M9 14h4"/></Ico>},
+  {id:"site",label:"Walk a Site",icon:<Ico sz={17} c="currentColor"><path d="M3 21h18"/><path d="M5 21v-7h14v7"/><path d="M9 14l3-11 3 11"/><path d="M10.4 9h3.2"/></Ico>},
   {id:"tools",label:"Engineering Tools",icon:<Ico sz={17} c="currentColor"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4L15 12l-3-3z"/></Ico>},
   {id:"fore",label:"Forecasts",icon:<Ico sz={17} c="currentColor"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></Ico>},
 ];
 
 // The menu, grouped. Every page in NAV_ITEMS belongs to one group.
-const NAV_GROUPS = [["Explore",["start","ask","dash","countries","map","lib","compare","links"]],["Opportunities",["rounds","leads","flares","news","alerts"]],["Tools",["fore","ofs","tools","reports"]],["My data",["private"]],["About",["notes","sources"]]];
+const NAV_GROUPS = [["Explore",["start","ask","dash","countries","map","lib","compare","links"]],["Opportunities",["rounds","leads","flares","news","alerts"]],["Tools",["site","fore","ofs","tools","reports"]],["My data",["private"]],["About",["notes","sources"]]];
 
 // ── PAGE META
 const PAGE_META = {
@@ -86,6 +88,7 @@ const PAGE_META = {
   lib:{title:"Data Library",crumb:"Reference data \u00B7 All Africa"},
   countries:{title:"Countries",crumb:"Basins, rounds, projects and terms, country by country"},
   compare:{title:"Compare",crumb:"Two to four basins side by side"},
+  site:{title:"Walk a Site",crumb:"Run a separator, take a valve apart, and replay a real upset"},
   links:{title:"Connections",crumb:"Companies, basins, projects and contracts, and how they are joined"},
   rounds:{title:"Licensing Rounds",crumb:"Bid deadlines \u00B7 All Africa"},
   news:{title:"What Changed",crumb:"News, deadlines and data updates \u00B7 All Africa"},
@@ -236,6 +239,7 @@ function Drawer({basin:b,onClose,sig,wl,onRounds,onCompare}) {
           <button className="g-close" aria-label="Close" onClick={onClose} style={S.xBtn}><Ico sz={15} c="#7d868d"><path d="M18 6L6 18M6 6l12 12"/></Ico></button>
         </div>
         <div style={{display:"flex",gap:8,marginBottom:14}}>
+          <a href={"/site/basin-"+b.id} style={S.act}>Walk a site</a>
           <a href={briefPath(b.id)} target="_blank" rel="noopener" style={{...S.act,background:"#34d399",borderColor:"#34d399",color:"#06281d"}}>Brief (PDF)</a>
           <CopyLink path={basinPath(b.id)} style={S.act}/>
           <button onClick={()=>onCompare(b.id)} style={S.act}>Compare</button>
@@ -318,19 +322,20 @@ export default function App() {
   // The guided tour drives the ordinary pages. While it is on, the address holds the tour step and not the page.
   const [tour,setTour]=useState(first.tour||null);
   const [item,setItem]=useState(first.item||null);
+  const [spot,setSpot]=useState(first.site||null);
   const [set,setSet]=useState(()=>readSet(first.set,BASINS));
   const last=useRef(null);
   useEffect(()=>{
-    const url=toUrl({tour,item,page,basin:sel&&sel.id,city,land,set:set.join(","),q,country:ctry,status:stat});
-    const place=tour?tourPath(tour):page+"|"+(item||"")+"|"+(sel?sel.id:"")+"|"+(land||"");
+    const url=toUrl({tour,item,site:spot,page,basin:sel&&sel.id,city,land,set:set.join(","),q,country:ctry,status:stat});
+    const place=tour?tourPath(tour):page+"|"+(item||"")+(spot||"")+"|"+(sel?sel.id:"")+"|"+(land||"");
     // A new page or basin gets its own Back step. Typing in the search box does not.
     if(url!==window.location.pathname+window.location.search) window.history[last.current===null||last.current===place?"replaceState":"pushState"](null,"",url);
     last.current=place;
     document.title=sel?sel.name+" - GeoIndex":page==="dash"?"GeoIndex: Africa Basin Explorer":(land&&fromSlug(land,BASINS)?fromSlug(land,BASINS)+" oil and gas":PAGE_META[page].title)+" - GeoIndex";
-  },[tour,item,page,sel,city,land,set,q,ctry,stat]);
+  },[tour,item,spot,page,sel,city,land,set,q,ctry,stat]);
   useEffect(()=>{
     const back=()=>{
-      const u=readUrl(window.location);setTour(u.tour||null);if(u.tour)return;setItem(u.item||null);
+      const u=readUrl(window.location);setTour(u.tour||null);if(u.tour)return;setItem(u.item||null);setSpot(u.site||null);
       setPage(u.page);setSelId(u.basin);setCity(u.city||null);setLand(u.land||null);if(u.page==="compare")setSet(readSet(u.set,BASINS));
       if(FILTERED.includes(u.page)){setQ(u.q);setCtry(known(COUNTRIES,u.country));setStat(known(STATUSES,u.status));}
     };
@@ -339,7 +344,7 @@ export default function App() {
   },[COUNTRIES]);
   const sig=useFieldSignals();
   const mobile=useIsMobile();
-  const go=(id)=>{setPage(id);setSel(null);setCity(null);setLand(null);setItem(null);window.scrollTo(0,0);};
+  const go=(id)=>{setPage(id);setSel(null);setCity(null);setLand(null);setItem(null);setSpot(null);window.scrollTo(0,0);};
   const show=v=>{setPage(v.page);setSelId(v.basin||null);setLand(v.land||null);setCity(null);setQ("");setCtry("All");setStat("All");window.scrollTo(0,0);};
   const guest=tour?fromSlug(tour.land,BASINS)||undefined:undefined;
   const wl=useWatchlist();
@@ -384,7 +389,7 @@ export default function App() {
         </header>
         {/* Content */}
         {!FILTERED.includes(page)?(
-        <div className="g-body" style={S.body}><Suspense fallback={<Loading/>}>{page==="links"?<Connections item={item} onItem={x=>{setItem(x);window.scrollTo(0,0);}}/>:page==="countries"?<Countries basins={BASINS} land={land} onLand={x=>{setLand(x);window.scrollTo(0,0);}} onBasin={id=>setSel(BASINS.find(b=>b.id===id))} onNav={go} sig={sig}/>:page==="ask"?<Ask basins={BASINS} onNav={go} name={id=>PAGE_META[id].title} onBasin={id=>setSel(BASINS.find(b=>b.id===id))}/>:page==="start"?<Start basins={BASINS} onTour={l=>setTour({land:l,step:1})} onNav={go} name={id=>PAGE_META[id].title}/>:page==="tools"?<Tools/>:page==="lab"?<Lab basins={BASINS}/>:page==="rounds"?<Rounds basins={BASINS} onBasin={setSel}/>:page==="news"?<Changes onBasin={id=>setSel(BASINS.find(b=>b.id===id))} onRounds={()=>go("rounds")}/>:page==="notes"?<FieldNotes/>:page==="ofs"?<OFSMetrics key={guest||"all"} country={guest}/>:page==="leads"?<Leads key={guest||"all"} country={guest} onBasin={id=>setSel(BASINS.find(b=>b.id===id))}/>:page==="flares"?<Flares key={guest||"all"} country={guest}/>:page==="alerts"?<Alerts basins={BASINS} watched={wl.names}/>:page==="compare"?<Compare basins={BASINS} ids={set} onIds={setSet} onBasin={setSel}/>:page==="private"?<PrivateData/>:page==="reports"?<Reports key={guest||"all"} country={guest} basins={BASINS}/>:page==="fore"?<Forecasts basins={BASINS}/>:<DataSources/>}</Suspense></div>
+        <div className="g-body" style={S.body}><Suspense fallback={<Loading/>}>{page==="site"?<Site id={spot} onSite={x=>{setSpot(x);window.scrollTo(0,0);}}/>:page==="links"?<Connections item={item} onItem={x=>{setItem(x);window.scrollTo(0,0);}}/>:page==="countries"?<Countries basins={BASINS} land={land} onLand={x=>{setLand(x);window.scrollTo(0,0);}} onBasin={id=>setSel(BASINS.find(b=>b.id===id))} onNav={go} sig={sig}/>:page==="ask"?<Ask basins={BASINS} onNav={go} name={id=>PAGE_META[id].title} onBasin={id=>setSel(BASINS.find(b=>b.id===id))}/>:page==="start"?<Start basins={BASINS} onTour={l=>setTour({land:l,step:1})} onNav={go} name={id=>PAGE_META[id].title}/>:page==="tools"?<Tools/>:page==="lab"?<Lab basins={BASINS}/>:page==="rounds"?<Rounds basins={BASINS} onBasin={setSel}/>:page==="news"?<Changes onBasin={id=>setSel(BASINS.find(b=>b.id===id))} onRounds={()=>go("rounds")}/>:page==="notes"?<FieldNotes/>:page==="ofs"?<OFSMetrics key={guest||"all"} country={guest}/>:page==="leads"?<Leads key={guest||"all"} country={guest} onBasin={id=>setSel(BASINS.find(b=>b.id===id))}/>:page==="flares"?<Flares key={guest||"all"} country={guest}/>:page==="alerts"?<Alerts basins={BASINS} watched={wl.names}/>:page==="compare"?<Compare basins={BASINS} ids={set} onIds={setSet} onBasin={setSel}/>:page==="private"?<PrivateData/>:page==="reports"?<Reports key={guest||"all"} country={guest} basins={BASINS}/>:page==="fore"?<Forecasts basins={BASINS}/>:<DataSources/>}</Suspense></div>
         ):(
         <div className="g-body" style={S.body}>
           {page==="dash"&&<KPIs data={filtered}/>}
