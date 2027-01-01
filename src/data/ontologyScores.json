@@ -2,8 +2,8 @@
  "made": "2027-01-01",
  "basins": 38,
  "studies": 22,
- "objects": 1169,
- "links": 2250,
+ "objects": 1226,
+ "links": 2371,
  "counts": {
   "basin": 86,
   "country": 48,
@@ -15,11 +15,13 @@
   "project": 12,
   "contract": 6,
   "work": 36,
-  "company": 66,
+  "company": 90,
   "round": 14,
   "figure": 27,
   "well": 112,
-  "flare": 276
+  "flare": 276,
+  "licence": 14,
+  "field": 19
  },
  "need": 0.9,
  "use": "type",

@@ -23,6 +23,7 @@ export const EVENTS = [
 ];
 
 export const DATA = [
+  { date: "2027-01-01", kind: "data", title: "Who owns what", text: "Connections now holds 14 licences with each owner's share, and the fields inside them. Every link says whether it was reported, worked out or sorted by us. Alerts can follow a company." },
   { date: "2027-01-01", kind: "data", title: "Earthquakes on the map", text: "Switch on Earthquakes on the Basin Map to see those of magnitude 4 or more in the past year, from USGS, updated every few minutes." },
   { date: "2027-01-01", kind: "data", title: "Connections: see how everything is joined", text: "Pick a company, basin, project or well and see every record tied to it. The same model now tests which forecasting methods can be trusted." },
   { date: "2027-01-01", kind: "data", title: "Plant in 3D", text: "Engineering Tools can draw a typical oil plant in 3D, sized from the oil, water and gas you enter." },

@@ -9,7 +9,7 @@ import { useIsMobile } from "./useIsMobile";
 var inp = { height: 42, width: "100%", background: "#0b0c0e", border: "1px solid #2d3237", borderRadius: 8, color: "#e4e8ea", padding: "0 12px", fontFamily: "inherit", fontSize: 14 };
 var BTN = { minHeight: 38, padding: "0 14px", borderRadius: 8, border: "1px solid #2d3237", background: "#171a1d", color: "#e4e8ea", fontFamily: "inherit", fontSize: 13, fontWeight: 600, cursor: "pointer" };
 var dot = function (t) { return <i aria-hidden="true" style={{ display: "inline-block", width: 9, height: 9, borderRadius: 5, background: O.TYPES[t].color, marginRight: 8, flexShrink: 0 }} />; };
-var FIRST = ["company:saipem", "company:totalenergies", "basin:lower_congo", "project:moz_lng", "country:nigeria"], SHOW = 8;
+var FIRST = ["company:totalenergies", "licence:mz_area1", "company:saipem", "basin:lower_congo", "project:moz_lng", "country:nigeria"], SHOW = 8;
 var cut = function (s, n) { return s.length > n ? s.slice(0, n - 1).trim() + "…" : s; };
 
 function Picture(props) {
@@ -37,12 +37,18 @@ function Pick(props) {
     </div>
   );
 }
+// Where a group of links comes from: a source, a calculation, or our own sorting.
+function Basis(props) {
+  var l = props.link, src = l.how === "reported" ? l.src[0] : null;
+  return <p style={{ fontSize: 12, color: "#9aa3aa", marginTop: 4 }}>{src ? <>Reported, for example by <a href={src[1]} target="_blank" rel="noopener noreferrer" style={{ color: "#60a5fa" }}>{cut(src[0], 44)}</a>{l.as ? " (" + l.as + ")" : ""}</> : O.HOW[l.how].label + ". " + O.HOW[l.how].text}</p>;
+}
 function Group(props) {
   var s = useState(false), x = props.x, list = s[0] ? x.items : x.items.slice(0, SHOW);
   return (
     <section style={{ borderTop: "1px solid #24282c", padding: "12px 0" }}>
       <h3 style={{ fontSize: 13, fontWeight: 600, color: "#9aa3aa", marginBottom: 6 }}>{x.title} <span className="g-num">{x.items.length}</span></h3>
       {list.map(function (i) { return <button key={i.node.id} type="button" onClick={function () { props.onPick(i.node.id); }} style={{ display: "flex", alignItems: "baseline", width: "100%", minHeight: 34, textAlign: "left", background: "none", border: 0, color: "#e4e8ea", padding: "5px 0", fontFamily: "inherit", fontSize: 13, lineHeight: 1.45, cursor: "pointer" }}>{dot(i.node.type)}<span>{i.node.name}{i.notes.length > 0 && <span style={{ color: "#9aa3aa" }}>: {i.notes.join("; ")}</span>}</span></button>; })}
+      {list[0] && <Basis link={list[0].link} />}
       {x.items.length > SHOW && <button type="button" onClick={function () { s[1](!s[0]); }} style={{ background: "none", border: 0, color: "#60a5fa", fontFamily: "inherit", fontSize: 13, padding: "6px 0", cursor: "pointer" }}>{s[0] ? "Show fewer" : "Show all " + x.items.length}</button>}
     </section>
   );
@@ -52,7 +58,7 @@ function Explore(props) {
   useEffect(function () { to[1](null); }, [id]);
   if (!id) return (
     <div style={{ display: "grid", gap: 16 }}>
-      <section style={ST.card}><h2 style={ST.h}>Find anything and see what it is joined to</h2><p style={Object.assign({}, ST.p, { marginBottom: 12 })}>Every basin, company, project, contract and well in GeoIndex, and the links between them.</p><Pick g={g} label="Company, basin, project, country or well" onPick={props.onPick} />
+      <section style={ST.card}><h2 style={ST.h}>Find anything and see what it is joined to</h2><p style={Object.assign({}, ST.p, { marginBottom: 12 })}>Every basin, company, licence, field, project and well in GeoIndex, and the links between them.</p><Pick g={g} label="Company, basin, project, country or well" onPick={props.onPick} />
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>{FIRST.filter(function (f) { return g.nodes.has(f); }).map(function (f) { return <button key={f} type="button" onClick={function () { props.onPick(f); }} style={Object.assign({}, BTN, { minHeight: 38 })}>{g.nodes.get(f).name}</button>; })}</div></section>
       <section style={ST.card}><h2 style={ST.h}>Companies with the most links</h2>{[...g.nodes.values()].filter(function (x) { return x.type === "company"; }).sort(function (a, b) { return O.degree(g, b.id) - O.degree(g, a.id); }).slice(0, 12).map(function (x) { return <button key={x.id} type="button" onClick={function () { props.onPick(x.id); }} style={{ display: "flex", justifyContent: "space-between", width: "100%", minHeight: 36, alignItems: "center", background: "none", border: 0, borderBottom: "1px solid #1c2023", color: "#e4e8ea", fontFamily: "inherit", fontSize: 13, cursor: "pointer" }}><span>{x.name}</span><span className="g-num" style={{ color: "#9aa3aa" }}>{O.degree(g, x.id)}</span></button>; })}</section>
       <section style={ST.card}><h2 style={ST.h}>What the model holds</h2><div style={{ display: "flex", flexWrap: "wrap", gap: "6px 18px" }}>{Object.keys(c).map(function (t) { return <span key={t} style={{ fontSize: 13, color: "#c8ced2" }}>{dot(t)}{O.TYPES[t].many} <b className="g-num">{c[t]}</b></span>; })}</div>

@@ -23,7 +23,7 @@ test("a follower of a basin hears about rounds in it, and nobody hears about the
   assert.ok(!alertItems({ countries: ["Kenya"], basins: [] }, day("2027-01-20")).some((x) => x.title.startsWith("Algeria")));
 });
 test("only real places are kept, and feeds escape what they print", () => {
-  assert.deepEqual(cleanFollow({ countries: ["Kenya", "<script>"], basins: "lamu,nope,lamu" }, BASINS), { countries: ["Kenya"], basins: ["lamu"] });
+  assert.deepEqual(cleanFollow({ countries: ["Kenya", "<script>"], basins: "lamu,nope,lamu" }, BASINS), { countries: ["Kenya"], basins: ["lamu"], companies: [] });
   const rss = toRss(NG, "https://x.test", day("2026-12-30"));
   assert.ok(rss.includes("<item>") && !/&(?!amp;|lt;|gt;|quot;)/.test(rss));
   assert.ok(!toEmail([{ due: false, title: "<b>x</b>", text: "", source: "s", url: "javascript:alert(1)" }], "https://x.test", "https://x.test/s").html.includes("javascript:"));

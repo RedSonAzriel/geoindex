@@ -127,6 +127,7 @@ CREATE TABLE IF NOT EXISTS alert_subs (
   last_sent   date,
   created_at  timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE alert_subs ADD COLUMN IF NOT EXISTS companies text[] NOT NULL DEFAULT '{}';
 CREATE TABLE IF NOT EXISTS alert_sent (
   sub_id   uuid NOT NULL REFERENCES alert_subs (id) ON DELETE CASCADE,
   key      text NOT NULL,

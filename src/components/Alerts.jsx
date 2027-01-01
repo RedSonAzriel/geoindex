@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { followQuery, alertItems, MAX_FOLLOW } from "../data/alerts";
+import { followQuery, alertItems, companyNames, MAX_FOLLOW } from "../data/alerts";
 import { countriesOf } from "../data/report";
 import { fmtDay } from "../data/rounds";
 import { safeHref } from "./safeUrl";
@@ -13,8 +13,8 @@ var btn = { display: "inline-flex", alignItems: "center", minHeight: 40, padding
 var quiet = Object.assign({}, btn, { background: "#171a1d", borderColor: "#2d3237", color: "#c8ced2", fontWeight: 600 });
 
 function first(basins, watched) {
-  try { var o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.countries) && Array.isArray(o.basins)) return o; } catch (e) { /* start from the watchlist */ }
-  return { countries: [], basins: basins.filter(function (b) { return watched.indexOf(b.name) >= 0; }).map(function (b) { return b.id; }) };
+  try { var o = JSON.parse(localStorage.getItem(KEY)); if (o && Array.isArray(o.countries) && Array.isArray(o.basins)) return { countries: o.countries, basins: o.basins, companies: Array.isArray(o.companies) ? o.companies : [] }; } catch (e) { /* start from the watchlist */ }
+  return { countries: [], basins: basins.filter(function (b) { return watched.indexOf(b.name) >= 0; }).map(function (b) { return b.id; }), companies: [] };
 }
 
 export default function Alerts(props) {
@@ -22,16 +22,16 @@ export default function Alerts(props) {
   var ms = useState(false), es = useState(""), rs = useState(null), busy = useState(false);
   useEffect(function () { var dead = false; fetch("/api/alerts").then(function (r) { return r.json(); }).then(function (j) { if (!dead) ms[1](!!j.email); }).catch(function () {}); return function () { dead = true; }; }, []);
   function flip(k, v) {
-    var o = { countries: f.countries, basins: f.basins }; o[k] = o[k].indexOf(v) >= 0 ? o[k].filter(function (x) { return x !== v; }) : o[k].concat(v).slice(0, MAX_FOLLOW);
+    var o = { countries: f.countries, basins: f.basins, companies: f.companies }; o[k] = o[k].indexOf(v) >= 0 ? o[k].filter(function (x) { return x !== v; }) : o[k].concat(v).slice(0, MAX_FOLLOW);
     fs[1](o); try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* not kept */ }
   }
-  var n = f.countries.length + f.basins.length, query = followQuery(f), items = n ? alertItems(f) : [];
-  var rows = countriesOf(props.basins).map(function (c) { return { k: "countries", v: c, name: c, sub: "Whole country" }; }).concat(props.basins.map(function (b) { return { k: "basins", v: b.id, name: b.name, sub: b.country }; }));
+  var n = f.countries.length + f.basins.length + f.companies.length, query = followQuery(f), items = n ? alertItems(f) : [];
+  var rows = countriesOf(props.basins).map(function (c) { return { k: "countries", v: c, name: c, sub: "Whole country" }; }).concat(props.basins.map(function (b) { return { k: "basins", v: b.id, name: b.name, sub: b.country }; }), companyNames().map(function (c) { return { k: "companies", v: c, name: c, sub: "Company" }; }));
   var on = function (r) { return f[r.k].indexOf(r.v) >= 0; };
   var shown = rows.filter(function (r) { return on(r) || !q || (r.name + " " + r.sub).toLowerCase().indexOf(q) >= 0; }).sort(function (a, b) { return on(b) - on(a); });
   function ask(e) {
     e.preventDefault(); busy[1](true); rs[1](null);
-    fetch("/api/alerts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: es[0], countries: f.countries, basins: f.basins }) })
+    fetch("/api/alerts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: es[0], countries: f.countries, basins: f.basins, companies: f.companies }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, text: r.ok ? "Check your email and open the link to start. It works for 48 hours." : r.status === 429 ? "Too many tries. Please wait an hour." : j.error }; }); })
       .catch(function () { return { ok: false, text: "That did not go through. Check your connection and try again." }; })
       .then(function (r) { rs[1](r); busy[1](false); });
@@ -40,8 +40,8 @@ export default function Alerts(props) {
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,340px),1fr))", gap: 16, alignItems: "start" }}>
       <section style={card}>
         <h2 style={h}>What to follow</h2>
-        <p style={p}>{n ? n + " chosen. Kept in this browser." : "Choose countries or basins. Basins on your watchlist are added for you."}</p>
-        <input aria-label="Find a country or basin" value={qs[0]} onChange={function (e) { qs[1](e.target.value); }} placeholder="Find a country or basin" style={field} />
+        <p style={p}>{n ? n + " chosen. Kept in this browser." : "Choose countries, basins or companies. Following a company covers the projects it owns, runs or supplies. Basins on your watchlist are added for you."}</p>
+        <input aria-label="Find a country, basin or company" value={qs[0]} onChange={function (e) { qs[1](e.target.value); }} placeholder="Find a country, basin or company" style={field} />
         <div style={{ maxHeight: 380, overflowY: "auto", marginTop: 8 }}>{shown.map(function (r) { return <label key={r.k + r.v} style={{ display: "flex", gap: 10, alignItems: "center", minHeight: 36, fontSize: 13, color: "#c8ced2", cursor: "pointer" }}><input type="checkbox" checked={on(r)} onChange={function () { flip(r.k, r.v); }} />{r.name}<span style={{ color: "#9aa3aa", fontSize: 12 }}>{r.sub}</span></label>; })}</div>
       </section>
       <div style={{ display: "grid", gap: 16, minWidth: 0 }}>

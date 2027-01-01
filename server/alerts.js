@@ -34,10 +34,10 @@ api.post('/alerts', rateLimit({ windowMs: 36e5, max: 10 }), express.json({ limit
     if (!emailOn()) return res.status(503).json({ error: 'Email alerts are not switched on.' });
     var m = await load(), to = mailer.address(req.body && req.body.email), f = m.a.cleanFollow(req.body, m.basins);
     if (!to) return res.status(400).json({ error: 'That email address does not look right.' });
-    if (!f.basins.length && !f.countries.length) return res.status(400).json({ error: 'Choose at least one country or basin.' });
+    if (!f.basins.length && !f.countries.length && !f.companies.length) return res.status(400).json({ error: 'Choose at least one country, basin or company.' });
     var n = (perEmail.get(to) || 0) + 1; perEmail.set(to, n);
     if (n <= 3) {
-      var url = web.site() + '/alerts/confirm?t=' + tokens.sign('alert-on', { e: to, b: f.basins, c: f.countries }, 48);
+      var url = web.site() + '/alerts/confirm?t=' + tokens.sign('alert-on', { e: to, b: f.basins, c: f.countries, o: f.companies }, 48);
       await mailer.send({ to: to, subject: 'Confirm your GeoIndex alerts', text: 'Open this link to start your alerts:\n' + url + '\n\nIt works for 48 hours. If you did not ask for this, ignore it and nothing will be sent.\n',
         html: '<div style="font:14px/1.5 Arial,sans-serif;color:#1f2933"><p>Confirm that you want GeoIndex alerts for the places you chose.</p><p><a href="' + url + '">Start my alerts</a></p><p style="font-size:12px;color:#52606d">The link works for 48 hours. If you did not ask for this, ignore it and nothing will be sent.</p></div>' });
     }
@@ -58,9 +58,9 @@ pages.get('/alerts/confirm', function (req, res) {
 pages.post('/alerts/confirm', form, wrap(async function (req, res) {
   var d = emailOn() && tokens.verify('alert-on', req.body.t);
   if (!d) return res.status(400).type('html').send(OLD);
-  var m = await load(), f = m.a.cleanFollow({ basins: d.b, countries: d.c }, m.basins);
+  var m = await load(), f = m.a.cleanFollow({ basins: d.b, countries: d.c, companies: d.o }, m.basins);
   await db.transaction(async function (c) {
-    var id = (await c.query('INSERT INTO alert_subs (email, basins, countries) VALUES ($1, $2, $3) ON CONFLICT (email) DO UPDATE SET basins = EXCLUDED.basins, countries = EXCLUDED.countries RETURNING id', [d.e, f.basins, f.countries])).rows[0].id;
+    var id = (await c.query('INSERT INTO alert_subs (email, basins, countries, companies) VALUES ($1, $2, $3, $4) ON CONFLICT (email) DO UPDATE SET basins = EXCLUDED.basins, countries = EXCLUDED.countries, companies = EXCLUDED.companies RETURNING id', [d.e, f.basins, f.countries, f.companies])).rows[0].id;
     // Past changes count as seen, so the first email is about what happens next. Deadlines already near are still sent.
     var seen = m.a.alertItems(f).filter(function (x) { return !x.due; }).map(function (x) { return x.key; });
     await c.query('INSERT INTO alert_sent (sub_id, key) SELECT $1, unnest($2::text[]) ON CONFLICT DO NOTHING', [id, seen]);
@@ -92,7 +92,7 @@ async function run(now, send) {
       var s = subs[i];
       try {
         var had = new Set((await db.query('SELECT key FROM alert_sent WHERE sub_id = $1', [s.id])).rows.map(function (r) { return r.key; }));
-        var items = m.a.alertItems({ basins: s.basins, countries: s.countries }, now).filter(function (x) { return !had.has(x.key); });
+        var items = m.a.alertItems({ basins: s.basins, countries: s.countries, companies: s.companies || [] }, now).filter(function (x) { return !had.has(x.key); });
         if (!items.length) continue;
         var stop = web.site() + '/alerts/stop?t=' + tokens.sign('alert-off', { id: s.id }, 0), mail = m.a.toEmail(items, web.site(), stop);
         await (send || mailer.send)({ to: s.email, subject: mail.subject, html: mail.html, text: mail.text, headers: { 'List-Unsubscribe': '<' + stop + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } });

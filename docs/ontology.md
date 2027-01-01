@@ -4,12 +4,34 @@ An ontology is a list of the kinds of things in a subject and the named links be
 
 ## How it works
 
-- **Objects** have a type: basin, country, company, project, upcoming work, licensing round, contract, well, rock formation, play, infrastructure, gas flare, published figure, study, basin type.
+- **Objects** have a type: basin, country, company, project, upcoming work, licensing round, contract, licence or venture, field, well, rock formation, play, infrastructure, gas flare, published figure, study, basin type.
 - **Links** have a name and a direction, such as `awarded_to` from a piece of work to a company. `RELS` says which types each link may join.
 - **Nothing is typed in twice.** `build()` reads the site's data files every time, so an object cannot drift from its record. To change an object, change its record.
 - **Every object says where it came from**, with a page to open, a source link, or both where the record has them.
 - **One company, one object.** `NAMES` joins spellings ("OneSubsea", "SLB OneSubsea") and splits joint awards. A test fails when a new record has a joined-up name that is not in the table.
 - **Checks run on every test run:** no broken links, no link between the wrong types, nothing joined to nothing.
+
+- **Every link says how sure it is.** *Reported* links carry the source they came from, and a date where there is one. *Worked out* links are calculated from positions. *Our reading* marks sorting done by GeoIndex with no source of its own. A test fails if a reported link has no source.
+
+## Owners and fields
+
+`src/data/licences.js` holds 14 licences and ventures, who owns what share, and the fields under them. This is a start: it covers the announced projects and Mopane. Add a licence only with a source for its shares. A test checks that each adds up to 100%.
+
+## On the server
+
+`server/ontology.js` builds the model once and answers questions from any part of the site or another program. Read only, no key.
+
+| Address | Answer |
+|---|---|
+| `/api/ontology` | Types, what each link means, counts |
+| `/api/ontology/find?q=eni&type=company` | Objects by name |
+| `/api/ontology/object/company:eni` | One object and every link, with source, date and certainty |
+| `/api/ontology/path?from=company:saipem&to=company:tullow-oil` | How two things are joined |
+| `/api/ontology/all` | Everything |
+
+- **Ask** reads it for who owns what, who is active in a basin, who works next door, and how two companies are joined.
+- **Alerts** can follow a company. News about a project it owns, runs or supplies then reaches the follower, with the reason.
+- Still to do: rigs and vessels, regulators, more licences, and a dated history, which needs the database.
 
 To add a link type: add it to `RELS`, create it in `build()`, and add an input to `INPUTS` in `learn.js` if forecasts should see it.
 
