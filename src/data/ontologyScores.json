@@ -1,0 +1,708 @@
+{
+ "made": "2027-01-01",
+ "basins": 38,
+ "studies": 22,
+ "objects": 1169,
+ "links": 2250,
+ "counts": {
+  "basin": 86,
+  "country": 48,
+  "setting": 6,
+  "formation": 160,
+  "play": 66,
+  "study": 20,
+  "infra": 234,
+  "project": 12,
+  "contract": 6,
+  "work": 36,
+  "company": 66,
+  "round": 14,
+  "figure": 27,
+  "well": 112,
+  "flare": 276
+ },
+ "need": 0.9,
+ "use": "type",
+ "methods": [
+  {
+   "id": "type",
+   "label": "Typical for its basin type",
+   "error": 1.257,
+   "factor": 1.894,
+   "beatsRule": null
+  },
+  {
+   "id": "rock",
+   "label": "Facts about the basin alone",
+   "error": 1.343,
+   "factor": 2.975,
+   "beatsRule": 0.173
+  },
+  {
+   "id": "linked",
+   "label": "Facts and linked records",
+   "error": 1.229,
+   "factor": 2.576,
+   "beatsRule": 0.6
+  },
+  {
+   "id": "similar",
+   "label": "Average of the five most alike",
+   "error": 1.289,
+   "factor": 2.419,
+   "beatsRule": 0.304
+  }
+ ],
+ "linksHelp": 0.945,
+ "shuffled": {
+  "asGood": 17,
+  "runs": 200
+ },
+ "cover": 0.763,
+ "correlations": [
+  {
+   "id": "craton",
+   "label": "Sits inside a continent",
+   "set": "rock",
+   "r": -0.643,
+   "p": 0,
+   "holds": true
+  },
+  {
+   "id": "ports",
+   "label": "Ports nearby",
+   "set": "links",
+   "r": 0.638,
+   "p": 0,
+   "holds": true
+  },
+  {
+   "id": "margin",
+   "label": "Is a passive margin",
+   "set": "rock",
+   "r": 0.538,
+   "p": 0,
+   "holds": true
+  },
+  {
+   "id": "kin",
+   "label": "Producing basins that share a play",
+   "set": "links",
+   "r": -0.537,
+   "p": 0.001,
+   "holds": true
+  },
+  {
+   "id": "depth",
+   "label": "Average depth",
+   "set": "rock",
+   "r": 0.525,
+   "p": 0.001,
+   "holds": true
+  },
+  {
+   "id": "work",
+   "label": "Projects and upcoming work",
+   "set": "links",
+   "r": 0.524,
+   "p": 0.001,
+   "holds": true
+  },
+  {
+   "id": "stage",
+   "label": "Stage, from frontier to producing",
+   "set": "rock",
+   "r": 0.225,
+   "p": 0.166,
+   "holds": false
+  },
+  {
+   "id": "rounds",
+   "label": "Licensing rounds",
+   "set": "links",
+   "r": 0.165,
+   "p": 0.315,
+   "holds": false
+  },
+  {
+   "id": "rift",
+   "label": "Is a rift",
+   "set": "rock",
+   "r": 0.158,
+   "p": 0.358,
+   "holds": false
+  },
+  {
+   "id": "pipelines",
+   "label": "Pipelines nearby",
+   "set": "links",
+   "r": -0.062,
+   "p": 0.708,
+   "holds": false
+  },
+  {
+   "id": "area",
+   "label": "Area of the basin",
+   "set": "rock",
+   "r": 0.032,
+   "p": 0.854,
+   "holds": false
+  },
+  {
+   "id": "flares",
+   "label": "Gas flares inside it",
+   "set": "links",
+   "r": -0.011,
+   "p": 0.944,
+   "holds": false
+  }
+ ],
+ "forecasts": [
+  {
+   "id": "tellian",
+   "low": 430,
+   "mid": 2300,
+   "high": 8400,
+   "alike": [
+    "outeniqua",
+    "malawi",
+    "tanganyika",
+    "gulf_suez",
+    "melut"
+   ]
+  },
+  {
+   "id": "dahomey",
+   "low": 1200,
+   "mid": 6000,
+   "high": 22000,
+   "alike": [
+    "gabon",
+    "essaouira",
+    "msgbc",
+    "pelagian",
+    "outeniqua"
+   ]
+  },
+  {
+   "id": "doba",
+   "low": 500,
+   "mid": 2600,
+   "high": 9700,
+   "alike": [
+    "melut",
+    "muglad",
+    "gulf_suez",
+    "albertine_ug",
+    "chad_termit"
+   ]
+  },
+  {
+   "id": "cuvette",
+   "low": 77,
+   "mid": 400,
+   "high": 1500,
+   "alike": [
+    "taoudeni",
+    "tindouf",
+    "kufra",
+    "hamra",
+    "reggane"
+   ]
+  },
+  {
+   "id": "w_desert",
+   "low": 500,
+   "mid": 2600,
+   "high": 9700,
+   "alike": [
+    "gulf_suez",
+    "sirte",
+    "chad_termit",
+    "muglad",
+    "pelagian"
+   ]
+  },
+  {
+   "id": "komombo",
+   "low": 500,
+   "mid": 2600,
+   "high": 9700,
+   "alike": [
+    "chad_termit",
+    "muglad",
+    "sirte",
+    "melut",
+    "gulf_suez"
+   ]
+  },
+  {
+   "id": "red_sea_er",
+   "low": 500,
+   "mid": 2600,
+   "high": 9700,
+   "alike": [
+    "malawi",
+    "outeniqua",
+    "tanganyika",
+    "muglad",
+    "morondava"
+   ]
+  },
+  {
+   "id": "danakil",
+   "low": 500,
+   "mid": 2600,
+   "high": 9700,
+   "alike": [
+    "malawi",
+    "tanganyika",
+    "outeniqua",
+    "melut",
+    "muglad"
+   ]
+  },
+  {
+   "id": "ogaden",
+   "low": 77,
+   "mid": 400,
+   "high": 1500,
+   "alike": [
+    "reggane",
+    "tindouf",
+    "kufra",
+    "murzuq",
+    "taoudeni"
+   ]
+  },
+  {
+   "id": "gambela",
+   "low": 500,
+   "mid": 2600,
+   "high": 9700,
+   "alike": [
+    "malawi",
+    "melut",
+    "tanganyika",
+    "muglad",
+    "albertine_ug"
+   ]
+  },
+  {
+   "id": "blue_nile",
+   "low": 77,
+   "mid": 400,
+   "high": 1500,
+   "alike": [
+    "tindouf",
+    "kufra",
+    "reggane",
+    "taoudeni",
+    "hamra"
+   ]
+  },
+  {
+   "id": "rift_eth",
+   "low": 500,
+   "mid": 2600,
+   "high": 9700,
+   "alike": [
+    "malawi",
+    "tanganyika",
+    "outeniqua",
+    "melut",
+    "muglad"
+   ]
+  },
+  {
+   "id": "volta",
+   "low": 77,
+   "mid": 400,
+   "high": 1500,
+   "alike": [
+    "tindouf",
+    "kufra",
+    "hamra",
+    "reggane",
+    "taoudeni"
+   ]
+  },
+  {
+   "id": "keta",
+   "low": 430,
+   "mid": 2300,
+   "high": 8400,
+   "alike": [
+    "melrhir",
+    "seychelles",
+    "morocco_off",
+    "namibe",
+    "orange_za"
+   ]
+  },
+  {
+   "id": "anza",
+   "low": 500,
+   "mid": 2600,
+   "high": 9700,
+   "alike": [
+    "tanganyika",
+    "outeniqua",
+    "malawi",
+    "morondava",
+    "muglad"
+   ]
+  },
+  {
+   "id": "mandera",
+   "low": 77,
+   "mid": 400,
+   "high": 1500,
+   "alike": [
+    "malawi",
+    "tanganyika",
+    "tindouf",
+    "outeniqua",
+    "reggane"
+   ]
+  },
+  {
+   "id": "cyrenaica",
+   "low": 1200,
+   "mid": 6000,
+   "high": 22000,
+   "alike": [
+    "seychelles",
+    "lamu",
+    "morocco_off",
+    "msgbc",
+    "orange_za"
+   ]
+  },
+  {
+   "id": "majunga",
+   "low": 1200,
+   "mid": 6000,
+   "high": 22000,
+   "alike": [
+    "seychelles",
+    "orange_za",
+    "morocco_off",
+    "namibe",
+    "liberia"
+   ]
+  },
+  {
+   "id": "tarfaya",
+   "low": 1200,
+   "mid": 6000,
+   "high": 22000,
+   "alike": [
+    "orange_za",
+    "seychelles",
+    "morocco_off",
+    "liberia",
+    "namibe"
+   ]
+  },
+  {
+   "id": "rovuma_on",
+   "low": 1200,
+   "mid": 6000,
+   "high": 22000,
+   "alike": [
+    "essaouira",
+    "seychelles",
+    "orange_za",
+    "morocco_off",
+    "namibe"
+   ]
+  },
+  {
+   "id": "save_lim",
+   "low": 1200,
+   "mid": 6000,
+   "high": 22000,
+   "alike": [
+    "orange_za",
+    "morocco_off",
+    "malawi",
+    "namibe",
+    "morondava"
+   ]
+  },
+  {
+   "id": "orange_na",
+   "low": 1200,
+   "mid": 6000,
+   "high": 22000,
+   "alike": [
+    "gulf_guinea",
+    "kwanza",
+    "morocco_off",
+    "gabon",
+    "orange_za"
+   ]
+  },
+  {
+   "id": "walvis",
+   "low": 1200,
+   "mid": 6000,
+   "high": 22000,
+   "alike": [
+    "orange_za",
+    "seychelles",
+    "morocco_off",
+    "namibe",
+    "liberia"
+   ]
+  },
+  {
+   "id": "kavango",
+   "low": 500,
+   "mid": 2600,
+   "high": 9700,
+   "alike": [
+    "malawi",
+    "tanganyika",
+    "outeniqua",
+    "morondava",
+    "melut"
+   ]
+  },
+  {
+   "id": "owambo",
+   "low": 77,
+   "mid": 400,
+   "high": 1500,
+   "alike": [
+    "taoudeni",
+    "kufra",
+    "tindouf",
+    "seychelles",
+    "hamra"
+   ]
+  },
+  {
+   "id": "iullemmeden",
+   "low": 77,
+   "mid": 400,
+   "high": 1500,
+   "alike": [
+    "kufra",
+    "hamra",
+    "taoudeni",
+    "tindouf",
+    "murzuq"
+   ]
+  },
+  {
+   "id": "benue",
+   "low": 500,
+   "mid": 2600,
+   "high": 9700,
+   "alike": [
+    "muglad",
+    "melut",
+    "chad_termit",
+    "gulf_suez",
+    "melrhir"
+   ]
+  },
+  {
+   "id": "rw_rift",
+   "low": 500,
+   "mid": 2600,
+   "high": 9700,
+   "alike": [
+    "melut",
+    "malawi",
+    "albertine_ug",
+    "tanganyika",
+    "gulf_suez"
+   ]
+  },
+  {
+   "id": "somalia_coast",
+   "low": 1200,
+   "mid": 6000,
+   "high": 22000,
+   "alike": [
+    "liberia",
+    "namibe",
+    "morocco_off",
+    "seychelles",
+    "orange_za"
+   ]
+  },
+  {
+   "id": "mudugh",
+   "low": 1200,
+   "mid": 6000,
+   "high": 22000,
+   "alike": [
+    "tanganyika",
+    "namibe",
+    "orange_za",
+    "liberia",
+    "morondava"
+   ]
+  },
+  {
+   "id": "nogal",
+   "low": 500,
+   "mid": 2600,
+   "high": 9700,
+   "alike": [
+    "malawi",
+    "outeniqua",
+    "tanganyika",
+    "morondava",
+    "muglad"
+   ]
+  },
+  {
+   "id": "mandera_som",
+   "low": 77,
+   "mid": 400,
+   "high": 1500,
+   "alike": [
+    "malawi",
+    "tindouf",
+    "tanganyika",
+    "outeniqua",
+    "kufra"
+   ]
+  },
+  {
+   "id": "mandawa",
+   "low": 1200,
+   "mid": 6000,
+   "high": 22000,
+   "alike": [
+    "orange_za",
+    "essaouira",
+    "morocco_off",
+    "melrhir",
+    "seychelles"
+   ]
+  },
+  {
+   "id": "selous",
+   "low": 77,
+   "mid": 400,
+   "high": 1500,
+   "alike": [
+    "malawi",
+    "outeniqua",
+    "hamra",
+    "tanganyika",
+    "kufra"
+   ]
+  },
+  {
+   "id": "ruvu",
+   "low": 430,
+   "mid": 2300,
+   "high": 8400,
+   "alike": [
+    "melut",
+    "gulf_suez",
+    "essaouira",
+    "muglad",
+    "albertine_ug"
+   ]
+  },
+  {
+   "id": "cabora_bassa",
+   "low": 500,
+   "mid": 2600,
+   "high": 9700,
+   "alike": [
+    "malawi",
+    "tanganyika",
+    "outeniqua",
+    "melut",
+    "morondava"
+   ]
+  },
+  {
+   "id": "bongor",
+   "low": 500,
+   "mid": 2600,
+   "high": 9700,
+   "alike": [
+    "melut",
+    "muglad",
+    "gulf_suez",
+    "albertine_ug",
+    "malawi"
+   ]
+  },
+  {
+   "id": "bioko",
+   "low": 1200,
+   "mid": 6000,
+   "high": 22000,
+   "alike": [
+    "essaouira",
+    "gabon",
+    "douala",
+    "gulf_guinea",
+    "kwanza"
+   ]
+  },
+  {
+   "id": "tz_coast",
+   "low": 1200,
+   "mid": 6000,
+   "high": 22000,
+   "alike": [
+    "essaouira",
+    "gabon",
+    "gulf_guinea",
+    "pelagian",
+    "nile_delta"
+   ]
+  },
+  {
+   "id": "moz_onshore",
+   "low": 1200,
+   "mid": 6000,
+   "high": 22000,
+   "alike": [
+    "essaouira",
+    "melut",
+    "gabon",
+    "pelagian",
+    "gulf_suez"
+   ]
+  },
+  {
+   "id": "gharb",
+   "low": 430,
+   "mid": 2300,
+   "high": 8400,
+   "alike": [
+    "outeniqua",
+    "melut",
+    "essaouira",
+    "malawi",
+    "gulf_suez"
+   ]
+  },
+  {
+   "id": "tendrara",
+   "low": 77,
+   "mid": 400,
+   "high": 1500,
+   "alike": [
+    "reggane",
+    "hamra",
+    "oued_mya",
+    "murzuq",
+    "tindouf"
+   ]
+  }
+ ]
+}

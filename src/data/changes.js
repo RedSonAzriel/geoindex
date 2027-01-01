@@ -23,6 +23,8 @@ export const EVENTS = [
 ];
 
 export const DATA = [
+  { date: "2027-01-01", kind: "data", title: "Connections: see how everything is joined", text: "Pick a company, basin, project or well and see every record tied to it. The same model now tests which forecasting methods can be trusted." },
+  { date: "2027-01-01", kind: "data", title: "Plant in 3D", text: "Engineering Tools can draw a typical oil plant in 3D, sized from the oil, water and gas you enter." },
   { date: "2027-01-01", kind: "data", title: "Contract terms and one project cost corrected", text: "Mozambique LNG is now $20.5 billion, not $24.5 billion, which counted one cost twice. Uganda's windfall tax at $75 oil is included. Kaminho shows what easier Angolan terms would mean." },
   { date: "2027-01-01", kind: "data", title: "Licensing rounds and large projects rechecked", text: "All open deadlines were confirmed. Equatorial Guinea now shows 12 blocks open for direct talks, in place of an unconfirmed 24-block round. Bonga South West is lowered from 220,000 to 175,000 barrels a day. Coral North wells are added to the service leads." },
   { date: "2026-12-31", kind: "data", title: "Older service leads rechecked", text: "Tilenga is now at 306 of 420 wells and Kingfisher at 22 of 31. Drilling has begun in South Lokichar. Contracts missing from Bonga North, Kaminho and the Angola well intervention work are added, and Rovuma LNG now names ExxonMobil as the only operator." },
