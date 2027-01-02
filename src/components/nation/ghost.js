@@ -46,9 +46,4 @@ export function ghost(canvas, opt) {
     stop: function () { dead = true; cancelAnimationFrame(raf); }
   };
 }
-// Rings of [lng, lat] as rings on the 640 by 360 stage, filling a box of this height.
-export function onStage(shape, size) {
-  var P = shape.flat(), xs = P.map(function (p) { return p[0]; }), ys = P.map(function (p) { return p[1]; }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), k = Math.cos((y0 + y1) / 2 * Math.PI / 180), s = Math.min(size / (y1 - y0), size * 1.5 / ((x1 - x0) * k));
-  return shape.map(function (r) { return r.map(function (p) { return [W / 2 + (p[0] - (x0 + x1) / 2) * k * s, H / 2 - (p[1] - (y0 + y1) / 2) * s]; }); });
-}
 export var calm = function () { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); };
