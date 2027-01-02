@@ -149,6 +149,14 @@ var DATASETS = [
     caveat: "Every figure shows its year. Tourism figures stop at 2020 or earlier, and mines and plants are as of 2018. Timelines are short, and most dates were checked against Wikipedia. Official statistics miss much informal work and trade."
   },
   {
+    name: "Districts",
+    status: "Approximate",
+    records: "5,355 districts: rain, soil, crops, sun, wind, people and nearness to power lines",
+    where: "Countries",
+    origin: "Lenga Maps (2026), CC BY 4.0, shortened by us. Built on CHIRPS, iSDAsoil, IFPRI MapSPAM 2020, FAO and IIASA GAEZ v5, Global Solar Atlas 2.0, Global Wind Atlas 4.0, WorldPop and USGS. Outlines from geoBoundaries keep each nation's own licence: outlines for Ethiopia, Guinea-Bissau, Morocco, Mauritius, São Tomé and Príncipe, Eswatini and Tunisia are ODbL 1.0, and Togo is CC BY-SA 2.0.",
+    caveat: "Mostly modelled, for comparing districts and not for choosing a site. No rain or soil figures for Cabo Verde, Mauritius and Seychelles."
+  },
+  {
     name: "Dams and hydropower",
     status: "Reference",
     records: "Named African dams storing 100 million m³ or more, and hydropower plants of 10 MW or more",

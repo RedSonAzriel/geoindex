@@ -3,10 +3,11 @@ import { useState, useEffect } from "react";
 import { NATIONS } from "../data/nations";
 import { codeOf } from "../data/nationList";
 import { INK, Lines, Stack, Bars, Outline } from "./nation/charts";
+import Districts from "./nation/Districts";
 
 var card = { background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: 18, minWidth: 0, marginBottom: 14 }, h = { fontSize: 15, fontWeight: 700, color: "#f4f6f7", marginBottom: 10 }, txt = { fontSize: 14, color: "#c8ced2", lineHeight: 1.6 }, dim = { fontSize: 12, color: "#9aa3aa", lineHeight: 1.6 };
 var two = { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,340px),1fr))", gap: "0 14px", alignItems: "start" };
-export var TABS = [["overview", "Overview"], ["economy", "Economy"], ["farming", "Farming"], ["industry", "Industry and mining"], ["trade", "Trade"], ["tourism", "Tourism"], ["people", "People"], ["oil", "Oil and gas"]];
+export var TABS = [["overview", "Overview"], ["economy", "Economy"], ["farming", "Farming"], ["districts", "Districts"], ["industry", "Industry and mining"], ["trade", "Trade"], ["tourism", "Tourism"], ["people", "People"], ["oil", "Oil and gas"]];
 var SECTORS = ["Farming, forestry and fishing", "Mining, oil, gas and utilities", "Manufacturing", "Construction", "Trade, hotels and restaurants", "Transport and communications", "Other services"];
 var short = function (v) { var a = Math.abs(v), f = function (n) { return String(Number(n.toPrecision(3))); }; return a >= 1e12 ? f(v / 1e12) + " trillion" : a >= 1e9 ? f(v / 1e9) + " billion" : a >= 1e6 ? f(v / 1e6) + " million" : a >= 1e4 ? Math.round(v).toLocaleString("en-US") : Math.round(v).toLocaleString("en-US"); };
 var usd = function (v) { return (v < 0 ? "-$" : "$") + short(Math.abs(v)); }, pct = function (v) { return Number(v.toFixed(1)) + "%"; }, plain = function (u) { return function (v) { return Number(v.toFixed(1)) + (u ? " " + u : ""); }; };
@@ -79,6 +80,6 @@ export default function Nation(props) {
   return <div>
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}><a href="/countries" onClick={function (e) { e.preventDefault(); props.onLand(null); }} style={{ background: "#171a1d", border: "1px solid #2d3237", color: "#c8ced2", borderRadius: 8, padding: "9px 14px", fontSize: 13, textDecoration: "none" }}>All countries</a></div>
     <div role="group" aria-label="Sections" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 16 }}>{TABS.map(function (t) { var on = tab[0] === t[0]; return <button key={t[0]} type="button" aria-pressed={on} onClick={function () { tab[1](t[0]); }} style={{ background: on ? "#13261f" : "#0f1113", border: "1px solid " + (on ? "#34d399" : "#2d3237"), color: on ? "#34d399" : "#c8ced2", borderRadius: 8, padding: "9px 13px", fontSize: 13, fontFamily: "inherit", cursor: "pointer" }}>{t[1]}</button>; })}</div>
-    {tab[0] === "oil" ? props.oil || <section style={card}><p style={txt}>None of the basins GeoIndex follows reaches into {props.name}.</p></section> : got[0] === false ? <p role="alert" style={{ color: "#fbbf24", fontSize: 14 }}>The figures for {props.name} did not load. Reload the page to try again.</p> : got[0] ? <V n={NATIONS[code]} d={got[0]} /> : <p style={txt}>Loading the figures.</p>}
+    {tab[0] === "districts" ? <Districts code={code} name={props.name} /> : tab[0] === "oil" ? props.oil || <section style={card}><p style={txt}>None of the basins GeoIndex follows reaches into {props.name}.</p></section> : got[0] === false ? <p role="alert" style={{ color: "#fbbf24", fontSize: 14 }}>The figures for {props.name} did not load. Reload the page to try again.</p> : got[0] ? <V n={NATIONS[code]} d={got[0]} /> : <p style={txt}>Loading the figures.</p>}
   </div>;
 }
