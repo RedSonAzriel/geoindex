@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { NATIONS } from "../data/nations";
 import { codeOf } from "../data/nationList";
 import { INK, Lines, Stack, Bars, Outline } from "./nation/charts";
+import History from "./nation/History";
 import Districts from "./nation/Districts";
 
 var card = { background: "#0f1113", border: "1px solid #24282c", borderRadius: 12, padding: 18, minWidth: 0, marginBottom: 14 }, h = { fontSize: 15, fontWeight: 700, color: "#f4f6f7", marginBottom: 10 }, txt = { fontSize: 14, color: "#c8ced2", lineHeight: 1.6 }, dim = { fontSize: 12, color: "#9aa3aa", lineHeight: 1.6 };
@@ -30,10 +31,10 @@ function Overview(p) {
   var n = p.n, d = p.d, dots = (d.deposits || []).map(function (q) { return [q[0], q[2], q[3], "#9aa3aa", "Deposit: " + q[1] + "."]; }).concat((d.sites || []).map(function (q) { return [q[0], q[3], q[4], q[2] === "mine" ? "#fbbf24" : "#60a5fa", (q[2] === "mine" ? "Mine: " : "Plant: ") + q[1] + (q[5] ? ", " + q[5] : "") + "."]; }), (d.ports || []).map(function (q) { return [q[0], q[1], q[2], "#34d399", "Port."]; }));
   return <>
     <Tiles s={d.s} rows={[["People", "SP.POP.TOTL", short], ["Size of the economy", "NY.GDP.MKTP.CD", usd], ["Output per person", "NY.GDP.PCAP.CD", usd], ["Growth in the year", "NY.GDP.MKTP.KD.ZG", pct], ["Price rises in the year", "FP.CPI.TOTL.ZG", pct], ["Life expectancy", "SP.DYN.LE00.IN", plain("years")], ["Homes with electricity", "EG.ELC.ACCS.ZS", pct], ["Living on under $3 a day", "SI.POV.DDAY", pct]]} />
+    <History n={n} code={p.code} shape={d.shape} />
     <div style={two}>
-      <div><section style={card}><h2 style={h}>The nation</h2><p style={Object.assign({}, txt, { marginBottom: 12 })}>{n.story}</p>{[["Capital", n.at], ["Languages", n.talk], ["Money", n.cash], ["People", n.people], ["Common resources", n.has]].map(function (r) { return <div key={r[0]} style={{ borderTop: "1px solid #24282c", padding: "9px 0" }}><div style={dim}>{r[0]}</div><div style={txt}>{r[1]}</div></div>; })}</section>
-        <section style={card}><h2 style={h}>Mines, plants and ports</h2><Outline shape={d.shape} dots={dots} label={"Outline of " + n.name + " with " + dots.length + " mines, plants, deposits and ports"} hint="Amber: mine. Blue: plant. Grey: deposit. Green: port. Touch a dot to read it. Places as of 2018." /></section></div>
-      <section style={card}><h2 style={h}>Timeline</h2><ol style={{ listStyle: "none", margin: 0, padding: 0, borderLeft: "2px solid #2d3237" }}>{n.then.map(function (e) { return <li key={e[0] + e[1]} style={{ position: "relative", padding: "0 0 14px 18px" }}><i aria-hidden="true" style={{ position: "absolute", left: -6, top: 6, width: 10, height: 10, borderRadius: 5, background: "#34d399" }} /><b className="g-num" style={{ color: "#f4f6f7", fontSize: 13 }}>{e[0]}</b><div style={txt}>{e[1]}</div></li>; })}</ol><p style={dim}>A short list, not a full history. Most dates were checked against Wikipedia. Early dates are approximate.</p></section>
+      <div><section style={card}><h2 style={h}>The nation</h2><p style={Object.assign({}, txt, { marginBottom: 12 })}>{n.story}</p>{[["Capital", n.at], ["Languages", n.talk], ["Money", n.cash], ["People", n.people], ["Common resources", n.has]].map(function (r) { return <div key={r[0]} style={{ borderTop: "1px solid #24282c", padding: "9px 0" }}><div style={dim}>{r[0]}</div><div style={txt}>{r[1]}</div></div>; })}</section></div>
+      <div><section style={card}><h2 style={h}>Mines, plants and ports</h2><Outline shape={d.shape} dots={dots} label={"Outline of " + n.name + " with " + dots.length + " mines, plants, deposits and ports"} hint="Amber: mine. Blue: plant. Grey: deposit. Green: port. Touch a dot to read it. Places as of 2018." /></section></div>
     </div><Src list={[WB, GIS]} /></>;
 }
 function Economy(p) {
@@ -80,6 +81,6 @@ export default function Nation(props) {
   return <div>
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}><a href="/countries" onClick={function (e) { e.preventDefault(); props.onLand(null); }} style={{ background: "#171a1d", border: "1px solid #2d3237", color: "#c8ced2", borderRadius: 8, padding: "9px 14px", fontSize: 13, textDecoration: "none" }}>All countries</a></div>
     <div role="group" aria-label="Sections" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 16 }}>{TABS.map(function (t) { var on = tab[0] === t[0]; return <button key={t[0]} type="button" aria-pressed={on} onClick={function () { tab[1](t[0]); }} style={{ background: on ? "#13261f" : "#0f1113", border: "1px solid " + (on ? "#34d399" : "#2d3237"), color: on ? "#34d399" : "#c8ced2", borderRadius: 8, padding: "9px 13px", fontSize: 13, fontFamily: "inherit", cursor: "pointer" }}>{t[1]}</button>; })}</div>
-    {tab[0] === "districts" ? <Districts code={code} name={props.name} /> : tab[0] === "oil" ? props.oil || <section style={card}><p style={txt}>None of the basins GeoIndex follows reaches into {props.name}.</p></section> : got[0] === false ? <p role="alert" style={{ color: "#fbbf24", fontSize: 14 }}>The figures for {props.name} did not load. Reload the page to try again.</p> : got[0] ? <V n={NATIONS[code]} d={got[0]} /> : <p style={txt}>Loading the figures.</p>}
+    {tab[0] === "districts" ? <Districts code={code} name={props.name} /> : tab[0] === "oil" ? props.oil || <section style={card}><p style={txt}>None of the basins GeoIndex follows reaches into {props.name}.</p></section> : got[0] === false ? <p role="alert" style={{ color: "#fbbf24", fontSize: 14 }}>The figures for {props.name} did not load. Reload the page to try again.</p> : got[0] ? <V n={NATIONS[code]} d={got[0]} code={code} /> : <p style={txt}>Loading the figures.</p>}
   </div>;
 }

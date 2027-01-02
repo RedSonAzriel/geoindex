@@ -1,0 +1,20 @@
+// The moving picture that goes with each timeline entry, in the same order as `then` in ./nations/. The drawings are in components/nation/scenes.js.
+const S = {
+  DZA: "king sail soldiers soldiers rig flag pipe vote crowd", EGY: "pyramid book spears city king steamer soldiers soldiers steamer dam peace crowd platform", LBY: "sail fort soldiers flag rig soldiers pipe soldiers split peace storm",
+  MAR: "king book city spears split flag crowd peace paper candles", TUN: "sail spears city fort paper flag soldiers crowd paper hall", MRT: "spears soldiers flag train soldiers free refugees soldiers speaker", SEN: "sail chains hall flag soldiers vote platform vote",
+  GMB: "sail fort flag peace soldiers vote court", GNB: "sail speaker soldiers flag soldiers soldiers candles soldiers", GIN: "king king soldiers vote soldiers candles doctor soldiers steamer", SLE: "sail free book spears flag soldiers peace doctor vote",
+  LBR: "sail flag trees soldiers soldiers peace vote doctor vote", CIV: "camels paper flag city soldiers split soldiers platform", GHA: "fort king paper flag dam soldiers soldiers paper platform coins vote", TGO: "paper soldiers flag candles soldiers crowd paper",
+  BEN: "king spears flag soldiers paper vote vote figure pipe", NGA: "figure king spears steamer paper rig flag candles candles vote soldiers paper speaker", CPV: "sail free drought flag vote coins doctor", MLI: "king camels city spears paper flag crowd split soldiers soldiers hall",
+  BFA: "king soldiers split flag speaker candles crowd soldiers", NER: "camels paper flag mine drought soldiers rig speaker soldiers", CMR: "prawns paper split flag join speaker candles court soldiers", TCD: "king spears flag soldiers soldiers soldiers pipe court candles refugees",
+  CAF: "fort spears speaker flag king soldiers soldiers soldiers vote", GNQ: "sail paper flag soldiers platform lng candles", GAB: "sail free doctor flag speaker vote soldiers vote", COG: "sail paper train hall flag speaker soldiers soldiers lng",
+  COD: "king chains paper flag soldiers refugees soldiers candles vote speaker soldiers", STP: "sail free trees candles flag vote peace", AGO: "sail fort king soldiers flag speaker peace speaker hall", NAM: "paper candles soldiers soldiers flag candles platform speaker",
+  BWA: "paper steamer wed flag mine mine doctor vote", ZAF: "sail king mine soldiers hall split candles crowd free vote ball hall", LSO: "king paper flag vote dam soldiers vote", SWZ: "king paper flag paper king king crowd",
+  ZWE: "stone soldiers spears paper flag candles field coins soldiers", ZMB: "falls paper mine dam flag train vote coins vote", MWI: "canoe paper spears flag vote speaker court storm speaker", MOZ: "sail paper soldiers flag candles peace platform soldiers storm crowd",
+  MDG: "canoe king soldiers candles flag speaker soldiers crowd", MUS: "dodo sail sail free flag paper spill vote", COM: "paper flag soldiers split paper soldiers hall", SDN: "king pyramid king spears spears paper flag soldiers candles split crowd soldiers",
+  SSD: "soldiers peace rig candles peace vote candles peace", ERI: "sail fort paper soldiers hall soldiers vote candles peace", DJI: "town train flag soldiers speaker soldiers steamer", ETH: "church church spears king soldiers hall soldiers drought soldiers peace candles dam",
+  SOM: "town paper spears flag soldiers soldiers split hall candles speaker", KEN: "town fort paper train spears flag speaker vote phone paper rig crowd", UGA: "king falls paper flag candles refugees soldiers speaker soldiers rig pipe", RWA: "paper paper refugees flag soldiers candles speaker hall peace",
+  BDI: "king paper paper flag candles candles peace crowd speaker", TZA: "town trees paper spears flag peace field platform speaker crowd", SYC: "sail paper flag soldiers vote coins vote vote"
+};
+// Nations whose moving history is approved for the site. The rest show the list only.
+export const MOVING = ["CMR"];
+export const SCENES = Object.fromEntries(Object.entries(S).map(([k, v]) => [k, v.split(" ")]));

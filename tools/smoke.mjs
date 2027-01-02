@@ -15,7 +15,7 @@ try {
   for (const [width, height] of [[390, 844], [1360, 900]]) for (const [path, tab, role] of pages) {
     let page, errors;
     for (let go = 0; go < 2; go++) { // Firefox under test sometimes stalls on a page that opens at once the next time. The mouse is moved off the menu, which it would hold open over the page.
-      page = await browser.newPage({ viewport: { width, height } }); errors = []; page.on("pageerror", (e) => errors.push(e.message));
+      page = await browser.newPage({ viewport: { width, height } }); await page.addInitScript(() => { try { sessionStorage.setItem("geoindex-opened", "1"); } catch { /* blocked */ } }); errors = []; page.on("pageerror", (e) => errors.push(e.message));
       try { await page.goto(base + path, { waitUntil: "domcontentloaded", timeout: 12000 }); await page.mouse.move(width - 5, height - 5); break; } catch (e) { if (go) throw e; console.log("     retry " + path); await browser.close(); browser = await engine.launch(); }
     }
     if (tab) await (role ? page.getByRole(role, { name: tab }) : page.getByRole("button", { name: tab }).or(page.getByRole("switch", { name: tab })).or(page.getByRole("tab", { name: tab }))).first().click();
